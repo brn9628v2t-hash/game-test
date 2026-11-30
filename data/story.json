@@ -1,0 +1,14 @@
+[
+  {
+    "id": "act1",
+    "title": "제1막",
+    "text": "연인 구출",
+    "choices": []
+  },
+  {
+    "id": "act2",
+    "title": "제2막",
+    "text": "미정",
+    "choices": []
+  }
+]
