@@ -16,7 +16,9 @@
         "label": "시신을 묻어 준다.",
         "result": {
           "text": "당신은 시신을 묻어 주었습니다.",
-          "good": 3
+          "good": 3,
+          "items": [],
+          "effects": []
         },
         "require": {
           "item": "삽"
@@ -31,15 +33,20 @@
           "gold": 15,
           "items": [
             "월장석 목걸이"
-          ]
-        }
+          ],
+          "effects": []
+        },
+        "require": {}
       },
       {
         "id": "leave",
         "label": "떠난다.",
         "result": {
-          "text": "당신은 다시 길을 나섰습니다."
-        }
+          "text": "당신은 다시 길을 나섰습니다.",
+          "items": [],
+          "effects": []
+        },
+        "require": {}
       }
     ]
   },
