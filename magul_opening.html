@@ -80,8 +80,9 @@ const gemPool=[
 ];
 const upDesc={"천운":"피해 배율 +20%p","강격":"추가 피해 +3","연격":"추가 공격 위력 +10%p","파갑":"추가 피해 +5","수호":"보호막 +5","회피":"회피 성공 시 반격 피해 +5","회생":"최대 체력 회복 비율 +2%p","정화":"추가 체력 회복 +5","영응":"추가 부적 회복 확률 +10%p (최대 100%)","평운":"추가 피해 +3","무운":"추가 피해 +3","실기":"피해 감소율 5%p 완화","액운":"피격 증가율 5%p 완화","흉조":"공격 위력 +10%p (최대 100%)"};
 function sample(a,n){let b=a.slice(),r=[];while(r.length<n)r.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return r}
-function victory(){locked=false;if(S.enemy.merchant&&!S.enemy.lootResolved){resolveMerchantLoot();return}let cards=sample(gemPool,S.mirror?4:3).map(g=>({g,face:pick(faceNames)}));app.innerHTML='<section class="screen"><header class="head"><span>'+floorLabel()+' 종료</span><span>체력 '+S.hp+' / '+S.max+'</span></header><h1 style="color:var(--gold)">승 리</h1><p style="line-height:1.8">'+esc(S.enemy.name)+'을(를) 물리쳤습니다.<br>사인검의 칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 '+cards.length+'장 중 하나를 선택하십시오.</div><div class="cards">'+cards.map((c,i)=>'<button class="reward" data-card="'+i+'"><strong>'+c.g.name+'</strong><span>'+c.g.desc+'</span><small>주령구 · '+c.face+' 각인 강화<br>'+upDesc[c.face]+'</small></button>').join("")+'</div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{if(locked)return;locked=true;let c=cards[Number(b.dataset.card)];const times=applyCard(c);showChosen(c,times)})}
-function showChosen(c,times=1){app.innerHTML='<section class="screen result"><h1>'+c.g.name+'</h1><p class="good">'+c.g.desc+(times===2?' · 복제경으로 2회 적용':'')+'</p><p class="gold">주령구 '+c.face+' 강화 · '+upDesc[c.face]+'</p><div class="gear">'+gear()+'<br>체력 '+S.hp+' / '+S.max+'</div><button class="action primary" id="next">더 깊은 곳으로</button></section>';$("next").onclick=()=>advance()}
+function makeRewardCards(){return sample(gemPool,S.mirror?4:3).map(g=>({g,faces:sample(faceNames,2)}))}
+function victory(){locked=false;if(S.enemy.merchant&&!S.enemy.lootResolved){resolveMerchantLoot();return}let cards=makeRewardCards();app.innerHTML='<section class="screen"><header class="head"><span>'+floorLabel()+' 종료</span><span>체력 '+S.hp+' / '+S.max+'</span></header><h1 style="color:var(--gold)">승 리</h1><p style="line-height:1.8">'+esc(S.enemy.name)+'을(를) 물리쳤습니다.<br>사인검의 칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 '+cards.length+'장 중 하나를 선택하십시오.</div><div class="cards">'+cards.map((c,i)=>'<button class="reward" data-card="'+i+'"><strong>'+c.g.name+'</strong><span>'+c.g.desc+'</span><small>주령구 각인 강화 2종<br>'+c.faces.map(n=>n+' · '+upDesc[n]).join('<br>')+'</small></button>').join("")+'</div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{if(locked)return;locked=true;let c=cards[Number(b.dataset.card)];const times=applyCard(c);showChosen(c,times)})}
+function showChosen(c,times=1){app.innerHTML='<section class="screen result"><h1>'+c.g.name+'</h1><p class="good">'+c.g.desc+(times===2?' · 복제경으로 2회 적용':'')+'</p><p class="gold">주령구 각인 강화<br>'+c.faces.map(n=>n+' · '+upDesc[n]+(times===2?' (2회 적용)':'')).join('<br>')+'</p><div class="gear">'+gear()+'<br>체력 '+S.hp+' / '+S.max+'</div><button class="action primary" id="next">더 깊은 곳으로</button></section>';$("next").onclick=()=>advance()}
 function finish(win){locked=false;if(!win)S.souls=0;app.innerHTML='<section class="screen result"><h1>'+ (win?"승 리":"쓰러졌습니다")+'</h1><p>'+ (win?"마굴 49층의 마지막 보스를 쓰러뜨렸습니다.":"마굴 속에서 의식을 잃습니다.<br>화랑패에 깃들었던 혼백이 모두 흩어집니다.")+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><div class="gear">'+gear()+'</div><button class="action primary" id="restart">처음부터</button></section>';$("restart").onclick=opening}
 
 const weights=[["battle",45],["elite",15],["event",15],["treasure",10],["place",12],["merchant",3]];
@@ -141,7 +142,7 @@ function treasure(){eventScreen("잊힌 보따리","통로 한쪽에 작은 보�
 
 function bonusSouls(n){return Math.round(n*(1+S.soulBonus/100))}
 function upgradeGem(g){S.gems.push(g.name);g.apply()}
-function applyCard(c){const times=S.duplicate?2:1;if(S.duplicate)S.duplicate--;for(let i=0;i<times;i++){upgradeGem(c.g);S.up[c.face]++}return times}
+function applyCard(c){const times=S.duplicate?2:1;if(S.duplicate)S.duplicate--;for(let i=0;i<times;i++){upgradeGem(c.g);for(const n of c.faces)S.up[n]++}return times}
 function canGuide(){return S.slot>=0&&S.slot<2&&S.route[S.slot]==="merchant"&&S.route.length>=4}
 function useGuide(){if(!canGuide())return false;S.route[S.slot+1]="village";return true}
 function rareStatus(){const a=[];if(S.revive)a.push("불사단 ×"+S.revive);if(S.rerolls)a.push("역천부 ×"+S.rerolls);if(S.wardBonus)a.push("금강사리 · 피해 −"+S.wardBonus+"%");if(S.mirror)a.push("칠성경 · 후보 4장");if(S.soulBonus)a.push("축혼패 · 혼백 +"+S.soulBonus+"%");if(S.duplicate)a.push("복제경 ×"+S.duplicate);return a.length?"<br>희귀 물품: "+a.join(" · "):""}
@@ -158,7 +159,7 @@ const rareGoods=[
 {id:"ward",name:"금강사리",desc:"이번 도전 동안 받는 피해 10% 감소",price:180,run:()=>{S.wardBonus=10}},
 {id:"mirror",name:"칠성경",desc:"이번 도전 동안 강화 카드 후보 3장 → 4장",price:250,run:()=>{S.mirror=true}},
 {id:"souls",name:"축혼패",desc:"이번 도전 동안 획득 혼백 20% 증가",price:130,run:()=>{S.soulBonus=20}},
-{id:"duplicate",name:"복제경",desc:"다음 선택한 강화 카드의 두 효과를 각각 2회 적용",price:150,run:()=>{S.duplicate++}}
+{id:"duplicate",name:"복제경",desc:"다음 선택한 강화 카드의 보석 1종 및 각인 2종을 각각 2회 강화",price:150,run:()=>{S.duplicate++}}
 ];
 function availableGoods(){return rareGoods.filter(g=>!S.purchased.includes(g.id))}
 function canAcquire(g){return availableGoods().includes(g)&&(g.id!=="guide"||canGuide())}
