@@ -184,6 +184,32 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .reward-screen .reward-deck.reward-four .reward-gem-art{width:28px;height:28px}
 @media(max-height:620px){.reward-screen .reward-deck .reward-card{grid-template-rows:32px 20px 35px minmax(0,1fr);gap:2px;padding:5px 4px}.reward-screen .reward-deck .reward-card .reward-gem-art{width:30px;height:30px}.reward-screen .reward-deck.reward-four .reward-card{grid-template-rows:21px 17px 27px minmax(0,1fr);gap:2px;padding:3px}.reward-screen .reward-deck.reward-four .reward-gem-art{width:19px;height:19px}.reward-screen .reward-deck .reward-card .reward-engravings{gap:2px;padding-top:3px}.reward-screen .reward-deck .reward-card .reward-engraving{gap:1px}}
 @media(max-height:500px){.reward-screen .reward-deck .reward-card{grid-template-rows:24px 19px 28px minmax(0,1fr);padding:3px}.reward-screen .reward-deck .reward-card .reward-gem-art{width:22px;height:22px}.reward-screen .reward-deck.reward-four .reward-card{grid-template-rows:16px 15px 22px minmax(0,1fr);gap:1px}.reward-screen .reward-deck.reward-four .reward-gem-art{width:15px;height:15px}.reward-screen .reward-deck .reward-card .reward-engravings{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}}
+
+/* Cumulative upgrade summary: all seven growth stats and fourteen engravings. */
+.cumulative-layout{grid-template-columns:minmax(0,32%) minmax(0,68%);gap:0}
+.cumulative-layout .chosen-sword .sword-stage{height:min(50dvh,340px);width:min(100%,150px)}
+.cumulative-info{display:flex;flex-direction:column;justify-content:center;gap:9px;text-align:left;padding:0 0 0 6px;font-size:12px;line-height:1.25;min-width:0}
+.growth-section{min-width:0}
+.cumulative-info h2{font-size:14px;color:var(--gold);padding-bottom:5px;border-bottom:1px solid var(--line);margin:0 0 4px;letter-spacing:0;line-height:1.2}
+.cumulative-info h2 small{font-size:9px;color:var(--muted);font-weight:400;margin-left:3px;white-space:nowrap}
+.growth-stat-list{display:grid;gap:1px}
+.growth-stat{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:2px 0;font-variant-numeric:tabular-nums}
+.growth-stat span{color:var(--muted);white-space:nowrap}
+.growth-stat b{font-weight:400;white-space:nowrap;font-size:12px}
+.growth-stat.grown b{color:var(--green)}
+.growth-stat.ungrown b{color:#b2aa9b}
+.growth-face-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 5px}
+.growth-face{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;align-items:center;min-width:0;padding:4px 3px;background:#17130f9c;border-bottom:1px solid #43372b;font-variant-numeric:tabular-nums}
+.growth-face>span{white-space:nowrap;font-size:11px}
+.growth-face b{font-weight:400}
+.growth-face small{font-size:10px;white-space:nowrap;text-align:right}
+.growth-face.grown{color:var(--gold)}
+.growth-face.grown small{color:var(--green)}
+.growth-face.ungrown{color:#817a70}
+.growth-switch{display:none}
+@media(max-width:380px){.growth-face{grid-template-columns:1fr;gap:1px;padding:2px 3px}.growth-face small{text-align:left}.cumulative-layout{grid-template-columns:minmax(0,29%) minmax(0,71%)}}
+@media(max-height:650px){.cumulative-info{gap:5px}.growth-stat{padding:1px 0}.growth-face{padding:2px 3px}.growth-face-grid{gap:2px 4px}.cumulative-info h2{padding-bottom:3px;margin-bottom:3px}.cumulative-layout .chosen-sword .sword-stage{height:min(43dvh,280px)}}
+@media(max-height:540px),(max-width:350px) and (max-height:650px){.growth-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px}.growth-switch .action{min-height:30px;padding:4px;font-size:11px}.cumulative-info[data-tab="stats"] .growth-engravings,.cumulative-info[data-tab="faces"] .growth-stats{display:none}.cumulative-info[data-tab="stats"] #growthStats,.cumulative-info[data-tab="faces"] #growthFaces{border-color:var(--gold);color:var(--gold)}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -292,10 +318,29 @@ function rewardCardHTML(c,i){
  return '<button class="reward reward-card" style="--gem-color:'+color+'" data-card="'+i+'"><span class="reward-gem-mark" aria-hidden="true">'+gemImage(c.g.name,"reward-gem-art")+'</span><strong>'+esc(c.g.name)+'</strong><span class="reward-gem-effect">'+esc(c.g.desc)+'</span><span class="reward-engravings"><span class="reward-engraving-label">주령구 각인</span>'+engravings+'</span></button>'
 }
 function victory(){locked=false;if(S.enemy.merchant&&!S.enemy.lootResolved){resolveMerchantLoot();return}let cards=makeRewardCards();app.innerHTML='<section class="screen reward-screen">'+playerHeader(floorLabel()+" 종료")+'<h1 style="color:var(--gold)">승 리</h1><p style="line-height:1.8">칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 '+cards.length+'장 중 하나를 선택하십시오.</div><div class="reward-deck '+(cards.length===4?'reward-four':'reward-three')+'" role="group" aria-label="강화 카드 선택">'+cards.map(rewardCardHTML).join("")+'</div><button class="action equipment-link" id="rewardEquipment">장비 정보</button></section>';$("rewardEquipment").onclick=showEquipment;const buttons=Array.from(app.querySelectorAll("[data-card]"));buttons.forEach(b=>b.onclick=async()=>{if(locked)return;locked=true;const token=epoch,c=cards[Number(b.dataset.card)];b.classList.add("selected");buttons.forEach(other=>{other.setAttribute("aria-disabled","true");if(other!==b)other.classList.add("not-selected")});await wait(360);if(token!==epoch)return;const times=applyCard(c);showChosen(c,times)})}
+function cumulativeGrowth(){
+ const base=fresh();
+ const count=n=>S.gems.filter(g=>g===n).length;
+ const signed=(v,unit="")=>(v>=0?"+":"")+v+unit;
+ return [
+  {name:"공격력",value:S.atk+" ("+signed(S.atk-base.atk)+")",bonus:S.atk-base.atk},
+  {name:"방어력",value:S.damageReduce+" ("+signed(S.damageReduce-base.damageReduce)+")",bonus:S.damageReduce-base.damageReduce},
+  {name:"최대 체력",value:S.max+" ("+signed(S.max-base.max)+")",bonus:S.max-base.max},
+  {name:"처치 혼백",value:signed(count("녹존석")*2),bonus:count("녹존석")*2},
+  {name:"부적 효과",value:signed(S.talismanBonus,"%p"),bonus:S.talismanBonus},
+  {name:"악령 피해",value:signed(S.spiritBonus),bonus:S.spiritBonus},
+  {name:"방어 무시",value:signed(S.armorIgnore,"%p"),bonus:S.armorIgnore}
+ ]
+}
+function cumulativeFaceHTML(){
+ return faceNames.map(n=>{const level=S.up[n],bonus=faceBonus(n),unit=faceRules[n][2];return '<div class="growth-face '+(bonus>0?'grown':'ungrown')+'" aria-label="'+esc(n+" 강화 "+level+"회 · "+faceRules[n][3]+" +"+bonus+unit)+'"><span>'+esc(n)+' <b>+'+level+'</b></span><small>+'+bonus+unit+'</small></div>'}).join("")
+}
 function showChosen(c,times=1){
- const gi=gemPool.indexOf(c.g),level=S.gems.filter(n=>n===c.g.name).length;
- app.innerHTML='<section class="screen reward-chosen">'+playerHeader(floorLabel()+" 종료")+'<h1>강화 완료</h1><div class="chosen-layout"><div class="chosen-sword">'+swordPanel()+'</div><div class="chosen-info"><div class="chosen-gem" style="color:'+gemColors[gi]+'">'+gemImage(c.g.name,"reward-gem-art")+'<h2>'+esc(c.g.name)+' +'+level+'</h2></div><p class="good">'+esc(c.g.desc)+(times===2?' · 2회 적용':'')+'</p><div class="chosen-faces"><span class="sub">주령구 각인 강화</span>'+(c.faces.length?c.faces.map(n=>'<div><b>'+esc(n)+' +'+S.up[n]+'</b><span>'+esc(faceRules[n][3]+" +"+faceBonus(n)+faceRules[n][2])+'</span></div>').join(""):'<span>모든 각인 최대 강화</span>')+'</div></div></div><button class="action primary" id="next">'+advanceLabel()+'</button></section>';
- const panel=app.querySelector(".chosen-sword .sword-panel");panel.open=true;$("next").onclick=()=>advance();
+ app.innerHTML='<section class="screen reward-chosen">'+playerHeader(floorLabel()+" 종료")+'<h1>강화 완료</h1><div class="chosen-layout cumulative-layout"><div class="chosen-sword">'+swordPanel()+'</div><div class="chosen-info cumulative-info"><div class="growth-section growth-stats"><h2>누적 능력치</h2><div class="growth-stat-list">'+cumulativeGrowth().map(r=>'<div class="growth-stat '+(r.bonus>0?'grown':'ungrown')+'"><span>'+esc(r.name)+'</span><b>'+esc(r.value)+'</b></div>').join("")+'</div></div><div class="growth-section growth-engravings"><h2>주령구 각인 <small>강화 횟수 / 증가량</small></h2><div class="growth-face-grid">'+cumulativeFaceHTML()+'</div></div><div class="growth-switch"><button class="action" id="growthStats">능력치</button><button class="action" id="growthFaces">주령구</button></div></div></div><button class="action primary" id="next">'+advanceLabel()+'</button></section>';
+ const panel=app.querySelector(".chosen-sword .sword-panel");panel.open=true;
+ const info=app.querySelector(".cumulative-info");info.dataset.tab="stats";
+ $("growthStats").onclick=()=>info.dataset.tab="stats";$("growthFaces").onclick=()=>info.dataset.tab="faces";
+ $("next").onclick=()=>advance();
 }
 function finish(win){locked=false;if(!win)S.souls=0;app.innerHTML='<section class="screen result"><h1>'+ (win?"승 리":"쓰러졌습니다")+'</h1><p>'+ (win?"마굴 49층의 마지막 보스를 쓰러뜨렸습니다.":"마굴 속에서 의식을 잃습니다.<br>화랑패에 깃들었던 혼백이 모두 흩어집니다.")+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><button class="action equipment-link" id="finalEquipment">장비 정보</button><button class="action primary" id="restart">처음부터</button></section>';$("restart").onclick=opening;$("finalEquipment").onclick=showEquipment}
 
