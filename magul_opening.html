@@ -259,10 +259,10 @@ async function act(type){if(locked||!S.enemy||S.enemy.hp<=0||S.hp<=0||type==="sh
 tickStatus(S,"action");if(await battleEnded(token))return;
 if(type==="attack"){renderBattle();const overlay=$("rollDiceOverlay"),die=$("die"),result=$("diceDetail");
 overlay.hidden=false;drawBattleDie();die.classList.add("rolling");result.textContent="주령구를 굴리는 중…";
-async function animateRoll(){if(reducedMotion.matches){await wait(150);return token===epoch}for(let i=0;i<24;i++){const t=i/23,angle=14*(1-Math.pow(1-t,1.4));drawBattleDie(null,[Math.cos(angle),.42+.40*Math.sin(angle*.7),Math.sin(angle)]);await wait(26+Math.round(t*t*28));if(token!==epoch)return false}return true}
+async function animateRoll(){if(reducedMotion.matches){await wait(150);return token===epoch}for(let i=0;i<24;i++){const t=i/23,angle=14*(1-Math.pow(1-t,1.4));drawBattleDie(null,[Math.cos(angle),.42+.40*Math.sin(angle*.7),Math.sin(angle)]);await wait(42+Math.round(t*t*40));if(token!==epoch)return false}return true}
 if(!await animateRoll())return;
 let face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face);while(S.rerolls>0){result.textContent="결과: "+face+" · 역천부 "+S.rerolls+"회 남음";if(!await rerollChoice())break;if(token!==epoch)return;S.rerolls--;result.textContent="주령구를 다시 굴리는 중…";die.classList.add("rolling");if(!await animateRoll())return;face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face)}
-result.textContent=face;await wait(420);if(token!==epoch)return;overlay.hidden=true;const u=statusCount(S,"속박")?0:faceBonus(face);let dmg=S.atk,ignore=S.armorIgnore,extra=0,detail="",recovery=0,cleanse=false,restore=false,miss=false;
+result.textContent=face;await wait(1400);if(token!==epoch)return;overlay.hidden=true;const u=statusCount(S,"속박")?0:faceBonus(face);let dmg=S.atk,ignore=S.armorIgnore,extra=0,detail="",recovery=0,cleanse=false,restore=false,miss=false;
 switch(face){
 case "천운":dmg*=2+u/100;detail="피해 "+(200+u)+"% · 필중";break;
 case "강격":dmg+=10+u;detail="추가 피해 "+(10+u);break;
