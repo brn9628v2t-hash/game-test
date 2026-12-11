@@ -223,7 +223,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .growth-dialog-note{font-size:10px;margin:0}
 .growth-dialog-panel .action{min-height:38px;padding:6px}
 @media(max-height:500px){.growth-dialog-panel{gap:5px;padding:9px;font-size:11px}.growth-dialog-panel h2{font-size:18px}.growth-dialog-row{padding-top:3px}.growth-dialog-row p{margin-top:2px}.growth-dialog-panel .action{min-height:30px}}
-.intro .loot>span{display:flex;align-items:center;gap:10px;min-height:1.6em}.intro .loot>span>.item-art,.intro .loot>span>#introDieIcon{display:block;width:1.6em;height:1.6em;flex:0 0 1.6em;object-fit:contain;margin:0}.intro .loot>span:nth-child(5){animation-delay:.6s}</style>
+.intro .loot>span{display:flex;align-items:center;gap:10px;min-height:1.6em}.intro .loot>span>.item-art,.intro .loot>span>#introDieIcon{display:block;width:1.6em;height:1.6em;flex:0 0 1.6em;object-fit:contain;margin:0}.intro .loot>span:nth-child(5){animation-delay:.6s}.growth-face-grid button.growth-face{grid-template-columns:1fr;justify-items:start}</style>
 </head>
 <body><main id="app"></main>
 <script>
@@ -304,7 +304,7 @@ S.turn++;locked=false;renderBattle()}
 const gemPool=[
 {name:"탐랑석",desc:"최대 체력 +10 · 현재 체력 +10",apply:()=>{S.max+=10;heal(10)}},
 {name:"거문석",desc:"받는 피해 2 감소",apply:()=>S.damageReduce+=2},
-{name:"녹존석",desc:"요괴 처치 시 혼백 추가 +2",apply:()=>{}},
+{name:"녹존석",desc:"혼백 획득 +2",apply:()=>{}},
 {name:"문곡석",desc:"부적 효과 · 기본 효과의 10% 추가",apply:()=>S.talismanBonus+=10},
 {name:"염정석",desc:"악령 대상 추가 피해 +3",apply:()=>S.spiritBonus+=3},
 {name:"무곡석",desc:"사인검 공격력 +5",apply:()=>S.atk+=5},
@@ -342,7 +342,7 @@ function cumulativeGrowth(){
   {name:"공격력",value:S.atk+" ("+signed(S.atk-base.atk)+")",bonus:S.atk-base.atk},
   {name:"방어력",value:S.damageReduce+" ("+signed(S.damageReduce-base.damageReduce)+")",bonus:S.damageReduce-base.damageReduce},
   {name:"최대 체력",value:S.max+" ("+signed(S.max-base.max)+")",bonus:S.max-base.max},
-  {name:"처치 혼백",value:signed(count("녹존석")*2),bonus:count("녹존석")*2},
+  {name:"혼백 획득",value:signed(count("녹존석")*2),bonus:count("녹존석")*2},
   {name:"부적 효과",value:(100+S.talismanBonus)+"%",bonus:S.talismanBonus},
   {name:"악령 피해",value:signed(S.spiritBonus),bonus:S.spiritBonus},
   {name:"방어 무시",value:S.armorIgnore+"%",bonus:S.armorIgnore}
@@ -380,10 +380,10 @@ function growthFacePopup(n,trigger){
  dialog.querySelector("#closeGrowthFace").focus();
 }
 function cumulativeFaceHTML(){
- return faceNames.map(n=>{const level=S.up[n],bonus=faceBonus(n),unit=faceRules[n][2];return '<button type="button" class="growth-face '+(bonus>0?'grown':'ungrown')+'" data-growth-face="'+esc(n)+'" aria-haspopup="dialog" aria-label="'+esc(n+" 강화 "+level+"회 · "+(displayedFaceValue(n,bonus)===null?faceRules[n][3]+" +"+bonus+unit:faceRules[n][3]+" "+displayedFaceValue(n,bonus)+"%")+" · 효과 보기")+'"><span>'+esc(n)+' <b>+'+level+'</b></span><small>'+(displayedFaceValue(n,bonus)===null?'+'+bonus:displayedFaceValue(n,bonus)+'%')+'</small></button>'}).join("")
+ return faceNames.map(n=>{const level=S.up[n],bonus=faceBonus(n),unit=faceRules[n][2];return '<button type="button" class="growth-face '+(bonus>0?'grown':'ungrown')+'" data-growth-face="'+esc(n)+'" aria-haspopup="dialog" aria-label="'+esc(n+" 강화 "+level+"회 · "+(displayedFaceValue(n,bonus)===null?faceRules[n][3]+" +"+bonus+unit:faceRules[n][3]+" "+displayedFaceValue(n,bonus)+"%")+" · 효과 보기")+'"><span>'+esc(n)+' <b>+'+level+'</b></span></button>'}).join("")
 }
 function showChosen(c,times=1){
- app.innerHTML='<section class="screen reward-chosen">'+playerHeader(floorLabel()+" 종료")+'<h1>강화 완료</h1><div class="chosen-layout cumulative-layout"><div class="chosen-sword">'+swordPanel()+'</div><div class="chosen-info cumulative-info"><div class="growth-section growth-stats"><h2>누적 능력치</h2><div class="growth-stat-list">'+cumulativeGrowth().map(r=>'<div class="growth-stat '+(r.bonus>0?'grown':'ungrown')+'"><span>'+esc(r.name)+'</span><b>'+esc(r.value)+'</b></div>').join("")+'</div></div><div class="growth-section growth-engravings"><h2>주령구 각인 <small>강화 횟수 / 현재 효과</small></h2><div class="growth-face-grid">'+cumulativeFaceHTML()+'</div></div><div class="growth-switch"><button class="action" id="growthStats">능력치</button><button class="action" id="growthFaces">주령구</button></div></div></div><button class="action primary" id="next">'+advanceLabel()+'</button></section>';
+ app.innerHTML='<section class="screen reward-chosen">'+playerHeader(floorLabel()+" 종료")+'<h1>강화 완료</h1><div class="chosen-layout cumulative-layout"><div class="chosen-sword">'+swordPanel()+'</div><div class="chosen-info cumulative-info"><div class="growth-section growth-stats"><h2>누적 능력치</h2><div class="growth-stat-list">'+cumulativeGrowth().map(r=>'<div class="growth-stat '+(r.bonus>0?'grown':'ungrown')+'"><span>'+esc(r.name)+'</span><b>'+esc(r.value)+'</b></div>').join("")+'</div></div><div class="growth-section growth-engravings"><h2>주령구 각인 <small>강화 횟수</small></h2><div class="growth-face-grid">'+cumulativeFaceHTML()+'</div></div><div class="growth-switch"><button class="action" id="growthStats">능력치</button><button class="action" id="growthFaces">주령구</button></div></div></div><button class="action primary" id="next">'+advanceLabel()+'</button></section>';
  const panel=app.querySelector(".chosen-sword .sword-panel");panel.open=true;
  const info=app.querySelector(".cumulative-info");info.dataset.tab="stats";
  $("growthStats").onclick=()=>info.dataset.tab="stats";$("growthFaces").onclick=()=>info.dataset.tab="faces";app.querySelectorAll("[data-growth-face]").forEach(b=>b.onclick=()=>growthFacePopup(b.dataset.growthFace,b));
