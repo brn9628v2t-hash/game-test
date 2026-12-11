@@ -312,7 +312,7 @@ const gemPool=[
 ];
 
 const faceRules={
- "천운":[20,200,"%p","피해 배율"],"강격":[3,10,"","추가 피해"],"연격":[10,50,"%p","추가 공격 피해율"],"파갑":[5,40,"","추가 피해"],"수호":[5,15,"","보호막"],"회피":[5,40,"","반격 피해"],"회생":[2,10,"%p","체력 회복률"],"정화":[5,40,"","체력 회복"],"영응":[10,100,"%p","추가 부적 회복 확률"],"평운":[3,20,"","추가 피해"],"무운":[3,20,"","추가 피해"],"실기":[5,50,"%p","공격 피해 감소 완화"],"액운":[5,50,"%p","피격 피해 증가 완화"],"흉조":[10,100,"%p","기본 공격 피해 복구"]
+ "천운":[20,200,"%p","피해 배율"],"강격":[3,10,"","추가 피해"],"연격":[10,50,"%p","추가 공격 피해율"],"파갑":[5,40,"","추가 피해"],"수호":[5,15,"","보호막"],"회피":[5,40,"","반격 피해"],"회생":[2,10,"%p","체력 회복률"],"정화":[5,40,"","체력 회복"],"영응":[10,100,"%p","추가 부적 회복 확률"],"평운":[3,20,"","추가 피해"],"무운":[3,20,"","추가 피해"],"실기":[5,50,"%p","공격 피해 감소"],"액운":[5,50,"%p","받는 피해 증가"],"흉조":[10,100,"%p","기본 공격 피해"]
 };
 function limitRate(){return S.difficulty==="veryHard"?.5:.75}
 function faceCap(n){return faceRules[n][1]*limitRate()}
@@ -320,8 +320,9 @@ function faceBonus(n,level=S.up[n]){return Math.min(faceCap(n),faceRules[n][0]*l
 function faceAvailable(n){return faceNames.includes(n)&&faceBonus(n)<faceCap(n)}
 function availableFaces(){return faceNames.filter(faceAvailable)}
 function upgradeFace(n,count=1){if(!faceAvailable(n))return 0;const before=faceBonus(n);S.up[n]=Math.min(Math.ceil(faceCap(n)/faceRules[n][0]),S.up[n]+count);return faceBonus(n)-before}
-function faceUpgradeText(n,count=1){const r=faceRules[n],d=faceBonus(n,S.up[n]+count)-faceBonus(n);return d>0?r[3]+" +"+d+r[2]+(faceBonus(n,S.up[n]+count)===faceCap(n)?" · 최대 도달":""):"최대 강화"}
-function faceCurrentText(n){const r=faceRules[n];return r[3]+" +"+faceBonus(n)+r[2]+" / "+faceCap(n)+r[2]}
+function adverseFaceValue(n,u){return n==="실기"||n==="액운"?50-u:n==="흉조"?u:null}
+function faceUpgradeText(n,count=1){const r=faceRules[n],before=faceBonus(n),after=faceBonus(n,S.up[n]+count),d=after-before;if(d<=0)return "최대 강화";const a=adverseFaceValue(n,before),b=adverseFaceValue(n,after);return (a===null?r[3]+" +"+d+r[2]:r[3]+" "+a+"% → "+b+"%")+(after===faceCap(n)?" · 최대 도달":"")}
+function faceCurrentText(n){const r=faceRules[n],u=faceBonus(n),v=adverseFaceValue(n,u);return v===null?r[3]+" +"+u+r[2]+" / "+faceCap(n)+r[2]:r[3]+" "+v+"% · "+(u===faceCap(n)?"최대 강화":"강화 "+S.up[n]+"회")}
 
 function sample(a,n){let b=a.slice(),r=[];while(r.length<n)r.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return r}
 function makeRewardCards(){const pool=availableFaces();return sample(gemPool,S.mirror?4:3).map(g=>({g,faces:sample(pool,Math.min(2,pool.length))}))}
@@ -368,7 +369,7 @@ function growthFacePopup(n,trigger){
  const old=$("growthFaceDialog");if(old)old.remove();
  const r=faceRules[n],u=faceBonus(n),level=S.up[n];
  const dialog=document.createElement("div");dialog.id="growthFaceDialog";dialog.className="growth-face-dialog";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-labelledby","growthFaceTitle");
- dialog.innerHTML='<div class="growth-dialog-panel"><h2 id="growthFaceTitle">'+esc(n)+' <small>+'+level+'</small></h2><div class="growth-dialog-row"><span>기본 효과</span><p>'+esc(faceEffectDescription(n,0))+'</p></div><div class="growth-dialog-row"><span>현재 효과</span><p class="good">'+esc(faceEffectDescription(n,u))+'</p></div><div class="growth-dialog-row"><span>누적 강화</span><p>'+esc(r[3]+" +"+u+r[2])+' · '+level+'회</p></div><div class="growth-dialog-row"><span>다음 강화</span><p>'+esc(faceUpgradeText(n))+'</p></div><p class="sub growth-dialog-note">세트, 상태이상 및 기타 보정은 별도 적용됩니다.</p><button type="button" class="action primary" id="closeGrowthFace">닫기</button></div>';
+ dialog.innerHTML='<div class="growth-dialog-panel"><h2 id="growthFaceTitle">'+esc(n)+' <small>+'+level+'</small></h2><div class="growth-dialog-row"><span>기본 효과</span><p>'+esc(faceEffectDescription(n,0))+'</p></div><div class="growth-dialog-row"><span>현재 효과</span><p class="good">'+esc(faceEffectDescription(n,u))+'</p></div><div class="growth-dialog-row"><span>누적 강화</span><p>'+esc(adverseFaceValue(n,u)===null?r[3]+" +"+u+r[2]:r[3]+" "+adverseFaceValue(n,0)+"% → "+adverseFaceValue(n,u)+"%")+' · '+level+'회</p></div><div class="growth-dialog-row"><span>다음 강화</span><p>'+esc(faceUpgradeText(n))+'</p></div><p class="sub growth-dialog-note">세트, 상태이상 및 기타 보정은 별도 적용됩니다.</p><button type="button" class="action primary" id="closeGrowthFace">닫기</button></div>';
  app.appendChild(dialog);
  const close=()=>{dialog.remove();trigger?.focus()};
  dialog.querySelector("#closeGrowthFace").onclick=close;
@@ -377,7 +378,7 @@ function growthFacePopup(n,trigger){
  dialog.querySelector("#closeGrowthFace").focus();
 }
 function cumulativeFaceHTML(){
- return faceNames.map(n=>{const level=S.up[n],bonus=faceBonus(n),unit=faceRules[n][2];return '<button type="button" class="growth-face '+(bonus>0?'grown':'ungrown')+'" data-growth-face="'+esc(n)+'" aria-haspopup="dialog" aria-label="'+esc(n+" 강화 "+level+"회 · "+faceRules[n][3]+" +"+bonus+unit+" · 효과 보기")+'"><span>'+esc(n)+' <b>+'+level+'</b></span><small>+'+bonus+unit+'</small></button>'}).join("")
+ return faceNames.map(n=>{const level=S.up[n],bonus=faceBonus(n),unit=faceRules[n][2];return '<button type="button" class="growth-face '+(bonus>0?'grown':'ungrown')+'" data-growth-face="'+esc(n)+'" aria-haspopup="dialog" aria-label="'+esc(n+" 강화 "+level+"회 · "+(adverseFaceValue(n,bonus)===null?faceRules[n][3]+" +"+bonus+unit:faceRules[n][3]+" "+adverseFaceValue(n,bonus)+"%")+" · 효과 보기")+'"><span>'+esc(n)+' <b>+'+level+'</b></span><small>+'+bonus+unit+'</small></button>'}).join("")
 }
 function showChosen(c,times=1){
  app.innerHTML='<section class="screen reward-chosen">'+playerHeader(floorLabel()+" 종료")+'<h1>강화 완료</h1><div class="chosen-layout cumulative-layout"><div class="chosen-sword">'+swordPanel()+'</div><div class="chosen-info cumulative-info"><div class="growth-section growth-stats"><h2>누적 능력치</h2><div class="growth-stat-list">'+cumulativeGrowth().map(r=>'<div class="growth-stat '+(r.bonus>0?'grown':'ungrown')+'"><span>'+esc(r.name)+'</span><b>'+esc(r.value)+'</b></div>').join("")+'</div></div><div class="growth-section growth-engravings"><h2>주령구 각인 <small>강화 횟수 / 증가량</small></h2><div class="growth-face-grid">'+cumulativeFaceHTML()+'</div></div><div class="growth-switch"><button class="action" id="growthStats">능력치</button><button class="action" id="growthFaces">주령구</button></div></div></div><button class="action primary" id="next">'+advanceLabel()+'</button></section>';
