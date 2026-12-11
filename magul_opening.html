@@ -39,7 +39,7 @@ html:has(.battle-screen),body:has(.battle-screen){overflow:hidden;overscroll-beh
 #app:has(.battle-screen){min-height:0;height:100vh;height:100dvh}
 .battle-screen{
  position:relative;isolation:isolate;height:100vh;height:100dvh;min-height:0;overflow:hidden;
- display:grid;grid-template-rows:auto 42vh auto minmax(36px,1fr) auto auto;grid-template-rows:auto 42dvh auto minmax(36px,1fr) auto auto;
+ display:grid;grid-template-rows:auto 42vh minmax(36px,1fr) auto auto;grid-template-rows:auto 42dvh minmax(36px,1fr) auto auto;
  gap:6px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
  background-color:#0d0a08;
  background-image:
@@ -86,7 +86,7 @@ html:has(.battle-screen),body:has(.battle-screen){overflow:hidden;overscroll-beh
 .battle-screen .roll-dice-overlay #diceDetail{display:block;font-size:14px;color:#e8d4ad;text-shadow:0 1px 5px #000;min-height:1.4em}
 .battle-screen .roll-dice-overlay .reroll-actions{pointer-events:auto;width:100%;gap:6px}
 .battle-screen .roll-dice-overlay .reroll-actions .action{min-height:38px;background:#211a14}
-@media(max-height:550px){.battle-screen{grid-template-rows:auto 40vh auto minmax(30px,1fr) auto auto;grid-template-rows:auto 40dvh auto minmax(30px,1fr) auto auto;gap:4px}.battle-screen .battle-health{height:16px}}
+@media(max-height:550px){.battle-screen{grid-template-rows:auto 40vh minmax(30px,1fr) auto auto;grid-template-rows:auto 40dvh minmax(30px,1fr) auto auto;gap:4px}.battle-screen .battle-health{height:16px}}
 .battle-screen.hit-player::after{content:"";position:absolute;inset:0;z-index:10;box-shadow:inset 0 0 26px 8px #a72c28aa;pointer-events:none;animation:playerHit .36s ease-out both}
 .battle-screen.hit-player.heavy-hit::after{box-shadow:inset 0 0 35px 11px #b73933bb}
 .battle-screen .monster-art.hit-monster{--hit-tone:sepia(.65) saturate(2.4) hue-rotate(320deg);animation:monsterHit .36s ease-out both}
@@ -270,6 +270,13 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 
 /* Keep the action row fixed; reserve the player status row above stats and HP. */
 .battle-screen .battle-player-info{align-content:end;gap:3px}
+
+/* Enemy statuses sit above the right end of the HP bar; portrait zoom keeps the top visible. */
+.battle-screen .monster-art-slot .battle-enemy-info{position:absolute;bottom:27px;left:6px;right:6px;z-index:4;display:block;pointer-events:none}
+.battle-screen .monster-art-slot .battle-status-row{justify-content:flex-end;gap:4px}
+.battle-screen .monster-art-slot .battle-status-badge{pointer-events:auto;width:min(32px,calc((100% - 28px)/8))}
+.battle-screen .monster-art-slot .battle-status-badge .stat-icon{max-width:100%}
+.battle-screen .monster-art-slot .monster-art{top:0;bottom:auto;height:calc(var(--monster-scale) * 1.35);max-height:none;object-position:center top;transform:translate(var(--monster-x),max(0%,var(--monster-y)))}
 </style>
 </head>
 <body><main id="app"></main>
@@ -316,9 +323,9 @@ function renderBattle(showEffects=true){
    ${enemy.elite?artwork("effects/elite_aura","fx-aura",true):""}
    <div class="battle-effects" aria-hidden="true"></div>
    <h1 class="monster-name">${esc(enemy.name)}${enemy.elite?' <small>강화 개체</small>':""}</h1>
+   <div class="battle-enemy-info">${battleStatuses(enemy,"enemy")}</div>
    ${battleHealth(enemy.hp,enemy.max,"enemy-hp")}
   </div>
-  <div class="battle-enemy-info">${battleStatuses(enemy,"enemy")}</div>
   <div class="combatlog" id="log" role="log" aria-label="전투 기록" aria-live="polite">
    ${S.logs.map(entry=>`<div class="${entry.c}">${statIcon(entry.icon)|| (entry.t.includes("혼백 +")?statIcon("혼백"):"")}${esc(entry.t)}</div>`).join("")}
   </div>
