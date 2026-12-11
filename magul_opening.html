@@ -259,6 +259,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .battle-screen .combat-actions .action{position:relative;display:grid;grid-template-rows:minmax(0,1fr);padding:3px;gap:0;overflow:hidden}
 .battle-screen .combat-actions .action>img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;min-height:0;margin:0}
 .battle-screen .combat-actions .talisman-count{position:absolute;bottom:3px;right:4px;color:#f4e6d1;background:#100d0bd9;padding:2px 3px;border-radius:2px;text-shadow:0 1px 2px #000;font-size:clamp(9px,2.8vw,12px)}
+
+/* Remove battle portrait and combat log outlines only. */
+.battle-screen .monster-art-slot,.battle-screen .monster-art-slot.elite-stage,.battle-screen>.combatlog{border-color:transparent;outline:none;box-shadow:none}
 </style>
 </head>
 <body><main id="app"></main>
