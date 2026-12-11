@@ -1,6 +1,6 @@
 # 마굴 에셋 목록
 
-WebP 141개, 총 **8,702,308바이트**. 전투·인카운터 캐릭터 40종에는 일반 몬스터 27종, 수문장 5종, 보스 7종, 토생원 1종을 포함한다. 코드에 남아 있는 임시 두 번째 적은 실제 경로에서 선택되지 않는다. 시라 제국의 `data/encounters.json`은 마굴의 인카운터 목록에 포함하지 않았다.
+WebP 145개, 총 **8,941,820바이트**. 전투·인카운터 캐릭터 40종에는 일반 몬스터 27종, 수문장 5종, 보스 7종, 토생원 1종을 포함한다. 코드에 남아 있는 임시 두 번째 적은 실제 경로에서 선택되지 않는다. 시라 제국의 `data/encounters.json`은 마굴의 인카운터 목록에 포함하지 않았다.
 
 파계승 삽화는 첨부 레퍼런스를 기준으로 새로 제작했다. 오프닝은 둥근 돌문과 금줄을 담은 새 레퍼런스를 바탕으로 제작했다. 정지 버전은 동작 줄이기 설정에 사용한다. 이전 마굴 오프닝은 Git 이력에서 확인할 수 있다. 아래 용량 합계는 마굴 화면에 새로 연결된 WebP만 포함한다. 압축 전 생성 원본과 사용하지 않은 아틀라스 컷은 등록 대상에서 제외했다. 몬스터 40종은 같은 경로에서 투명 WebP로 교체했다.
 
@@ -148,7 +148,13 @@ WebP 141개, 총 **8,702,308바이트**. 전투·인카운터 캐릭터 40종에
 | growth/gem_socket | 보석 장착 홈 | 사인검에 보석이 놓이는 홈 | `assets/magul/growth/gem_socket.webp` | 128×128 | 6,266 | 신규 | 연동 |
 | growth/engraving_slot | 주령구 각인 슬롯 | 관리 면 슬롯과 누적 강화 면 | `assets/magul/growth/engraving_slot.webp` | 128×128 | 4,986 | 신규 | 연동 |
 | growth/seal | 봉인 문양 | 사당 및 난이도 설정 화면 | `assets/magul/growth/seal.webp` | 128×128 | 9,330 | 신규 | 연동 |
+| backgrounds/battle/bg_cave_corridor | 마굴 통로형 | 일반 요괴 전투 | `assets/magul/backgrounds/battle/bg_cave_corridor.webp` | 1440×2560 | 61,292 | 신규 | 연동 |
+| backgrounds/battle/bg_shrine | 제단 및 사당형 | 사당·수문장·보스 전투 | `assets/magul/backgrounds/battle/bg_shrine.webp` | 1440×2560 | 46,412 | 신규 | 연동 |
+| backgrounds/battle/bg_ruined_village | 폐촌형 | 인간형 및 악령 전투 | `assets/magul/backgrounds/battle/bg_ruined_village.webp` | 1440×2560 | 57,612 | 신규 | 연동 |
+| backgrounds/battle/bg_abstract_ink | 추상적 기운형 | 어둑시니·미등록 분류의 전투 | `assets/magul/backgrounds/battle/bg_abstract_ink.webp` | 1440×2560 | 74,196 | 신규 | 연동 |
 
 혼백 보유·획득은 기존 `items/soul.webp`를 재사용한다. 사인검·부적·보석·희귀 물품에는 기존 장비 이미지를 사용한다. 주령구 입체 표시는 현재 면 텍스처와 SVG를 사용한다. 설정 아이콘은 실제 난이도 선택에 표시한다. 아홉 세트는 해당 효과에 맞는 능력치·자원·상태 아이콘을 공유한다.
 
 상태의 스택 수는 현재 게임 로직에 따라 텍스트로 갱신한다. 현재 구현은 스택 감소로 상태의 남은 적용을 표현한다. 전투 효과는 초상화 위에 겹쳐 표시하며 같은 몬스터 원화를 계속 사용한다. 체력바·수치·버튼·강화 발광과 연출 시간은 HTML과 CSS에서 관리한다.
+
+전투 배경은 `graphics.js`의 `battleBackgroundRules`에서 몬스터별 지정, 조우 종류, 적 분류, 기본값 순으로 선택한다. 전투 시작 때 결정하고 해당 전투가 끝날 때까지 사용한다. 배경 로딩이 실패하면 CSS의 기존 먹빛 그라데이션이 뒤에 표시된다.

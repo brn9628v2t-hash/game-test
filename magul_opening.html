@@ -41,12 +41,17 @@ html:has(.battle-screen),body:has(.battle-screen){overflow:hidden;overscroll-beh
  position:relative;isolation:isolate;height:100vh;height:100dvh;min-height:0;overflow:hidden;
  display:grid;grid-template-rows:auto 42vh auto minmax(36px,1fr) auto auto;grid-template-rows:auto 42dvh auto minmax(36px,1fr) auto auto;
  gap:6px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
- background:radial-gradient(ellipse at 50% 35%,#33291f 0%,#1e1915 39%,#0d0a08 80%);animation:none
+ background-color:#0d0a08;
+ background-image:
+  linear-gradient(to bottom,#0d0a08cd 0%,#0d0a0822 20%,#0d0a0818 40%,#0d0a088f 61%,#0d0a08ed 100%),
+  var(--battle-art,none),
+  radial-gradient(ellipse at 50% 35%,#33291f 0%,#1e1915 39%,#0d0a08 80%);
+ background-position:center;background-size:cover;background-repeat:no-repeat;animation:none
 }
 .battle-screen>.battle-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;padding:0 0 5px;line-height:1.2;letter-spacing:0;font-size:clamp(10px,3vw,13px)}
 .battle-head .player-souls{white-space:nowrap}
-.battle-screen .monster-art-slot{position:relative;display:grid;align-items:end;justify-items:center;min-width:0;min-height:0;overflow:hidden;border:1px solid #504030;background:radial-gradient(ellipse at 50% 70%,#3a2e23,#171310 73%)}
-.battle-screen .monster-art-slot .monster-art{display:block;position:absolute;left:0;bottom:0;width:100%;height:var(--monster-scale);object-fit:contain;object-position:center bottom;margin:0;border:0;background:none;aspect-ratio:auto;transform:translate(var(--monster-x),var(--monster-y))}
+.battle-screen .monster-art-slot{position:relative;display:grid;align-items:end;justify-items:center;min-width:0;min-height:0;overflow:hidden;border:1px solid #504030;background:radial-gradient(ellipse at 50% 70%,#74605017,#1713103b 78%)}
+.battle-screen .monster-art-slot .monster-art{display:block;position:absolute;left:0;bottom:0;width:100%;height:var(--monster-scale);object-fit:contain;object-position:center bottom;margin:0;border:0;background:none;aspect-ratio:auto;filter:drop-shadow(0 3px 7px #050403b3);transform:translate(var(--monster-x),var(--monster-y))}
 .battle-screen .monster-art-slot.elite-stage{border-color:#79648b}
 .battle-screen .fx-aura{object-fit:contain}
 .battle-enemy-info,.battle-player-info{display:grid;gap:4px;min-width:0}
@@ -65,7 +70,7 @@ html:has(.battle-screen),body:has(.battle-screen){overflow:hidden;overscroll-beh
 .battle-status-dialog form{display:grid;gap:12px}
 .battle-status-dialog p{line-height:1.55}
 .battle-status-dialog h2{font-size:17px;line-height:1.35}
-.battle-screen>.combatlog{min-height:0;max-height:none;height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#0a0806a0;border:1px solid #4d3b2d;border-radius:3px;padding:5px 7px;font-size:clamp(11px,3.5vw,14px);line-height:1.38}
+.battle-screen>.combatlog{min-height:0;max-height:none;height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#0a0806d4;border:1px solid #4d3b2d;border-radius:3px;padding:5px 7px;font-size:clamp(11px,3.5vw,14px);line-height:1.38}
 .battle-screen .combat-stats{display:flex;justify-content:center;gap:19px;font-size:12px;line-height:1.2}
 .battle-screen .combat-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .battle-screen .combat-actions .action{display:grid;grid-template-rows:22px 1em 1em;place-items:center;min-width:0;min-height:52px;width:100%;gap:2px;padding:3px 2px;background:#1b1511;font-size:clamp(10px,3vw,13px);white-space:nowrap;line-height:1}
@@ -279,7 +284,7 @@ function fresh(){return{difficulty:"hard",layout:initialLayout.slice(),shrineSwa
 function opening(){pendingGemFlash.clear();epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="assets/magul/entrance_loop.webp"><img src="assets/magul/entrance_still.webp" width="720" height="1560" fetchpriority="high" alt=""></picture><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)chooseDifficulty()}}
 function chooseDifficulty(){app.innerHTML='<section class="screen intro"><h1>'+statIcon("설정")+'난이도 선택</h1><p class="sub">주령구 최대 강화 한계</p><button class="action primary" id="hard">어려움 (기본) · 75%</button><button class="action" id="veryHard">매우 어려움 · 50%</button></section>';locked=false;for(const n of ["hard","veryHard"])$(n).onclick=()=>{if(locked)return;locked=true;S.difficulty=n;intro()}}
 function intro(){locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부</span><span>'+labelArt("발화부")+'발화부</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
-function startBattle(e){prepareBattleEffects();epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,max:e.hp,guard:0,statuses:[],ailment:enemyAilment(e)};S.guard=0;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];renderBattle()}
+function startBattle(e){prepareBattleEffects();epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,background:chooseBattleBackground(e,S.route[S.slot]),max:e.hp,guard:0,statuses:[],ailment:enemyAilment(e)};S.guard=0;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];renderBattle()}
 function add(t,c="",icon=""){S.logs.push({t,c,icon});if(S.logs.length>35)S.logs.shift()}
 function meter(cur,max){return Math.max(0,Math.min(100,100*cur/max))}
 function gear(compact=false){return (compact?"방어력 "+S.damageReduce:(S.difficulty==="veryHard"?"매우 어려움":"어려움")+" · 사인검 공격력 "+S.atk+" · 방어력 "+S.damageReduce+" · 주령구 14면")+" · 호신부 "+S.shield+" · 발화부 "+S.fire+" · 독무부 "+S.poison+(compact?"":" · 혼백 "+S.souls)+(S.gems.length?"<br>칠성석: "+gemPool.filter(g=>S.gems.includes(g.name)).map(g=>g.name+" +"+S.gems.filter(n=>n===g.name).length).join(" · "):"")+rareStatus()+statusHTML(S)+swordPanel()+dicePanel()}
@@ -299,7 +304,7 @@ function renderBattle(showEffects=true){
  const art=monsterArt(enemy.name);
  const visual=monsterVisual(art);
  const actions=[["attack","공격"],["defend","방어"],...Object.entries(talismanNames)];
- app.innerHTML=`<section class="screen battle-screen">
+ app.innerHTML=`<section class="screen battle-screen" style="--battle-art:url('${artRoot}backgrounds/battle/bg_${enemy.background}.webp')">
   <header class="head battle-head">
    <span>${esc(floorLabel())}</span><span>제 ${S.turn} 턴</span><span class="player-souls">${statIcon("혼백")}혼백 ${S.souls}</span>
   </header>
@@ -767,4 +772,4 @@ async function battleEnded(token){
 
 
 document.addEventListener("DOMContentLoaded",opening,{once:true});
-</script><script src="assets/magul/graphics.js?v=battle_layout"></script></body></html>
+</script><script src="assets/magul/graphics.js?v=battle_backgrounds"></script></body></html>

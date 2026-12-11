@@ -288,6 +288,23 @@ const itemIds = new Map([
   ["호신부","shield"],["발화부","fire"],["독무부","poison"],["화랑패","hwarang"],
   ...rareGoods.map(g => [g.name,g.id])
 ]);
+const battleBackgroundRules = {
+  monsters: new Map([["어둑시니","abstract_ink"]]),
+  encounters: new Map([["shrine","shrine"],["guardian","shrine"],["boss","shrine"]]),
+  kinds: new Map([
+    ["인간","ruined_village"],["악령","ruined_village"],
+    ...["요수","쥐요괴","토끼 요괴","악귀","귀물","용종"].map(kind=>[kind,"cave_corridor"])
+  ]),
+  fallback: "abstract_ink"
+};
+
+function chooseBattleBackground(enemy,encounter) {
+  return battleBackgroundRules.monsters.get(enemy.name)
+    ?? battleBackgroundRules.encounters.get(encounter)
+    ?? battleBackgroundRules.kinds.get(enemy.kind?.split(" · ",1)[0])
+    ?? battleBackgroundRules.fallback;
+}
+
 function monsterArt(name) {
   return monsterIds.has(name) ? "monsters/"+monsterIds.get(name) : "";
 }
