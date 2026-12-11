@@ -1,8 +1,8 @@
 # 마굴 에셋 목록
 
-WebP 91개, 총 **4,312,638바이트**. 전투·인카운터 캐릭터 40종에는 일반 몬스터 27종, 수문장 5종, 보스 7종, 토생원 1종을 포함한다. 코드에 남아 있는 임시 두 번째 적은 실제 경로에서 선택되지 않는다. 시라 제국의 `data/encounters.json`은 마굴의 인카운터 목록에 포함하지 않았다.
+WebP 141개, 총 **8,629,094바이트**. 전투·인카운터 캐릭터 40종에는 일반 몬스터 27종, 수문장 5종, 보스 7종, 토생원 1종을 포함한다. 코드에 남아 있는 임시 두 번째 적은 실제 경로에서 선택되지 않는다. 시라 제국의 `data/encounters.json`은 마굴의 인카운터 목록에 포함하지 않았다.
 
-파계승 삽화는 첨부 레퍼런스를 기준으로 새로 제작했다. 오프닝은 둥근 돌문과 금줄을 담은 새 레퍼런스를 바탕으로 제작했다. 정지 버전은 동작 줄이기 설정에 사용한다. 이전 마굴 오프닝은 Git 이력에서 확인할 수 있다. 아래 용량 합계는 마굴 화면에 새로 연결된 WebP만 포함한다. 압축 전 생성 원본과 사용하지 않은 아틀라스 컷은 등록 대상에서 제외했다.
+파계승 삽화는 첨부 레퍼런스를 기준으로 새로 제작했다. 오프닝은 둥근 돌문과 금줄을 담은 새 레퍼런스를 바탕으로 제작했다. 정지 버전은 동작 줄이기 설정에 사용한다. 이전 마굴 오프닝은 Git 이력에서 확인할 수 있다. 아래 용량 합계는 마굴 화면에 새로 연결된 WebP만 포함한다. 압축 전 생성 원본과 사용하지 않은 아틀라스 컷은 등록 대상에서 제외했다. 몬스터 40종은 같은 경로에서 투명 WebP로 교체했다.
 
 | 에셋 ID | 게임 내 표시 이름 | 용도 | 경로 | px | 바이트 | 제작 | 게임 연동 |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
@@ -10,46 +10,46 @@ WebP 91개, 총 **4,312,638바이트**. 전투·인카운터 캐릭터 40종에�
 | entrance_still | 마굴 입구 | 오프닝 · 동작 줄이기 | `assets/magul/entrance_still.webp` | 720×1560 | 149,828 | 신규 | 연동 |
 | items/sword | 사인검 | 보석 장착 본체 | `assets/magul/items/sword.webp` | 512×1024 | 39,664 | 신규 | 연동 |
 | items/soul | 혼백 | 보유량, 사건 및 전투 보상 | `assets/magul/items/soul.webp` | 256×256 | 19,870 | 신규 | 연동 |
-| monsters/madman | 광인 | 전투 및 토생원 인카운터 | `assets/magul/monsters/madman.webp` | 560×700 | 56,806 | 신규 | 연동 |
-| monsters/wisp | 도깨비불 | 전투 및 토생원 인카운터 | `assets/magul/monsters/wisp.webp` | 560×700 | 38,026 | 신규 | 연동 |
-| monsters/gwitae | 귀태 | 전투 및 토생원 인카운터 | `assets/magul/monsters/gwitae.webp` | 560×700 | 45,732 | 신규 | 연동 |
-| monsters/hungry_ghost | 아귀 | 전투 및 토생원 인카운터 | `assets/magul/monsters/hungry_ghost.webp` | 560×700 | 57,774 | 신규 | 연동 |
-| monsters/rat_scholar | 서생원 | 전투 및 토생원 인카운터 | `assets/magul/monsters/rat_scholar.webp` | 560×700 | 53,232 | 신규 | 연동 |
-| monsters/white_eared_ape | 성성이 | 전투 및 토생원 인카운터 | `assets/magul/monsters/white_eared_ape.webp` | 560×700 | 56,798 | 신규 | 연동 |
-| monsters/egg_ghost | 달걀귀신 | 전투 및 토생원 인카운터 | `assets/magul/monsters/egg_ghost.webp` | 560×700 | 42,784 | 신규 | 연동 |
-| monsters/six_fingers | 육손이 | 전투 및 토생원 인카운터 | `assets/magul/monsters/six_fingers.webp` | 560×700 | 57,590 | 신규 | 연동 |
-| monsters/apostate | 파계승 | 전투 및 토생원 인카운터 | `assets/magul/monsters/apostate.webp` | 560×700 | 50,772 | 신규 | 연동 |
-| monsters/white_ghost | 처녀귀신 | 전투 및 토생원 인카운터 | `assets/magul/monsters/white_ghost.webp` | 560×700 | 46,382 | 신규 | 연동 |
-| monsters/centipede | 지네 요괴 | 전투 및 토생원 인카운터 | `assets/magul/monsters/centipede.webp` | 560×700 | 51,988 | 신규 | 연동 |
-| monsters/vengeful_faces | 원귀 | 전투 및 토생원 인카운터 | `assets/magul/monsters/vengeful_faces.webp` | 560×700 | 39,974 | 신규 | 연동 |
-| monsters/fallen_shaman | 타락한 무당 | 전투 및 토생원 인카운터 | `assets/magul/monsters/fallen_shaman.webp` | 560×700 | 55,354 | 신규 | 연동 |
-| monsters/twisted_tree | 괴목 | 전투 및 토생원 인카운터 | `assets/magul/monsters/twisted_tree.webp` | 560×700 | 56,334 | 신규 | 연동 |
-| monsters/corpse_worm | 삼시충 | 전투 및 토생원 인카운터 | `assets/magul/monsters/corpse_worm.webp` | 560×700 | 60,302 | 신규 | 연동 |
-| monsters/root_spirit | 목매 | 전투 및 토생원 인카운터 | `assets/magul/monsters/root_spirit.webp` | 560×700 | 50,320 | 신규 | 연동 |
-| monsters/human_bird | 인면조 | 전투 및 토생원 인카운터 | `assets/magul/monsters/human_bird.webp` | 560×700 | 57,510 | 신규 | 연동 |
-| monsters/plague_wraith | 역귀 | 전투 및 토생원 인카운터 | `assets/magul/monsters/plague_wraith.webp` | 560×700 | 54,650 | 신규 | 연동 |
-| monsters/shadow | 어둑시니 | 전투 및 토생원 인카운터 | `assets/magul/monsters/shadow.webp` | 560×700 | 34,416 | 신규 | 연동 |
-| monsters/fire_fox | 불여우 | 전투 및 토생원 인카운터 | `assets/magul/monsters/fire_fox.webp` | 560×700 | 56,652 | 신규 | 연동 |
-| monsters/one_horn | 독각귀 | 전투 및 토생원 인카운터 | `assets/magul/monsters/one_horn.webp` | 560×700 | 47,148 | 신규 | 연동 |
-| monsters/iron_eater | 불가사리 | 전투 및 토생원 인카운터 | `assets/magul/monsters/iron_eater.webp` | 560×700 | 57,966 | 신규 | 연동 |
-| monsters/fallen_hwarang | 타락한 화랑 | 전투 및 토생원 인카운터 | `assets/magul/monsters/fallen_hwarang.webp` | 560×700 | 51,098 | 신규 | 연동 |
-| monsters/nine_tails | 구미호 | 전투 및 토생원 인카운터 | `assets/magul/monsters/nine_tails.webp` | 560×700 | 58,772 | 신규 | 연동 |
-| monsters/gangcheori | 강철이 | 전투 및 토생원 인카운터 | `assets/magul/monsters/gangcheori.webp` | 560×700 | 65,340 | 신규 | 연동 |
-| monsters/tiger_serpent | 묘두사 | 전투 및 토생원 인카운터 | `assets/magul/monsters/tiger_serpent.webp` | 560×700 | 58,814 | 신규 | 연동 |
-| monsters/rakshasa | 나찰 | 전투 및 토생원 인카운터 | `assets/magul/monsters/rakshasa.webp` | 560×700 | 63,572 | 신규 | 연동 |
-| monsters/dueoksini | 두억시니 | 전투 및 토생원 인카운터 | `assets/magul/monsters/dueoksini.webp` | 560×700 | 56,266 | 신규 | 연동 |
-| monsters/kumbhanda | 구반다 | 전투 및 토생원 인카운터 | `assets/magul/monsters/kumbhanda.webp` | 560×700 | 86,696 | 신규 | 연동 |
-| monsters/yaksha | 야차 | 전투 및 토생원 인카운터 | `assets/magul/monsters/yaksha.webp` | 560×700 | 81,564 | 신규 | 연동 |
-| monsters/putana | 부단나 | 전투 및 토생원 인카운터 | `assets/magul/monsters/putana.webp` | 560×700 | 82,706 | 신규 | 연동 |
-| monsters/poison_dragon | 독룡 | 전투 및 토생원 인카운터 | `assets/magul/monsters/poison_dragon.webp` | 560×700 | 87,996 | 신규 | 연동 |
-| monsters/gildal | 길달 | 전투 및 토생원 인카운터 | `assets/magul/monsters/gildal.webp` | 560×700 | 52,186 | 신규 | 연동 |
-| monsters/jigwi | 지귀 | 전투 및 토생원 인카운터 | `assets/magul/monsters/jigwi.webp` | 560×700 | 80,956 | 신규 | 연동 |
-| monsters/ghost_king | 귀왕 | 전투 및 토생원 인카운터 | `assets/magul/monsters/ghost_king.webp` | 560×700 | 55,368 | 신규 | 연동 |
-| monsters/bone_general | 백골장군 | 전투 및 토생원 인카운터 | `assets/magul/monsters/bone_general.webp` | 560×700 | 51,252 | 신규 | 연동 |
-| monsters/rahu | 라후 | 전투 및 토생원 인카운터 | `assets/magul/monsters/rahu.webp` | 560×700 | 43,734 | 신규 | 연동 |
-| monsters/asura | 아수라 | 전투 및 토생원 인카운터 | `assets/magul/monsters/asura.webp` | 560×700 | 61,080 | 신규 | 연동 |
-| monsters/imugi | 이무기 | 전투 및 토생원 인카운터 | `assets/magul/monsters/imugi.webp` | 560×700 | 44,850 | 신규 | 연동 |
-| monsters/rabbit_merchant | 토생원 | 전투 및 토생원 인카운터 | `assets/magul/monsters/rabbit_merchant.webp` | 560×700 | 60,686 | 신규 | 연동 |
+| monsters/madman | 광인 | 전투 및 토생원 인카운터 | `assets/magul/monsters/madman.webp` | 768×768 | 98,256 | 수정 | 연동 |
+| monsters/wisp | 도깨비불 | 전투 및 토생원 인카운터 | `assets/magul/monsters/wisp.webp` | 768×768 | 103,938 | 수정 | 연동 |
+| monsters/gwitae | 귀태 | 전투 및 토생원 인카운터 | `assets/magul/monsters/gwitae.webp` | 768×768 | 110,178 | 수정 | 연동 |
+| monsters/hungry_ghost | 아귀 | 전투 및 토생원 인카운터 | `assets/magul/monsters/hungry_ghost.webp` | 768×768 | 144,424 | 수정 | 연동 |
+| monsters/rat_scholar | 서생원 | 전투 및 토생원 인카운터 | `assets/magul/monsters/rat_scholar.webp` | 768×768 | 84,344 | 수정 | 연동 |
+| monsters/white_eared_ape | 성성이 | 전투 및 토생원 인카운터 | `assets/magul/monsters/white_eared_ape.webp` | 768×768 | 158,642 | 수정 | 연동 |
+| monsters/egg_ghost | 달걀귀신 | 전투 및 토생원 인카운터 | `assets/magul/monsters/egg_ghost.webp` | 768×768 | 95,208 | 수정 | 연동 |
+| monsters/six_fingers | 육손이 | 전투 및 토생원 인카운터 | `assets/magul/monsters/six_fingers.webp` | 768×768 | 125,520 | 수정 | 연동 |
+| monsters/apostate | 파계승 | 전투 및 토생원 인카운터 | `assets/magul/monsters/apostate.webp` | 768×768 | 104,624 | 수정 | 연동 |
+| monsters/white_ghost | 처녀귀신 | 전투 및 토생원 인카운터 | `assets/magul/monsters/white_ghost.webp` | 768×768 | 150,742 | 수정 | 연동 |
+| monsters/centipede | 지네 요괴 | 전투 및 토생원 인카운터 | `assets/magul/monsters/centipede.webp` | 768×768 | 161,112 | 수정 | 연동 |
+| monsters/vengeful_faces | 원귀 | 전투 및 토생원 인카운터 | `assets/magul/monsters/vengeful_faces.webp` | 768×768 | 128,558 | 수정 | 연동 |
+| monsters/fallen_shaman | 타락한 무당 | 전투 및 토생원 인카운터 | `assets/magul/monsters/fallen_shaman.webp` | 768×768 | 117,554 | 수정 | 연동 |
+| monsters/twisted_tree | 괴목 | 전투 및 토생원 인카운터 | `assets/magul/monsters/twisted_tree.webp` | 768×768 | 216,350 | 수정 | 연동 |
+| monsters/corpse_worm | 삼시충 | 전투 및 토생원 인카운터 | `assets/magul/monsters/corpse_worm.webp` | 768×768 | 127,210 | 수정 | 연동 |
+| monsters/root_spirit | 목매 | 전투 및 토생원 인카운터 | `assets/magul/monsters/root_spirit.webp` | 768×768 | 194,866 | 수정 | 연동 |
+| monsters/human_bird | 인면조 | 전투 및 토생원 인카운터 | `assets/magul/monsters/human_bird.webp` | 768×768 | 184,132 | 수정 | 연동 |
+| monsters/plague_wraith | 역귀 | 전투 및 토생원 인카운터 | `assets/magul/monsters/plague_wraith.webp` | 768×768 | 160,988 | 수정 | 연동 |
+| monsters/shadow | 어둑시니 | 전투 및 토생원 인카운터 | `assets/magul/monsters/shadow.webp` | 768×768 | 112,294 | 수정 | 연동 |
+| monsters/fire_fox | 불여우 | 전투 및 토생원 인카운터 | `assets/magul/monsters/fire_fox.webp` | 768×768 | 188,452 | 수정 | 연동 |
+| monsters/one_horn | 독각귀 | 전투 및 토생원 인카운터 | `assets/magul/monsters/one_horn.webp` | 768×768 | 117,684 | 수정 | 연동 |
+| monsters/iron_eater | 불가사리 | 전투 및 토생원 인카운터 | `assets/magul/monsters/iron_eater.webp` | 768×768 | 137,882 | 수정 | 연동 |
+| monsters/fallen_hwarang | 타락한 화랑 | 전투 및 토생원 인카운터 | `assets/magul/monsters/fallen_hwarang.webp` | 768×768 | 107,302 | 수정 | 연동 |
+| monsters/nine_tails | 구미호 | 전투 및 토생원 인카운터 | `assets/magul/monsters/nine_tails.webp` | 768×768 | 167,714 | 수정 | 연동 |
+| monsters/gangcheori | 강철이 | 전투 및 토생원 인카운터 | `assets/magul/monsters/gangcheori.webp` | 768×768 | 184,590 | 수정 | 연동 |
+| monsters/tiger_serpent | 묘두사 | 전투 및 토생원 인카운터 | `assets/magul/monsters/tiger_serpent.webp` | 768×768 | 127,308 | 수정 | 연동 |
+| monsters/rakshasa | 나찰 | 전투 및 토생원 인카운터 | `assets/magul/monsters/rakshasa.webp` | 768×768 | 172,630 | 수정 | 연동 |
+| monsters/dueoksini | 두억시니 | 전투 및 토생원 인카운터 | `assets/magul/monsters/dueoksini.webp` | 768×768 | 134,558 | 수정 | 연동 |
+| monsters/kumbhanda | 구반다 | 전투 및 토생원 인카운터 | `assets/magul/monsters/kumbhanda.webp` | 768×768 | 169,974 | 수정 | 연동 |
+| monsters/yaksha | 야차 | 전투 및 토생원 인카운터 | `assets/magul/monsters/yaksha.webp` | 768×768 | 161,520 | 수정 | 연동 |
+| monsters/putana | 부단나 | 전투 및 토생원 인카운터 | `assets/magul/monsters/putana.webp` | 768×768 | 200,914 | 수정 | 연동 |
+| monsters/poison_dragon | 독룡 | 전투 및 토생원 인카운터 | `assets/magul/monsters/poison_dragon.webp` | 768×768 | 237,078 | 수정 | 연동 |
+| monsters/gildal | 길달 | 전투 및 토생원 인카운터 | `assets/magul/monsters/gildal.webp` | 768×768 | 162,816 | 수정 | 연동 |
+| monsters/jigwi | 지귀 | 전투 및 토생원 인카운터 | `assets/magul/monsters/jigwi.webp` | 768×768 | 217,284 | 수정 | 연동 |
+| monsters/ghost_king | 귀왕 | 전투 및 토생원 인카운터 | `assets/magul/monsters/ghost_king.webp` | 768×768 | 100,780 | 수정 | 연동 |
+| monsters/bone_general | 백골장군 | 전투 및 토생원 인카운터 | `assets/magul/monsters/bone_general.webp` | 768×768 | 131,804 | 수정 | 연동 |
+| monsters/rahu | 라후 | 전투 및 토생원 인카운터 | `assets/magul/monsters/rahu.webp` | 768×768 | 171,878 | 수정 | 연동 |
+| monsters/asura | 아수라 | 전투 및 토생원 인카운터 | `assets/magul/monsters/asura.webp` | 768×768 | 191,490 | 수정 | 연동 |
+| monsters/imugi | 이무기 | 전투 및 토생원 인카운터 | `assets/magul/monsters/imugi.webp` | 768×768 | 157,208 | 수정 | 연동 |
+| monsters/rabbit_merchant | 토생원 | 전투 및 토생원 인카운터 | `assets/magul/monsters/rabbit_merchant.webp` | 768×768 | 108,594 | 수정 | 연동 |
 | scenes/descent | 마굴 | 지역 및 사건 | `assets/magul/scenes/descent.webp` | 768×432 | 39,992 | 신규 | 연동 |
 | scenes/village | 잊혀진 마을 | 지역 및 사건 | `assets/magul/scenes/village.webp` | 768×432 | 55,766 | 신규 | 연동 |
 | scenes/shrine | 사당 | 지역 및 사건 | `assets/magul/scenes/shrine.webp` | 768×432 | 51,218 | 신규 | 연동 |
@@ -98,4 +98,57 @@ WebP 91개, 총 **4,312,638바이트**. 전투·인카운터 캐릭터 40종에�
 | items/souls | 축혼패 | 획득, 소지품 및 상점 | `assets/magul/items/souls.webp` | 256×256 | 14,172 | 신규 | 연동 |
 | items/duplicate | 복제경 | 획득, 소지품 및 상점 | `assets/magul/items/duplicate.webp` | 256×256 | 18,360 | 신규 | 연동 |
 
-체력·공격·방어·상태 아이콘은 인라인 SVG로 그린다. 카드 선택·비활성·강화 발광·승패의 화면 스타일은 CSS로 표현하며 위 WebP 합계에 포함하지 않는다.
+| icons/health | 체력 | 체력 바와 누적 최대 체력 | `assets/magul/icons/health.webp` | 128×128 | 8,926 | 신규 | 연동 |
+| icons/attack | 공격력 | 전투 버튼·능력치·세트 | `assets/magul/icons/attack.webp` | 128×128 | 8,448 | 신규 | 연동 |
+| icons/defense | 방어력 | 전투 버튼·능력치·세트 | `assets/magul/icons/defense.webp` | 128×128 | 7,126 | 신규 | 연동 |
+| icons/ward | 보호막 | 수호 결과·보호막 수치·액막이 | `assets/magul/icons/ward.webp` | 64×64 | 2,364 | 신규 | 연동 |
+| icons/pierce | 방어력 무시 | 파갑 결과·누적 능력치 | `assets/magul/icons/pierce.webp` | 128×128 | 7,722 | 신규 | 연동 |
+| icons/spirit_damage | 악령 대상 추가 피해 | 누적 능력치·장비 | `assets/magul/icons/spirit_damage.webp` | 128×128 | 9,680 | 신규 | 연동 |
+| icons/talisman_power | 부적 효과 | 누적 능력치·신령강림 | `assets/magul/icons/talisman_power.webp` | 128×128 | 10,230 | 신규 | 연동 |
+| icons/increase | 강화 | 천운·강격·연격 결과 | `assets/magul/icons/increase.webp` | 128×128 | 9,138 | 신규 | 연동 |
+| icons/decrease | 약화 | 실기·액운·흉조 결과 | `assets/magul/icons/decrease.webp` | 128×128 | 7,950 | 신규 | 연동 |
+| icons/evade | 회피 | 회피 각인 결과와 전투 기록 | `assets/magul/icons/evade.webp` | 128×128 | 8,896 | 신규 | 연동 |
+| icons/counter | 반격 | 회피 반격 결과와 전투 기록 | `assets/magul/icons/counter.webp` | 128×128 | 9,282 | 신규 | 연동 |
+| icons/heal | 회복 | 회생 결과·회복 기록·생명순환 | `assets/magul/icons/heal.webp` | 128×128 | 12,174 | 신규 | 연동 |
+| icons/cleanse | 정화 | 정화 결과와 전투 기록 | `assets/magul/icons/cleanse.webp` | 128×128 | 11,036 | 신규 | 연동 |
+| icons/restore_talisman | 부적 회복 | 영응 결과와 회복 기록 | `assets/magul/icons/restore_talisman.webp` | 128×128 | 9,760 | 신규 | 연동 |
+| icons/set | 세트 효과 | 장비 세트 탭 | `assets/magul/icons/set.webp` | 128×128 | 8,422 | 신규 | 연동 |
+| icons/lock | 잠금 | 선택 조건을 충족하지 않은 사건 버튼 | `assets/magul/icons/lock.webp` | 128×128 | 6,840 | 신규 | 연동 |
+| icons/poison | 중독 | 플레이어·적 상태와 기록 | `assets/magul/icons/poison.webp` | 64×64 | 3,534 | 신규 | 연동 |
+| icons/burn | 화상 | 플레이어·적 상태와 기록 | `assets/magul/icons/burn.webp` | 64×64 | 2,800 | 신규 | 연동 |
+| icons/bleed | 출혈 | 플레이어·적 상태와 기록 | `assets/magul/icons/bleed.webp` | 64×64 | 1,892 | 신규 | 연동 |
+| icons/curse | 저주 | 플레이어·적 상태와 기록 | `assets/magul/icons/curse.webp` | 64×64 | 4,116 | 신규 | 연동 |
+| icons/weakness | 쇠약 | 플레이어·적 상태와 기록 | `assets/magul/icons/weakness.webp` | 64×64 | 2,170 | 신규 | 연동 |
+| icons/bind | 속박 | 플레이어·적 상태와 기록 | `assets/magul/icons/bind.webp` | 64×64 | 2,320 | 신규 | 연동 |
+| icons/confusion | 혼란 | 플레이어·적 상태와 기록 | `assets/magul/icons/confusion.webp` | 64×64 | 4,402 | 신규 | 연동 |
+| icons/seven_stars | 북두칠성 문양 | 사인검 칠성석 제목과 강화 카드 | `assets/magul/icons/seven_stars.webp` | 128×128 | 3,258 | 신규 | 연동 |
+| icons/battle | 전투 | 전투로 이어지는 사건 선택 | `assets/magul/icons/battle.webp` | 128×128 | 9,034 | 신규 | 연동 |
+| icons/inventory | 장비 정보 | 사건·전투 보상·결과의 장비 정보 버튼 | `assets/magul/icons/inventory.webp` | 128×128 | 6,850 | 신규 | 연동 |
+| icons/explore | 탐험 | 잊힌 물건 조사와 탐험 화면 | `assets/magul/icons/explore.webp` | 128×128 | 7,514 | 신규 | 연동 |
+| icons/move | 이동 | 오프닝 이후·성장 완료·사건 진행 | `assets/magul/icons/move.webp` | 128×128 | 6,878 | 신규 | 연동 |
+| icons/rest | 휴식 | 영천·객잔의 휴식 선택 | `assets/magul/icons/rest.webp` | 128×128 | 7,684 | 신규 | 연동 |
+| icons/victory | 승리 | 전투 보상과 최종 승리 | `assets/magul/icons/victory.webp` | 128×128 | 8,480 | 신규 | 연동 |
+| icons/defeat | 패배 | 쓰러진 결과 화면 | `assets/magul/icons/defeat.webp` | 128×128 | 4,756 | 신규 | 연동 |
+| icons/retry | 재도전 | 결과 화면의 처음부터 버튼 | `assets/magul/icons/retry.webp` | 128×128 | 7,140 | 신규 | 연동 |
+| effects/slash | 검격 및 피격 | 기본 검격과 적 공격 | `assets/magul/effects/slash.webp` | 256×256 | 16,354 | 신규 | 연동 |
+| effects/double_slash | 연격 | 추가 공격이 이어지는 연격 | `assets/magul/effects/double_slash.webp` | 256×256 | 23,556 | 신규 | 연동 |
+| effects/heavy_slash | 강격 | 천운·강격·파갑의 타격 | `assets/magul/effects/heavy_slash.webp` | 256×256 | 31,924 | 신규 | 연동 |
+| effects/flame | 화염 | 발화부 및 화상 | `assets/magul/effects/flame.webp` | 256×256 | 32,370 | 신규 | 연동 |
+| effects/poison_cloud | 독안개 | 중독 적용과 피해 | `assets/magul/effects/poison_cloud.webp` | 256×256 | 28,108 | 신규 | 연동 |
+| effects/blood | 출혈 | 출혈 적용과 피해 | `assets/magul/effects/blood.webp` | 256×256 | 24,362 | 신규 | 연동 |
+| effects/ward | 보호막 | 수호·액막이·호신부와 피해 흡수 | `assets/magul/effects/ward.webp` | 256×256 | 26,154 | 신규 | 연동 |
+| effects/evade | 회피 | 회피 판정 | `assets/magul/effects/evade.webp` | 256×256 | 30,954 | 신규 | 연동 |
+| effects/counter | 반격 | 회피 후 반격 피해 | `assets/magul/effects/counter.webp` | 256×256 | 23,032 | 신규 | 연동 |
+| effects/heal | 회복 | 회생·정화 회복·불사단·적 흡수 회복 | `assets/magul/effects/heal.webp` | 256×256 | 28,510 | 신규 | 연동 |
+| effects/cleanse | 정화 | 상태이상 제거 | `assets/magul/effects/cleanse.webp` | 256×256 | 30,582 | 신규 | 연동 |
+| effects/soul_absorb | 혼백 흡수 | 적 처치 보상과 토생원 혼백 보상 | `assets/magul/effects/soul_absorb.webp` | 256×256 | 36,510 | 신규 | 연동 |
+| effects/elite_aura | 강화 개체 오라 | 강화 몬스터의 초상화 | `assets/magul/effects/elite_aura.webp` | 256×256 | 32,058 | 신규 | 연동 |
+| effects/talisman_seal | 부적 발동 | 호신부·발화부·독무부·영응 부적 회복 | `assets/magul/effects/talisman_seal.webp` | 256×256 | 36,644 | 신규 | 연동 |
+| growth/card | 강화 카드 바탕 | 공통 보상 카드 한지 배경 | `assets/magul/growth/card.webp` | 256×256 | 16,980 | 신규 | 연동 |
+| growth/gem_socket | 보석 장착 홈 | 사인검에 보석이 놓이는 홈 | `assets/magul/growth/gem_socket.webp` | 128×128 | 6,266 | 신규 | 연동 |
+| growth/engraving_slot | 주령구 각인 슬롯 | 관리 면 슬롯과 누적 강화 면 | `assets/magul/growth/engraving_slot.webp` | 128×128 | 4,986 | 신규 | 연동 |
+| growth/seal | 봉인 문양 | 사당 및 난이도 설정 화면 | `assets/magul/growth/seal.webp` | 128×128 | 9,330 | 신규 | 연동 |
+
+혼백 보유·획득은 기존 `items/soul.webp`를 재사용한다. 사인검·부적·보석·희귀 물품에는 기존 장비 이미지를 사용한다. 주령구 입체 표시는 현재 면 텍스처와 SVG를 사용한다. 설정 아이콘은 실제 난이도 선택에 표시한다. 아홉 세트는 해당 효과에 맞는 능력치·자원·상태 아이콘을 공유한다.
+
+상태의 스택 수는 현재 게임 로직에 따라 텍스트로 갱신한다. 현재 구현은 스택 감소로 상태의 남은 적용을 표현한다. 전투 효과는 초상화 위에 겹쳐 표시하며 같은 몬스터 원화를 계속 사용한다. 체력바·수치·버튼·강화 발광과 연출 시간은 HTML과 CSS에서 관리한다.

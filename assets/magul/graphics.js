@@ -19,7 +19,7 @@ const pendingGemFlash = new Set();
 function swordPanel() {
   const flash = [...pendingGemFlash];
   pendingGemFlash.clear();
-  return `<details class="sword-panel"${flash.length ? " open" : ""}><summary>사인검 · 칠성석</summary>
+  return `<details class="sword-panel"${flash.length ? " open" : ""}><summary>${statIcon("칠성석")}사인검 · 칠성석</summary>
     <div class="sword-stage">${artwork("items/sword","sword-art")}${gemPool.map((g,i) => {
       const level = S.gems.filter(n => n === g.name).length;
       return `<button type="button" class="socket${level ? " active" : ""}${flash.includes(g.name) ? " gem-flash" : ""}" data-gem="${i}" style="--socket-color:${gemColors[i]};--slot-y:${[18.6,24.8,30.8,37.2,43.6,49.6,56][i]}%" aria-label="${g.name} +${level}">${gemImage(g.name)}</button>`;
@@ -306,20 +306,152 @@ function labelArt(label) {
   }
   if (label.startsWith("혼백 +")) return artwork("items/soul","item-art soul-art");
   if (label === "공격" || label === "방어") return statIcon(label);
+  if (/^(나아간다|더 깊은 곳으로|지나친다|떠난다|마을을 떠난다)/.test(label)) return statIcon("이동");
+  if (/^(객잔|휴식|숙박|식사|샘물을 마신다)/.test(label)) return statIcon("휴식");
+  if (/^(보따리를 살펴본다|살펴본다)/.test(label)) return statIcon("탐험");
+  if (/^(검을 거두지 않는다|공격한다)/.test(label)) return statIcon("전투");
+  if (label.startsWith("부적방")) return artwork("items/shield","item-art");
+  if (label.startsWith("대장간")) return gemImage("무곡석");
+  if (label.startsWith("주령구")) return statIcon("주령구");
+  const face = faceNames.find(name => label.startsWith(name+" ·"));
+  if (face) return faceIcon(face);
   return "";
 }
-const statPaths = {
-  "체력":"M8 14 2.5 8.5C-1 4.5 4.5.5 8 4.6c3.5-4.1 9 .1 5.5 3.9Z",
-  "공격":"m3 14 2-2m-3-3 5 5m-2-3L12 3l3-1-1 3-8 7",
-  "방어":"M8 2 3 4v4c0 3 2 5 5 7 3-2 5-4 5-7V4Zm0 3v7",
-  "중독":"M8 2a5 5 0 0 0-3 9v3h6v-3a5 5 0 0 0-3-9ZM6 8h1m2 0h1",
-  "화상":"M9 1c2 5 5 6 5 9a6 6 0 0 1-12 0c0-3 2-5 3-6 0 3 2 3 2 3Z",
-  "출혈":"M8 2c2 4 5 7 5 9a5 5 0 0 1-10 0c0-2 3-5 5-9Z",
-  "저주":"M2 8 8 3l6 5-6 5ZM8 6v4",
-  "쇠약":"M2 5h12m-9 4h6m-4 4h2",
-  "속박":"M6 8 4 10a2 2 0 0 0 3 3l3-3m0-2 2-2a2 2 0 0 0-3-3L6 6m0 4 4-4",
-  "혼란":"M8 13c-5 0-7-5-4-8 3-3 8-1 8 2 0 2-2 3-3 2s0-2 1-2"
+const systemIcons = {
+  "체력":"health", "최대 체력":"health", "공격":"attack", "공격력":"attack",
+  "방어":"defense", "방어력":"defense", "보호막":"ward", "방어 무시":"pierce",
+  "악령 피해":"spirit_damage", "부적 효과":"talisman_power", "강화":"increase",
+  "약화":"decrease", "회피":"evade", "반격":"counter", "회복":"heal",
+  "정화":"cleanse", "부적 회복":"restore_talisman", "세트":"set", "잠금":"lock",
+  "중독":"poison", "화상":"burn", "출혈":"bleed", "저주":"curse",
+  "쇠약":"weakness", "속박":"bind", "혼란":"confusion", "칠성석":"seven_stars",
+  "전투":"battle", "장비 정보":"inventory", "탐험":"explore", "이동":"move",
+  "휴식":"rest", "승리":"victory", "패배":"defeat", "재도전":"retry"
 };
+function faceIcon(name) {
+  const index = faceNames.indexOf(name);
+  return index < 0 ? "" : artwork("faces/"+faceIds[index],"stat-icon engraving-icon");
+}
 function statIcon(name) {
-  return `<svg class="stat-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="${statPaths[name]}"/></svg>`;
+  if (["혼백","혼백 획득"].includes(name)) return artwork("items/soul","stat-icon soul-art",true);
+  if (!name) return "";
+  if (name === "사인검") return artwork("items/sword","stat-icon",true);
+  if (name === "주령구") return faceIcon("천운");
+  if (name === "설정" || name === "봉인") return artwork("growth/seal","stat-icon",true);
+  return artwork(systemIcons[name] ? "icons/"+systemIcons[name] : "","stat-icon",true);
+}
+
+const setIconNames = {
+  attack:"공격력", ward:"방어력", heal:"회복", preserve:"부적 효과", souls:"혼백",
+  badGuard:"보호막", bleed:"출혈", burn:"화상", poison:"중독"
+};
+const resultIcons = {
+  천운:["강화"], 강격:["강화"], 연격:["강화"], 파갑:["방어 무시"], 수호:["보호막"],
+  회피:["회피","반격"], 회생:["회복"], 정화:["정화"], 영응:["부적 회복"],
+  평운:["공격력"], 무운:["공격력"], 실기:["약화"], 액운:["약화"], 흉조:["약화"]
+};
+const ailmentEffects = {"중독":"poison_cloud","화상":"flame","출혈":"blood"};
+const battleEffectFiles = [
+  "slash","double_slash","heavy_slash","flame","poison_cloud","blood","ward",
+  "evade","counter","heal","cleanse","soul_absorb","elite_aura","talisman_seal"
+];
+const pendingBattleEffects = new Map();
+let effectsLoaded = false;
+
+function prepareBattleEffects() {
+  pendingBattleEffects.clear();
+  pendingImpact.clear();
+  if (effectsLoaded) return;
+  effectsLoaded = true;
+  for (const id of battleEffectFiles) new Image().src = artRoot+"effects/"+id+".webp";
+}
+
+function queueBattleEffect(id, side = "enemy") {
+  if (id) pendingBattleEffects.set(side+":"+id,{id,side});
+}
+
+function renderBattleEffects() {
+  const layer = app.querySelector(".battle-effects");
+  if (!layer) return;
+  let step = 0;
+  for (const {id,side} of pendingBattleEffects.values()) {
+    const effect = new Image();
+    effect.alt = "";
+    effect.className = "battle-fx fx-"+side+" fx-"+id;
+    effect.src = artRoot+"effects/"+id+".webp";
+    const delay = Math.min(step++*58,174);
+    effect.style.animationDelay = delay+"ms";
+    layer.append(effect);
+    setTimeout(() => effect.remove(),520+delay);
+  }
+  pendingBattleEffects.clear();
+  showBattleImpact(layer.closest(".battle-screen"));
+}
+
+const battleMonsterSize = {small:70,medium:88,large:100};
+// [size class, horizontal offset %, vertical offset %], relative to the image box.
+const battleMonsterArt = {
+  madman:["medium",0,0], wisp:["small",0,-8], gwitae:["small",0,-5],
+  hungry_ghost:["small",0,0], rat_scholar:["medium",0,0], white_eared_ape:["medium",0,0],
+  egg_ghost:["medium",0,0], six_fingers:["large",0,0], apostate:["medium",0,0],
+  white_ghost:["medium",0,0], centipede:["large",0,0], vengeful_faces:["medium",0,-3],
+  fallen_shaman:["medium",0,0], twisted_tree:["large",0,0], corpse_worm:["medium",0,0],
+  root_spirit:["large",0,0], human_bird:["large",0,0], plague_wraith:["medium",0,0],
+  shadow:["large",0,0], fire_fox:["medium",0,0], one_horn:["large",0,0],
+  iron_eater:["large",0,0], fallen_hwarang:["medium",0,0], nine_tails:["large",0,0],
+  gangcheori:["large",0,0], tiger_serpent:["large",0,0], rakshasa:["large",0,0],
+  dueoksini:["large",0,0], kumbhanda:["large",0,0], yaksha:["large",0,0],
+  putana:["large",0,0], poison_dragon:["large",0,0], gildal:["large",0,0],
+  jigwi:["large",0,0], ghost_king:["large",0,0], bone_general:["large",0,0],
+  rahu:["large",0,0], asura:["large",0,0], imugi:["large",0,0],
+  rabbit_merchant:["medium",0,0]
+};
+
+function monsterVisual(path) {
+  const [size,x,y]=battleMonsterArt[path.split("/").at(-1)] || ["medium",0,0];
+  return {scale:battleMonsterSize[size],x,y};
+}
+
+const battleStatusDetails = {
+  "중독":"턴 종료 처리에서 현재 스택에 비례한 피해를 입고 스택이 1 줄어듭니다.",
+  "화상":"턴 종료 처리에서 피해를 입고 스택이 1 줄어듭니다. 보호막이 화상 피해를 먼저 흡수합니다.",
+  "출혈":"행동 직전에 현재 스택에 비례한 피해를 입고 스택이 1 줄어듭니다.",
+  "저주":"적의 공격을 받으면 받는 피해가 스택당 5% 증가합니다. 증가량의 상한은 75%입니다.",
+  "쇠약":"공격 피해가 스택당 5% 감소합니다. 감소량의 상한은 75%입니다.",
+  "속박":"공격할 때 주령구의 강화 보너스가 적용되지 않습니다.",
+  "혼란":"공격이 스택당 5% 확률로 실패합니다. 확률 상한은 75%입니다.",
+  "보호막":"들어오는 공격 피해와 화상 피해를 먼저 흡수합니다. 흡수한 피해만큼 보호막이 줄어듭니다."
+};
+function battleStatuses(target,owner) {
+  const statuses=target.statuses.slice();
+  if(target.guard>0)statuses.push({name:"보호막",stacks:target.guard});
+  return `<div class="battle-status-row" aria-label="${owner==="player"?"플레이어":"몬스터"} 상태">
+   ${statuses.map(({name,stacks})=>`<button type="button" class="battle-status-badge" data-battle-status="${esc(name)}" data-owner="${owner}" data-stacks="${stacks}" aria-haspopup="dialog" aria-label="${esc(name)} ${stacks}">${statIcon(name)}<b>${stacks}</b></button>`).join("")}
+  </div>`;
+}
+function showBattleStatus(button) {
+  const dialog=button.closest(".battle-screen").querySelector(".battle-status-dialog");
+  const {battleStatus:name,stacks,owner}=button.dataset;
+  const enemyModifier=owner==="enemy" && ["저주","쇠약","속박","혼란"].includes(name);
+  dialog.querySelector("h2").innerHTML=statIcon(name)+esc(name)+" · "+(name==="보호막"?stacks:stacks+"스택");
+  dialog.querySelector("p").textContent=enemyModifier
+    ?"몬스터에게 적용된 스택입니다. 이 상태의 공격·피격 보정은 플레이어에게 적용되며, 몬스터의 스택은 턴 진행에 따라 줄어듭니다."
+    :battleStatusDetails[name];
+  dialog.showModal();
+}
+
+const pendingImpact = new Map();
+function queueImpact(side,heavy=false) {
+  pendingImpact.set(side,heavy || pendingImpact.get(side));
+}
+function showBattleImpact(battle) {
+  for(const [side,heavy] of pendingImpact){
+    const node=side==="player"?battle:battle.querySelector(".monster-art");
+    if(!node)continue;
+    const impact=side==="player"?"hit-player":"hit-monster";
+    node.classList.add(impact);
+    if(heavy)node.classList.add("heavy-hit");
+    setTimeout(()=>node.classList.remove(impact,"heavy-hit"),370);
+  }
+  pendingImpact.clear();
 }
