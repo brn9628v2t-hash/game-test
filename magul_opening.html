@@ -21,7 +21,7 @@ const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function fresh(){return{hp:150,max:150,atk:12,shield:1,fire:1,usedShield:0,usedFire:0,guard:0,purchased:[],revive:0,rerolls:0,guide:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:0,talismanBonus:0,spiritBonus:0,armorIgnore:0,statuses:[],gems:[],up:Object.fromEntries(faceNames.map(n=>[n,0])),stage:0,floor:1,slot:0,route:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
+function fresh(){return{hp:150,max:150,atk:12,shield:1,fire:1,usedShield:0,usedFire:0,guard:0,purchased:[],merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:0,talismanBonus:0,spiritBonus:0,armorIgnore:0,statuses:[],gems:[],up:Object.fromEntries(faceNames.map(n=>[n,0])),stage:0,floor:1,slot:0,route:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
 function opening(){epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><img src="assets/illustrations/magul_entrance.webp" alt=""><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)intro()}}
 function intro(){locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>+사인검</span><span>+주령구</span><span>+화랑패</span><span>+호신부</span><span>+발화부</span></div><button class="action primary" id="continue">계속</button></section>';$("continue").onclick=()=>enterFloor()}
 function startBattle(e){epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,max:e.hp};S.guard=0;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];renderBattle()}
@@ -31,7 +31,7 @@ function gear(){return "사인검 공격력 "+S.atk+" · 주령구 14면 · 호�
 function fireDamage(){return Math.round(40*(1+S.talismanBonus/100))}
 function attackDamage(n,ignore=S.armorIgnore){const armor=Math.max(0,S.enemy.armor||0);return Math.max(0,Math.round(n+(S.enemy.spirit===true?S.spiritBonus:0)-armor*(1-Math.min(100,ignore)/100)))}
 function restoreTalisman(){const available=["shield","fire"].filter(k=>k==="shield"?S.usedShield>0:S.usedFire>0);if(!available.length)return false;const k=pick(available);S[k]++;if(k==="shield")S.usedShield--;else S.usedFire--;add((k==="shield"?"호신부":"발화부")+" +1","good");return true}
-function grantSouls(){const base=S.enemy.souls??(8+Math.floor(Math.random()*5));const n=bonusSouls(base+2*S.gems.filter(x=>x==="녹존석").length);S.souls+=n;add("화랑패에 혼백이 깃듭니다. · 혼백 +"+n,"good")}
+function grantSouls(){if(S.enemy.merchant){prepareMerchantReward();return}const base=S.enemy.souls??(8+Math.floor(Math.random()*5));const n=bonusSouls(base+2*S.gems.filter(x=>x==="녹존석").length);S.souls+=n;add("화랑패에 혼백이 깃듭니다. · 혼백 +"+n,"good")}
 function renderBattle(){let e=S.enemy;app.innerHTML='<section class="screen"><header class="head"><span>'+floorLabel()+'</span><span>제 '+S.turn+' 턴</span></header><div class="enemy"><div class="sub">'+esc(e.kind)+'</div><h1>'+esc(e.name)+'</h1><div class="meter-label"><span>체력</span><span>'+e.hp+' / '+e.max+'</span></div><div class="meter"><i style="width:'+meter(e.hp,e.max)+'%"></i></div></div><div class="combatlog" id="log" aria-live="polite">'+S.logs.map(x=>'<div class="'+x.c+'">'+esc(x.t)+'</div>').join("")+'</div><div class="dicebox"><div class="die" id="die">'+esc(S.lastFace)+'</div><div class="diceinfo"><span class="gold">주령구</span><span class="sub" id="diceDetail">'+esc(S.lastDetail)+'</span></div></div><div class="hero"><div class="meter-label"><span>화랑 · 체력</span><span>'+S.hp+' / '+S.max+'</span></div><div class="meter"><i style="width:'+meter(S.hp,S.max)+'%"></i></div>'+(S.guard?'<div class="status">수호 · 보호막 '+S.guard+'</div>':'')+'</div><div class="buttons"><button class="action primary" data-act="attack">공격<small class="sub">사인검 '+S.atk+' · 주령구 굴림</small></button><button class="action" data-act="defend">방어<small class="sub">받는 피해 50% 감소</small></button><button class="action" data-act="shield" '+(!S.shield?'disabled':'')+'>호신부 <small class="sub">× '+S.shield+' · 이번 공격 무효</small></button><button class="action" data-act="fire" '+(!S.fire?'disabled':'')+'>발화부 <small class="sub">× '+S.fire+' · 피해 '+fireDamage()+'</small></button></div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-act]").forEach(b=>{if(locked)b.disabled=true;b.onclick=()=>act(b.dataset.act)});const l=$("log");l.scrollTop=l.scrollHeight}
 function hit(n){let amount=Math.min(S.enemy.hp,Math.max(0,n));S.enemy.hp-=amount;return amount}
 function heal(n){let amount=Math.min(n,S.max-S.hp);S.hp+=amount;return amount}
@@ -80,8 +80,8 @@ const gemPool=[
 ];
 const upDesc={"천운":"피해 배율 +20%p","강격":"추가 피해 +3","연격":"추가 공격 위력 +10%p","파갑":"추가 피해 +5","수호":"보호막 +5","회피":"회피 성공 시 반격 피해 +5","회생":"최대 체력 회복 비율 +2%p","정화":"추가 체력 회복 +5","영응":"추가 부적 회복 확률 +10%p (최대 100%)","평운":"추가 피해 +3","무운":"추가 피해 +3","실기":"피해 감소율 5%p 완화","액운":"피격 증가율 5%p 완화","흉조":"공격 위력 +10%p (최대 100%)"};
 function sample(a,n){let b=a.slice(),r=[];while(r.length<n)r.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return r}
-function victory(){locked=false;let cards=sample(gemPool,S.mirror?4:3).map(g=>({g,face:pick(faceNames)}));app.innerHTML='<section class="screen"><header class="head"><span>'+floorLabel()+' 종료</span><span>체력 '+S.hp+' / '+S.max+'</span></header><h1 style="color:var(--gold)">승 리</h1><p style="line-height:1.8">'+esc(S.enemy.name)+'을(를) 물리쳤습니다.<br>사인검의 칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 '+cards.length+'장 중 하나를 선택하십시오.</div><div class="cards">'+cards.map((c,i)=>'<button class="reward" data-card="'+i+'"><strong>'+c.g.name+'</strong><span>'+c.g.desc+'</span><small>주령구 · '+c.face+' 각인 강화<br>'+upDesc[c.face]+'</small></button>').join("")+'</div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{if(locked)return;locked=true;let c=cards[Number(b.dataset.card)];const times=applyCard(c);showChosen(c,times)})}
-function showChosen(c,times=1){app.innerHTML='<section class="screen result"><h1>'+c.g.name+'</h1><p class="good">'+c.g.desc+(times===2?' · 복제경으로 2회 적용':'')+'</p><p class="gold">주령구 '+c.face+' 강화 · '+upDesc[c.face]+'</p><div class="gear">'+gear()+'<br>체력 '+S.hp+' / '+S.max+'</div><button class="action primary" id="next">더 깊은 곳으로</button></section>';$("next").onclick=()=>advance();if(canGuide()){const b=document.createElement("button");b.className="action";b.textContent="인도부 사용 · 다음 마을";$("next").before(b);b.onclick=guideAdvance}}
+function victory(){locked=false;if(S.enemy.merchant&&!S.enemy.lootResolved){resolveMerchantLoot();return}let cards=sample(gemPool,S.mirror?4:3).map(g=>({g,face:pick(faceNames)}));app.innerHTML='<section class="screen"><header class="head"><span>'+floorLabel()+' 종료</span><span>체력 '+S.hp+' / '+S.max+'</span></header><h1 style="color:var(--gold)">승 리</h1><p style="line-height:1.8">'+esc(S.enemy.name)+'을(를) 물리쳤습니다.<br>사인검의 칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 '+cards.length+'장 중 하나를 선택하십시오.</div><div class="cards">'+cards.map((c,i)=>'<button class="reward" data-card="'+i+'"><strong>'+c.g.name+'</strong><span>'+c.g.desc+'</span><small>주령구 · '+c.face+' 각인 강화<br>'+upDesc[c.face]+'</small></button>').join("")+'</div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{if(locked)return;locked=true;let c=cards[Number(b.dataset.card)];const times=applyCard(c);showChosen(c,times)})}
+function showChosen(c,times=1){app.innerHTML='<section class="screen result"><h1>'+c.g.name+'</h1><p class="good">'+c.g.desc+(times===2?' · 복제경으로 2회 적용':'')+'</p><p class="gold">주령구 '+c.face+' 강화 · '+upDesc[c.face]+'</p><div class="gear">'+gear()+'<br>체력 '+S.hp+' / '+S.max+'</div><button class="action primary" id="next">더 깊은 곳으로</button></section>';$("next").onclick=()=>advance()}
 function finish(win){locked=false;if(!win)S.souls=0;app.innerHTML='<section class="screen result"><h1>'+ (win?"승 리":"쓰러졌습니다")+'</h1><p>'+ (win?"마굴 49층의 마지막 보스를 쓰러뜨렸습니다.":"마굴 속에서 의식을 잃습니다.<br>화랑패에 깃들었던 혼백이 모두 흩어집니다.")+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><div class="gear">'+gear()+'</div><button class="action primary" id="restart">처음부터</button></section>';$("restart").onclick=opening}
 
 const weights=[["battle",45],["elite",15],["event",15],["treasure",10],["place",12],["merchant",3]];
@@ -99,7 +99,7 @@ function floorRoute(f,rng=Math.random,allowMerchant=true){
 }
 const labels={battle:"일반 전투",elite:"강력한 요괴",event:"랜덤 사건",treasure:"보물 발견",shrine:"사당",village:"마을",merchant:"서생원 상인",heal:"치유",guardian:"수문장",boss:"액트 보스"};
 function floorLabel(){return "제"+Math.ceil(S.floor/7)+"막 · "+S.floor+"층 · "+(S.slot<3?"탐험 "+(S.slot+1)+"/3":labels[S.route[S.slot]]||"")}
-function enterFloor(){S.slot=0;S.route=floorRoute(S.floor,Math.random,S.purchased.length<rareGoods.length);beginEncounter()}
+function enterFloor(){S.slot=0;S.route=floorRoute(S.floor,Math.random,!S.merchantDefeated&&S.purchased.length<rareGoods.length);beginEncounter()}
 function advance(){if(S.slot+1<S.route.length){S.slot++;beginEncounter()}else if(S.floor===49)finish(true);else{S.floor++;enterFloor()}}
 function beginEncounter(){epoch++;locked=false;const k=S.route[S.slot];if(["battle","elite","guardian","boss"].includes(k))startBattle(makeEnemy(k));else if(k==="heal")healing();else if(k==="shrine")shrine();else if(k==="village")village();else if(k==="merchant")merchant();else if(k==="treasure")treasure();else randomEvent()}
 const mobs=[{name:"서생원",kind:"쥐요괴"},{name:"도깨비",kind:"요괴"},{name:"귀화",kind:"악령",spirit:true},{name:"야차",kind:"요괴"},{name:"원혼",kind:"악령",spirit:true}];
@@ -111,7 +111,7 @@ function makeEnemy(k){const f=S.floor,a=Math.ceil(f/7);
  const m=pick(mobs.slice(0,Math.min(mobs.length,2+a))),elite=k==="elite";
  return{...m,name:elite?"강력한 "+m.name:m.name,kind:elite?"강력한 "+m.kind:m.kind,hp:(elite?45:25)+f*(elite?5:3)+Math.floor(Math.random()*10),atk:(elite?8:4)+Math.floor(f*(elite?1.2:.8)),armor:Math.floor(f*.12),souls:(elite?15:8)+Math.floor(Math.random()*(elite?11:5))+Math.floor(f/3),intro:m.name+"이(가) 당신을 향해 달려듭니다."}
 }
-function eventScreen(title,body,choices){if(canGuide()&&choices.some(c=>c.run===advance))choices=choices.concat({label:"인도부 사용 · 다음 마을",run:guideAdvance});locked=false;app.innerHTML='<section class="screen"><header class="head"><span>'+esc(floorLabel())+'</span><span>혼백 '+S.souls+'</span></header><h1>'+esc(title)+'</h1><p style="line-height:1.9;white-space:pre-line">'+esc(body)+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><div class="cards">'+choices.map((c,i)=>'<button class="action '+(i===0?"primary":"")+'" data-choice="'+i+'" '+(c.disabled?"disabled":"")+'>'+esc(c.label)+'</button>').join("")+'</div><div class="spacer"></div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{if(locked)return;const c=choices[Number(b.dataset.choice)];if(c.disabled)return;locked=true;c.run()})}
+function eventScreen(title,body,choices){locked=false;app.innerHTML='<section class="screen"><header class="head"><span>'+esc(floorLabel())+'</span><span>혼백 '+S.souls+'</span></header><h1>'+esc(title)+'</h1><p style="line-height:1.9;white-space:pre-line">'+esc(body)+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><div class="cards">'+choices.map((c,i)=>'<button class="action '+(i===0?"primary":"")+'" data-choice="'+i+'" '+(c.disabled?"disabled":"")+'>'+esc(c.label)+'</button>').join("")+'</div><div class="spacer"></div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{if(locked)return;const c=choices[Number(b.dataset.choice)];if(c.disabled)return;locked=true;c.run()})}
 function onward(message){eventScreen("마굴",message,[{label:"더 깊은 곳으로",run:advance}])}
 function healing(){eventScreen("영천","고요한 샘물이 흐릅니다. 이곳에서 잠시 상처를 돌볼 수 있습니다.",[{label:"샘물을 마신다 · 최대 체력 50% 회복 (무료)",run:()=>onward("체력 +"+heal(Math.round(S.max*.5))+" / 앞에서 거대한 기운이 느껴집니다.")}])}
 function shrine(){eventScreen("사당","낡은 신상이 당신을 내려다봅니다. 화랑패가 희미하게 진동합니다.",[{label:"혼백 50 공물 · 최대 체력 +25",disabled:S.souls<50,run:()=>{S.souls-=50;S.max+=25;heal(25);onward("최대 체력 +25")}},{label:"조용히 기도한다 · 체력 20% 회복",run:()=>onward("체력 +"+heal(Math.round(S.max*.2)))},{label:"지나친다",run:advance}])}
@@ -122,10 +122,9 @@ function treasure(){eventScreen("잊힌 보따리","통로 한쪽에 작은 보�
 function bonusSouls(n){return Math.round(n*(1+S.soulBonus/100))}
 function upgradeGem(g){S.gems.push(g.name);g.apply()}
 function applyCard(c){const times=S.duplicate?2:1;if(S.duplicate)S.duplicate--;for(let i=0;i<times;i++){upgradeGem(c.g);S.up[c.face]++}return times}
-function canGuide(){return S.guide>0&&S.slot>=0&&S.slot<2&&S.route.length>=4}
-function useGuide(){if(!canGuide())return false;S.route[S.slot+1]="village";S.guide--;return true}
-function guideAdvance(){if(useGuide())advance()}
-function rareStatus(){const a=[];if(S.revive)a.push("불사단 ×"+S.revive);if(S.rerolls)a.push("역천부 ×"+S.rerolls);if(S.guide)a.push("인도부 ×"+S.guide);if(S.wardBonus)a.push("금강사리 · 피해 −"+S.wardBonus+"%");if(S.mirror)a.push("칠성경 · 후보 4장");if(S.soulBonus)a.push("축혼패 · 혼백 +"+S.soulBonus+"%");if(S.duplicate)a.push("복제경 ×"+S.duplicate);return a.length?"<br>희귀 물품: "+a.join(" · "):""}
+function canGuide(){return S.slot>=0&&S.slot<2&&S.route[S.slot]==="merchant"&&S.route.length>=4}
+function useGuide(){if(!canGuide())return false;S.route[S.slot+1]="village";return true}
+function rareStatus(){const a=[];if(S.revive)a.push("불사단 ×"+S.revive);if(S.rerolls)a.push("역천부 ×"+S.rerolls);if(S.wardBonus)a.push("금강사리 · 피해 −"+S.wardBonus+"%");if(S.mirror)a.push("칠성경 · 후보 4장");if(S.soulBonus)a.push("축혼패 · 혼백 +"+S.soulBonus+"%");if(S.duplicate)a.push("복제경 ×"+S.duplicate);return a.length?"<br>희귀 물품: "+a.join(" · "):""}
 function rerollChoice(){return new Promise(resolve=>{const wrap=document.createElement("div");wrap.className="buttons";wrap.innerHTML='<button class="action" id="keepRoll">결과 수락</button><button class="action primary" id="redoRoll">역천부 사용</button>';$("die").closest(".dicebox").after(wrap);function done(v){wrap.remove();resolve(v)}$("keepRoll").onclick=()=>done(false);$("redoRoll").onclick=()=>done(true)})}
 const rareGoods=[
 {id:"revive",name:"불사단",desc:"치명적인 피해에서 1회 생존 · 최대 체력 30% 회복",price:250,run:()=>{S.revive++}},
@@ -133,7 +132,7 @@ const rareGoods=[
 {id:"essence",name:"칠성정수",desc:"일곱 보석 각각 1회 강화",price:300,run:()=>{gemPool.forEach(upgradeGem)}},
 {id:"moon",name:"월광석",desc:"선택한 보석 5회 강화",price:200,choice:"gem",run:g=>{for(let i=0;i<5;i++)upgradeGem(g)}},
 {id:"reroll",name:"역천부",desc:"주령구 결과를 다시 굴림 · 3회",price:100,run:()=>{S.rerolls+=3}},
-{id:"guide",name:"인도부",desc:"다음 랜덤 인카운터를 마을로 변경 · 1회 · 현재 층의 랜덤 인카운터가 남아 있을 때 사용",price:80,run:()=>{S.guide++}},
+{id:"guide",name:"인도부",desc:"구매 즉시 현재 층의 다음 랜덤 인카운터를 마을로 변경 · 남은 랜덤 인카운터 필요",price:80,run:()=>{useGuide()}},
 {id:"fate",name:"천명석",desc:"선택한 주령구 각인 5회 강화",price:150,choice:"face",run:n=>{S.up[n]+=5}},
 {id:"restore",name:"환혼단",desc:"체력 완전 회복 · 사용한 모든 부적 회복",price:120,run:()=>{heal(S.max);S.shield+=S.usedShield;S.fire+=S.usedFire;S.usedShield=0;S.usedFire=0}},
 {id:"ward",name:"금강사리",desc:"이번 도전 동안 받는 피해 10% 감소",price:180,run:()=>{S.wardBonus=10}},
@@ -142,11 +141,51 @@ const rareGoods=[
 {id:"duplicate",name:"복제경",desc:"다음 선택한 강화 카드의 두 효과를 각각 2회 적용",price:150,run:()=>{S.duplicate++}}
 ];
 function availableGoods(){return rareGoods.filter(g=>!S.purchased.includes(g.id))}
-function buyGood(g,arg){if(!availableGoods().includes(g)||S.souls<g.price)return false;if(g.choice==="gem"&&!gemPool.includes(arg)||g.choice==="face"&&!faceNames.includes(arg))return false;S.souls-=g.price;S.purchased.push(g.id);g.run(arg);return true}
-function merchant(){if(!availableGoods().length){randomEvent();return}eventScreen("뜻밖의 상인","좁은 통로 너머에서 서생원이 나타납니다. 당신이 사인검을 뽑자 녀석은 두 손을 들어 올립니다.\n\n“자, 잠깐! 기다리시오! 나는 다른 녀석들처럼 정신을 지배당한 것이 아니오!”\n\n“화랑 나리, 쓸 만한 희귀한 물건들이 있소. 한번 살펴보시겠소?”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"정신을 지배당한다는 것이 무슨 뜻인지 묻는다",run:()=>eventScreen("서생원","“아래쪽에서 이상한 기운이 올라오기 시작했소. 그 기운에 잠식된 녀석들은 이성을 잃고 모든 것을 공격하지. 나야 아직 멀쩡하지만 말이오.”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"떠난다",run:advance}])},{label:"사인검을 거두지 않는다",run:()=>eventScreen("서생원","서생원이 뒷걸음질 칩니다. “정녕 싸우려는 것이오?”",[{label:"공격한다",run:()=>startBattle({...makeEnemy("battle"),name:"서생원",kind:"쥐요괴",spirit:false,intro:"서생원이 보따리를 내려놓고 맞섭니다."})},{label:"검을 거두고 거래한다",run:merchantShop},{label:"지나친다",run:advance}])},{label:"지나친다",run:advance}])}
-function merchantShop(message=""){const goods=availableGoods();eventScreen("서생원의 보따리",(message?message+"\n\n":"")+(goods.length?"“어디서 구했는지는 묻지 마시오. 혼백만 충분하다면 나리의 것이오.”":"“나리 덕에 보따리가 텅 비었구려.”"),goods.map(g=>({label:g.name+" · "+g.price+" 혼백\n"+g.desc,disabled:S.souls<g.price,run:()=>selectPurchase(g)})).concat([{label:"거래를 마친다",run:advance}]))}
+function canAcquire(g){return availableGoods().includes(g)&&(g.id!=="guide"||canGuide())}
+function acquireGood(g,arg,free=false){if(!canAcquire(g)||(!free&&S.souls<g.price))return false;if((g.choice==="gem"&&!gemPool.includes(arg))||(g.choice==="face"&&!faceNames.includes(arg)))return false;if(!free)S.souls-=g.price;S.purchased.push(g.id);g.run(arg);return true}
+function buyGood(g,arg){return acquireGood(g,arg,false)}
+function merchant(){if(S.merchantDefeated||!availableGoods().length){randomEvent();return}eventScreen("뜻밖의 상인","좁은 통로 너머에서 서생원이 나타납니다. 당신이 사인검을 뽑자 녀석은 두 손을 들어 올립니다.\n\n“자, 잠깐! 기다리시오! 나는 다른 녀석들처럼 정신을 지배당한 것이 아니오!”\n\n“화랑 나리, 쓸 만한 희귀한 물건들이 있소. 한번 살펴보시겠소?”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"정신을 지배당한다는 것이 무슨 뜻인지 묻는다",run:()=>eventScreen("서생원","“아래쪽에서 이상한 기운이 올라오기 시작했소. 그 기운에 잠식된 녀석들은 이성을 잃고 모든 것을 공격하지. 나야 아직 멀쩡하지만 말이오.”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"떠난다",run:advance}])},{label:"사인검을 거두지 않는다",run:()=>eventScreen("서생원","서생원이 뒷걸음질 칩니다. “정녕 싸우려는 것이오? 나를 얕보지 마시오.”",[{label:"공격한다",run:()=>startBattle(merchantEnemy())},{label:"검을 거두고 거래한다",run:merchantShop},{label:"지나친다",run:advance}])},{label:"지나친다",run:advance}])}
+function merchantShop(message=""){const goods=availableGoods();eventScreen("서생원의 보따리",(message?message+"\n\n":"")+(goods.length?"“어디서 구했는지는 묻지 마시오. 혼백만 충분하다면 나리의 것이오.”":"“나리 덕에 보따리가 텅 비었구려.”"),goods.map(g=>({label:g.name+" · "+g.price+" 혼백\n"+g.desc+(g.id==="guide"&&!canGuide()?"\n현재 층에 남은 랜덤 인카운터가 없습니다.":""),disabled:S.souls<g.price||!canAcquire(g),run:()=>selectPurchase(g)})).concat([{label:"거래를 마친다",run:advance}]))}
 function selectPurchase(g){if(g.choice){const opts=g.choice==="gem"?gemPool:faceNames;eventScreen(g.name,"강화할 대상을 선택하십시오. · "+g.price+" 혼백",opts.map(x=>({label:(typeof x==="string"?x:x.name)+" · 5회 강화",run:()=>completePurchase(g,x)})).concat([{label:"취소",run:merchantShop}]));return}completePurchase(g)}
-function completePurchase(g,arg){if(buyGood(g,arg))merchantShop(g.name+" 획득 · 혼백 −"+g.price);else merchantShop("구매할 수 없습니다.")}
+function completePurchase(g,arg){if(buyGood(g,arg))merchantShop(g.name+" 획득 · 혼백 −"+g.price+(g.id==="guide"?" / 다음 인카운터가 마을로 변경되었습니다.":""));else merchantShop("구매할 수 없습니다.")}
+
+function merchantEnemy(){return {name:"서생원",kind:"떠돌이 상인 · 강적",hp:1000,atk:80,armor:15,merchant:true,spirit:false,intro:"서생원이 보따리를 내려놓습니다. 숨겨져 있던 압도적인 기운이 쏟아져 나옵니다."}}
+function prepareMerchantReward(rng=Math.random){
+ if(S.enemy.merchantReward)return S.enemy.merchantReward;
+ S.merchantDefeated=true;
+ const pool=availableGoods().filter(canAcquire);
+ let reward;
+ if(pool.length>=2&&rng()<.5){
+  const count=Math.min(pool.length,rng()<.5?2:3),goods=pool.slice(),items=[];
+  for(let i=0;i<count;i++)items.push(goods.splice(Math.floor(rng()*goods.length),1)[0]);
+  reward={type:"goods",items,index:0,messages:[]};
+  add("서생원의 보따리에서 희귀 물품 "+items.length+"개를 발견했습니다.","gold");
+ }else{
+  const amount=bonusSouls(300+Math.floor(rng()*151)+2*S.gems.filter(x=>x==="녹존석").length);
+  S.souls+=amount;
+  reward={type:"souls",amount,messages:["화랑패에 혼백이 깃듭니다. · 혼백 +"+amount]};
+  add(reward.messages[0],"good");
+ }
+ S.enemy.merchantReward=reward;
+ return reward
+}
+function resolveMerchantLoot(){
+ const r=S.enemy.merchantReward||prepareMerchantReward();
+ if(r.type==="goods"){
+  while(r.index<r.items.length){
+   const g=r.items[r.index];
+   if(g.choice){
+    const opts=g.choice==="gem"?gemPool:faceNames;
+    eventScreen(g.name,"서생원의 보따리에서 발견했습니다. 강화할 대상을 선택하십시오.",opts.map(x=>({label:(typeof x==="string"?x:x.name)+" · 5회 강화",run:()=>{if(acquireGood(g,x,true)){r.messages.push(g.name+" 획득 · "+(typeof x==="string"?x:x.name)+" +5");r.index++;resolveMerchantLoot()}}})));
+    return
+   }
+   if(acquireGood(g,undefined,true))r.messages.push(g.name+" 획득"+(g.id==="guide"?" · 다음 인카운터가 마을로 변경되었습니다.":""));
+   r.index++;
+  }
+ }
+ S.enemy.lootResolved=true;
+ eventScreen("서생원의 보따리","서생원을 쓰러뜨렸습니다. 이번 도전에서 다시 만나지 못합니다.\n\n"+r.messages.join("\n"),[{label:"강화 카드 선택",run:victory}])
+}
 
 
 opening();
