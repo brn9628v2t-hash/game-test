@@ -14,45 +14,74 @@
 <script>
 "use strict";
 const app=document.getElementById("app");
-const faceNames=["평격","강격","연격","파갑","호신","흡혈","회피"];
+const faceNames=["천운","강격","연격","파갑","수호","회피","회생","정화","영응","평운","무운","실기","액운","흉조"];
 const encounters=[{name:"서생원",kind:"쥐요괴",hp:60,atk:12,intro:"어둠 속에서 흰 도포를 입은 쥐요괴가 모습을 드러냅니다."},{name:"마굴의 요괴",kind:"두 번째 적 · 임시",hp:90,atk:16,intro:"더 깊은 곳에서 또 다른 요괴가 길을 가로막습니다."}];
 let S,epoch=0,locked=false;
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function fresh(){return{hp:150,max:150,atk:30,shield:1,fire:1,guard:0,breakNext:0,heal:0,fireBonus:0,damageReduce:0,gems:[],up:Object.fromEntries(faceNames.map(n=>[n,0])),stage:0,turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
+function fresh(){return{hp:150,max:150,atk:12,shield:1,fire:1,guard:0,souls:0,damageReduce:0,talismanBonus:0,spiritBonus:0,armorIgnore:0,statuses:[],gems:[],up:Object.fromEntries(faceNames.map(n=>[n,0])),stage:0,turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
 function opening(){epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><img src="assets/illustrations/magul_entrance.webp" alt=""><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)intro()}}
-function intro(){locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>+사인검</span><span>+주령구</span><span>+호신부</span><span>+발화부</span></div><button class="action primary" id="continue">계속</button></section>';$("continue").onclick=()=>startBattle(0)}
-function startBattle(i){epoch++;locked=false;S.stage=i;S.turn=1;S.enemy={...encounters[i],max:encounters[i].hp};S.guard=0;S.breakNext=0;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];renderBattle()}
+function intro(){locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>+사인검</span><span>+주령구</span><span>+화랑패</span><span>+호신부</span><span>+발화부</span></div><button class="action primary" id="continue">계속</button></section>';$("continue").onclick=()=>startBattle(0)}
+function startBattle(i){epoch++;locked=false;S.stage=i;S.turn=1;S.enemy={...encounters[i],max:encounters[i].hp};S.guard=0;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];renderBattle()}
 function add(t,c=""){S.logs.push({t,c});if(S.logs.length>35)S.logs.shift()}
 function meter(cur,max){return Math.max(0,Math.min(100,100*cur/max))}
-function gear(){return "사인검 공격력 "+S.atk+" · 주령구 14면 · 호신부 "+S.shield+" · 발화부 "+S.fire+(S.gems.length?"<br>칠성석: "+S.gems.map(esc).join(" · "):"")}
-function renderBattle(){let e=S.enemy;app.innerHTML='<section class="screen"><header class="head"><span>마굴 · 전투 '+(S.stage+1)+'</span><span>제 '+S.turn+' 턴</span></header><div class="enemy"><div class="sub">'+esc(e.kind)+'</div><h1>'+esc(e.name)+'</h1><div class="meter-label"><span>체력</span><span>'+e.hp+' / '+e.max+'</span></div><div class="meter"><i style="width:'+meter(e.hp,e.max)+'%"></i></div></div><div class="combatlog" id="log" aria-live="polite">'+S.logs.map(x=>'<div class="'+x.c+'">'+esc(x.t)+'</div>').join("")+'</div><div class="dicebox"><div class="die" id="die">'+esc(S.lastFace)+'</div><div class="diceinfo"><span class="gold">주령구</span><span class="sub" id="diceDetail">'+esc(S.lastDetail)+'</span></div></div><div class="hero"><div class="meter-label"><span>화랑 · 체력</span><span>'+S.hp+' / '+S.max+'</span></div><div class="meter"><i style="width:'+meter(S.hp,S.max)+'%"></i></div>'+(S.breakNext?'<div class="status">파갑 · 다음 공격 피해 +'+S.breakNext+'</div>':'')+'</div><div class="buttons"><button class="action primary" data-act="attack">공격<small class="sub">사인검 '+S.atk+' · 주령구 굴림</small></button><button class="action" data-act="defend">방어<small class="sub">받는 피해 50% 감소</small></button><button class="action" data-act="shield" '+(!S.shield?'disabled':'')+'>호신부 <small class="sub">× '+S.shield+' · 이번 공격 무효</small></button><button class="action" data-act="fire" '+(!S.fire?'disabled':'')+'>발화부 <small class="sub">× '+S.fire+' · 피해 '+(40+S.fireBonus)+'</small></button></div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-act]").forEach(b=>{if(locked)b.disabled=true;b.onclick=()=>act(b.dataset.act)});const l=$("log");l.scrollTop=l.scrollHeight}
+function gear(){return "사인검 공격력 "+S.atk+" · 주령구 14면 · 호신부 "+S.shield+" · 발화부 "+S.fire+" · 혼백 "+S.souls+(S.gems.length?"<br>칠성석: "+S.gems.map(esc).join(" · "):"")}
+function fireDamage(){return Math.round(40*(1+S.talismanBonus/100))}
+function attackDamage(n,ignore=S.armorIgnore){const armor=Math.max(0,S.enemy.armor||0);return Math.max(0,Math.round(n+(S.enemy.spirit===true?S.spiritBonus:0)-armor*(1-Math.min(100,ignore)/100)))}
+function restoreTalisman(){const available=["shield","fire"].filter(k=>S[k]<1);if(!available.length)return false;const k=pick(available);S[k]++;add((k==="shield"?"호신부":"발화부")+" +1","good");return true}
+function grantSouls(){const base=S.enemy.souls??(8+Math.floor(Math.random()*5));const n=base+2*S.gems.filter(x=>x==="녹존석").length;S.souls+=n;add("화랑패에 혼백이 깃듭니다. · 혼백 +"+n,"good")}
+function renderBattle(){let e=S.enemy;app.innerHTML='<section class="screen"><header class="head"><span>마굴 · 전투 '+(S.stage+1)+'</span><span>제 '+S.turn+' 턴</span></header><div class="enemy"><div class="sub">'+esc(e.kind)+'</div><h1>'+esc(e.name)+'</h1><div class="meter-label"><span>체력</span><span>'+e.hp+' / '+e.max+'</span></div><div class="meter"><i style="width:'+meter(e.hp,e.max)+'%"></i></div></div><div class="combatlog" id="log" aria-live="polite">'+S.logs.map(x=>'<div class="'+x.c+'">'+esc(x.t)+'</div>').join("")+'</div><div class="dicebox"><div class="die" id="die">'+esc(S.lastFace)+'</div><div class="diceinfo"><span class="gold">주령구</span><span class="sub" id="diceDetail">'+esc(S.lastDetail)+'</span></div></div><div class="hero"><div class="meter-label"><span>화랑 · 체력</span><span>'+S.hp+' / '+S.max+'</span></div><div class="meter"><i style="width:'+meter(S.hp,S.max)+'%"></i></div>'+(S.guard?'<div class="status">수호 · 보호막 '+S.guard+'</div>':'')+'</div><div class="buttons"><button class="action primary" data-act="attack">공격<small class="sub">사인검 '+S.atk+' · 주령구 굴림</small></button><button class="action" data-act="defend">방어<small class="sub">받는 피해 50% 감소</small></button><button class="action" data-act="shield" '+(!S.shield?'disabled':'')+'>호신부 <small class="sub">× '+S.shield+' · 이번 공격 무효</small></button><button class="action" data-act="fire" '+(!S.fire?'disabled':'')+'>발화부 <small class="sub">× '+S.fire+' · 피해 '+fireDamage()+'</small></button></div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-act]").forEach(b=>{if(locked)b.disabled=true;b.onclick=()=>act(b.dataset.act)});const l=$("log");l.scrollTop=l.scrollHeight}
 function hit(n){let amount=Math.min(S.enemy.hp,Math.max(0,n));S.enemy.hp-=amount;return amount}
 function heal(n){let amount=Math.min(n,S.max-S.hp);S.hp+=amount;return amount}
-async function act(type){if(locked||!S.enemy||S.enemy.hp<=0||S.hp<=0||type==="shield"&&!S.shield||type==="fire"&&!S.fire)return;locked=true;const token=epoch;let evade=false,defend=false,ward=false,reduction=0;
-if(type==="attack"){renderBattle();const die=$("die");die.classList.add("rolling");$("diceDetail").textContent="주령구를 굴리는 중…";for(let i=0;i<7;i++){die.textContent=pick(faceNames);await wait(85+i*14);if(token!==epoch)return}const face=pick(faceNames.flatMap(n=>[n,n])),u=S.up[face];let dmg=S.atk+S.breakNext;S.breakNext=0;let detail="";if(face==="평격"){dmg+=u*3;detail="기본 피해"+(u?" +"+u*3:"")}if(face==="강격"){dmg+=6+u*3;detail="추가 피해 "+(6+u*3)}if(face==="연격"){dmg+=12+u*3;detail="연속 공격 · 추가 피해 "+(12+u*3)}if(face==="파갑"){S.breakNext=10+u*5;detail="다음 공격 피해 +"+S.breakNext}if(face==="호신"){reduction=8+u*3;detail="이번 받는 피해 "+reduction+" 감소"}if(face==="흡혈"){detail="체력 "+(8+u*4)+" 회복"}if(face==="회피"){evade=true;dmg+=u*3;detail="이번 적 공격 회피"+(u?" · 추가 피해 "+u*3:"")}S.lastFace=face;S.lastDetail=detail;add("주령구 · "+face+" — "+detail,"gold");add("사인검으로 "+hit(dmg)+" 피해를 입혔습니다.","good");if(face==="흡혈"){let h=heal(8+u*4);add("체력 +"+h,"good")}}
+async function act(type){if(locked||!S.enemy||S.enemy.hp<=0||S.hp<=0||type==="shield"&&!S.shield||type==="fire"&&!S.fire)return;locked=true;const token=epoch;let evade=false,defend=false,ward=false,vulnerability=0,counter=0;
+if(type==="attack"){renderBattle();const die=$("die");die.classList.add("rolling");$("diceDetail").textContent="주령구를 굴리는 중…";for(let i=0;i<7;i++){die.textContent=pick(faceNames);await wait(85+i*14);if(token!==epoch)return}
+const face=pick(faceNames),u=S.up[face];let dmg=S.atk,ignore=S.armorIgnore,extra=0,detail="",recovery=0,cleanse=false,restore=false,miss=false;
+switch(face){
+case "천운":dmg*=2+u*.2;detail="피해 "+(200+20*u)+"% · 필중";break;
+case "강격":dmg+=10+3*u;detail="추가 피해 "+(10+3*u);break;
+case "연격":extra=S.atk*(.5+u*.1);detail="추가 공격 위력 "+(50+10*u)+"%";break;
+case "파갑":ignore=100;dmg+=5*u;detail="방어력 100% 무시 · 추가 피해 "+(5*u);break;
+case "수호":S.guard+=15+5*u;detail="보호막 +"+(15+5*u);break;
+case "회피":evade=true;counter=5*u;detail="다음 공격 회피 · 반격 "+counter;break;
+case "회생":recovery=Math.round(S.max*(10+2*u)/100);detail="체력 "+(10+2*u)+"% 회복";break;
+case "정화":cleanse=true;recovery=5*u;detail="상태이상 1개 제거 · 체력 회복 "+recovery;break;
+case "영응":restore=true;detail="사용한 부적 1회 회복 · 추가 확률 "+Math.min(100,10*u)+"%";break;
+case "평운":case "무운":dmg+=3*u;detail="기본 공격 · 추가 피해 "+(3*u);break;
+case "실기":dmg*=1-Math.max(0,50-5*u)/100;detail="공격 피해 "+Math.max(0,50-5*u)+"% 감소";break;
+case "액운":vulnerability=Math.max(0,50-5*u)/100;detail="다음 피격 피해 "+Math.max(0,50-5*u)+"% 증가";break;
+case "흉조":dmg*=Math.min(100,10*u)/100;miss=u===0;detail=miss?"공격 실패":"공격 위력 "+Math.min(100,10*u)+"%";break;
+}
+S.lastFace=face;S.lastDetail=detail;add("주령구 · "+face+" — "+detail,"gold");
+if(miss)add("사인검 공격에 실패했습니다.","bad");else add("사인검으로 "+hit(attackDamage(dmg,ignore))+" 피해를 입혔습니다.","good");
+if(extra>0&&S.enemy.hp>0)add("연격 · "+hit(attackDamage(extra))+" 추가 피해","good");
+if(cleanse&&S.statuses.length)add("정화 · "+S.statuses.shift()+" 해제","good");
+if(recovery>0)add("체력 +"+heal(recovery),"good");
+if(restore){if(!restoreTalisman())add("회복할 부적이 없습니다.");else if(Math.random()<Math.min(1,u*.1))restoreTalisman()}
+}
 else if(type==="defend"){defend=true;add("검을 들어 방어합니다.")}
 else if(type==="shield"){S.shield--;ward=true;add("−호신부 · 이번 적의 공격을 막습니다.","gold")}
-else if(type==="fire"){S.fire--;add("−발화부 · 불길이 요괴를 덮칩니다.","gold");add(hit(40+S.fireBonus)+" 피해를 입혔습니다.","good")}
-if(S.enemy.hp<=0){add(S.enemy.name+"을(를) 쓰러뜨렸습니다.","good");renderBattle();await wait(650);if(token===epoch)victory();return}
+else if(type==="fire"){S.fire--;add("−발화부 · 불길이 요괴를 덮칩니다.","gold");add(hit(fireDamage())+" 피해를 입혔습니다.","good")}
+if(S.enemy.hp<=0){add(S.enemy.name+"을(를) 쓰러뜨렸습니다.","good");grantSouls();renderBattle();await wait(650);if(token===epoch)victory();return}
 renderBattle();await wait(550);if(token!==epoch)return;
-if(evade||ward)add(evade?"요괴의 공격을 회피했습니다.":"호신부가 요괴의 공격을 막았습니다.","good");else{let dmg=Math.max(0,(defend?Math.floor(S.enemy.atk/2):S.enemy.atk)-reduction-S.damageReduce);S.hp=Math.max(0,S.hp-dmg);add(S.enemy.name+"의 공격 · 체력 −"+dmg,"bad")}
+if(evade||ward){add(evade?"요괴의 공격을 회피했습니다.":"호신부가 요괴의 공격을 막았습니다.","good");if(evade&&counter>0)add("회피 반격 · "+hit(attackDamage(counter))+" 피해","good")}
+else{let dmg=Math.max(0,Math.round((defend?Math.floor(S.enemy.atk/2):S.enemy.atk)*(1+vulnerability))-S.damageReduce);const absorbed=Math.min(S.guard,dmg);S.guard-=absorbed;dmg-=absorbed;if(absorbed)add("수호 · 피해 "+absorbed+" 흡수","good");S.hp=Math.max(0,S.hp-dmg);add(S.enemy.name+"의 공격 · 체력 −"+dmg,"bad")}
+if(S.enemy.hp<=0){add(S.enemy.name+"을(를) 쓰러뜨렸습니다.","good");grantSouls();renderBattle();await wait(650);if(token===epoch)victory();return}
 if(S.hp<=0){renderBattle();await wait(450);if(token===epoch)finish(false);return}S.turn++;locked=false;renderBattle()}
 const gemPool=[
-{name:"탐랑석",desc:"선택 시 체력 20 회복",apply:()=>heal(20)},
+{name:"탐랑석",desc:"최대 체력 +10 · 현재 체력 +10",apply:()=>{S.max+=10;heal(10)}},
 {name:"거문석",desc:"받는 피해 2 감소",apply:()=>S.damageReduce+=2},
-{name:"녹존석",desc:"최대 체력 +15 · 체력 +15",apply:()=>{S.max+=15;heal(15)}},
-{name:"문곡석",desc:"발화부 1장 획득 · 발화부 피해 +5",apply:()=>{S.fire++;S.fireBonus+=5}},
-{name:"염정석",desc:"호신부 1장 획득",apply:()=>S.shield++},
+{name:"녹존석",desc:"요괴 처치 시 혼백 추가 +2",apply:()=>{}},
+{name:"문곡석",desc:"수치형 부적 효과 +10%p",apply:()=>S.talismanBonus+=10},
+{name:"염정석",desc:"악령 대상 추가 피해 +3",apply:()=>S.spiritBonus+=3},
 {name:"무곡석",desc:"사인검 공격력 +5",apply:()=>S.atk+=5},
-{name:"파군석",desc:"사인검 공격력 +3 · 파갑 각인 +1",apply:()=>{S.atk+=3;S.up.파갑++}}
+{name:"파군석",desc:"적 방어력 무시 +10%p (최대 100%)",apply:()=>S.armorIgnore=Math.min(100,S.armorIgnore+10)}
 ];
-const upDesc={"평격":"피해 +3","강격":"추가 피해 +3","연격":"추가 피해 +3","파갑":"다음 공격 보너스 +5","호신":"피해 감소량 +3","흡혈":"회복량 +4","회피":"회피 성공 시 공격 피해 +3"};
+const upDesc={"천운":"피해 배율 +20%p","강격":"추가 피해 +3","연격":"추가 공격 위력 +10%p","파갑":"추가 피해 +5","수호":"보호막 +5","회피":"회피 성공 시 반격 피해 +5","회생":"최대 체력 회복 비율 +2%p","정화":"추가 체력 회복 +5","영응":"추가 부적 회복 확률 +10%p (최대 100%)","평운":"추가 피해 +3","무운":"추가 피해 +3","실기":"피해 감소율 5%p 완화","액운":"피격 증가율 5%p 완화","흉조":"공격 위력 +10%p (최대 100%)"};
 function sample(a,n){let b=a.slice(),r=[];while(r.length<n)r.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return r}
 function victory(){locked=false;if(S.stage===1){finish(true);return}let cards=sample(gemPool,3).map(g=>({g,face:pick(faceNames)}));app.innerHTML='<section class="screen"><header class="head"><span>마굴 · 전투 1 종료</span><span>체력 '+S.hp+' / '+S.max+'</span></header><h1 style="color:var(--gold)">승 리</h1><p style="line-height:1.8">서생원을 물리쳤습니다.<br>사인검의 칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 세 장 중 하나를 선택하십시오.</div><div class="cards">'+cards.map((c,i)=>'<button class="reward" data-card="'+i+'"><strong>'+c.g.name+'</strong><span>'+c.g.desc+'</span><small>주령구 · '+c.face+' 각인 강화<br>'+upDesc[c.face]+'</small></button>').join("")+'</div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{if(locked)return;locked=true;let c=cards[Number(b.dataset.card)];S.gems.push(c.g.name);c.g.apply();S.up[c.face]++;showChosen(c)})}
 function showChosen(c){app.innerHTML='<section class="screen result"><h1>'+c.g.name+'</h1><p class="good">'+c.g.desc+'</p><p class="gold">주령구 '+c.face+' 강화 · '+upDesc[c.face]+'</p><div class="gear">'+gear()+'<br>체력 '+S.hp+' / '+S.max+'</div><button class="action primary" id="next">더 깊은 곳으로</button></section>';$("next").onclick=()=>startBattle(1)}
-function finish(win){locked=false;app.innerHTML='<section class="screen result"><h1>'+ (win?"승 리":"쓰러졌습니다")+'</h1><p>'+ (win?"두 번째 전투까지 마쳤습니다.":"마굴 속에서 의식을 잃습니다.")+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><div class="gear">'+gear()+'</div><button class="action primary" id="restart">처음부터</button></section>';$("restart").onclick=opening}
+function finish(win){locked=false;if(!win)S.souls=0;app.innerHTML='<section class="screen result"><h1>'+ (win?"승 리":"쓰러졌습니다")+'</h1><p>'+ (win?"두 번째 전투까지 마쳤습니다.":"마굴 속에서 의식을 잃습니다.<br>화랑패에 깃들었던 혼백이 모두 흩어집니다.")+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><div class="gear">'+gear()+'</div><button class="action primary" id="restart">처음부터</button></section>';$("restart").onclick=opening}
 opening();
 </script></body></html>
