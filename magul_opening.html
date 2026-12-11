@@ -40,13 +40,13 @@
 "use strict";
 const app=document.getElementById("app");
 const faceNames=["천운","강격","연격","파갑","수호","회피","회생","정화","영응","평운","무운","실기","액운","흉조"];
-const encounters=[{name:"서생원",kind:"쥐요괴",hp:60,atk:12,intro:"어둠 속에서 검은 털과 네 개의 눈을 가진 쥐 요괴가 모습을 드러냅니다. 낡은 선비의 도포를 입고 있습니다."},{name:"마굴의 요괴",kind:"두 번째 적 · 임시",hp:90,atk:16,intro:"더 깊은 곳에서 또 다른 요괴가 길을 가로막습니다."}];
+const encounters=[{name:"서생원",kind:"쥐요괴",hp:85,atk:12,intro:"어둠 속에서 검은 털과 네 개의 눈을 가진 쥐 요괴가 모습을 드러냅니다. 낡은 선비의 도포를 입고 있습니다."},{name:"마굴의 요괴",kind:"두 번째 적 · 임시",hp:90,atk:16,intro:"더 깊은 곳에서 또 다른 요괴가 길을 가로막습니다."}];
 let S,epoch=0,locked=false;
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function fresh(){return{difficulty:"hard",layout:initialLayout.slice(),shrineSwapUsed:false,hp:150,max:150,atk:12,shield:1,fire:1,poison:0,usedShield:0,usedFire:0,usedPoison:0,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:0,talismanBonus:0,spiritBonus:0,armorIgnore:0,statuses:[],gems:[],up:Object.fromEntries(faceNames.map(n=>[n,0])),stage:0,floor:1,slot:0,route:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
+function fresh(){return{difficulty:"hard",layout:initialLayout.slice(),shrineSwapUsed:false,hp:120,max:120,atk:10,shield:1,fire:1,poison:0,usedShield:0,usedFire:0,usedPoison:0,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:0,talismanBonus:0,spiritBonus:0,armorIgnore:0,statuses:[],gems:[],up:Object.fromEntries(faceNames.map(n=>[n,0])),stage:0,floor:1,slot:0,route:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
 function opening(){epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><img src="assets/illustrations/magul_entrance.webp" alt=""><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)chooseDifficulty()}}
 function chooseDifficulty(){app.innerHTML='<section class="screen intro"><h1>난이도 선택</h1><p class="sub">주령구 최대 강화 한계</p><button class="action primary" id="hard">어려움 (기본) · 75%</button><button class="action" id="veryHard">매우 어려움 · 50%</button></section>';locked=false;for(const n of ["hard","veryHard"])$(n).onclick=()=>{if(locked)return;locked=true;S.difficulty=n;intro()}}
 function intro(){locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>+사인검</span><span>+주령구</span><span>+화랑패</span><span>+호신부</span><span>+발화부</span></div><button class="action primary" id="continue">나아간다</button></section>';$("continue").onclick=()=>enterFloor()}
@@ -138,7 +138,7 @@ function showChosen(c,times=1){app.innerHTML='<section class="screen result"><h1
 function finish(win){locked=false;if(!win)S.souls=0;app.innerHTML='<section class="screen result"><h1>'+ (win?"승 리":"쓰러졌습니다")+'</h1><p>'+ (win?"마굴 49층의 마지막 보스를 쓰러뜨렸습니다.":"마굴 속에서 의식을 잃습니다.<br>화랑패에 깃들었던 혼백이 모두 흩어집니다.")+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><div class="gear">'+gear()+'</div><button class="action primary" id="restart">처음부터</button></section>';$("restart").onclick=opening}
 
 const weights=[["battle",45],["elite",15],["event",15],["treasure",10],["place",12],["merchant",3]];
-function randomCount(f){return [3,4,4,5,5,6,6][Math.ceil(f/7)-1]}
+function randomCount(f){return [5,5,6,6,7,7,8][Math.ceil(f/7)-1]}
 function floorRoute(f,rng=Math.random,allowMerchant=true){
  const route=[],count=randomCount(f),minimum=count>=5?2:1;
  for(let i=0;i<count;i++){
@@ -161,15 +161,17 @@ const mobs=[{"name":"광인","kind":"인간","minAct":1,"lo":5,"hi":8,"hpScale":
 const guardians=[{"name":"두억시니","kind":"악귀","minAct":1,"lo":40,"hi":55,"hpScale":1,"atkScale":1.2,"armorAdd":0,"intro":"거대한 두억시니가 길을 가로막습니다.","ailments":[["출혈",0.3,2]],"immune":[],"spirit":false},{"name":"구반다","kind":"악귀","minAct":2,"lo":45,"hi":60,"hpScale":1.1,"atkScale":1,"armorAdd":0,"intro":"구반다가 생기를 탐하며 다가옵니다.","ailments":[["쇠약",0.3,2]],"immune":[],"spirit":false,"drain":0.25},{"name":"야차","kind":"악귀","minAct":3,"lo":50,"hi":70,"hpScale":1,"atkScale":1.25,"armorAdd":3,"intro":"무장한 야차가 무기를 들어 올립니다.","ailments":[["출혈",0.5,3]],"immune":[],"spirit":false},{"name":"부단나","kind":"악귀","minAct":4,"lo":55,"hi":75,"hpScale":1.2,"atkScale":1,"armorAdd":0,"intro":"부패한 기운을 내뿜는 부단나가 나타납니다.","ailments":[["중독",0.5,3],["쇠약",0.35,2]],"immune":["중독"],"spirit":false},{"name":"독룡","kind":"용종","minAct":5,"lo":65,"hi":90,"hpScale":1.3,"atkScale":1.15,"armorAdd":2,"intro":"독기를 뿜는 거대한 독룡이 몸을 일으킵니다.","ailments":[["중독",0.7,4]],"immune":["중독"],"spirit":false}];
 const bosses=[{"name":"길달","kind":"귀물","minAct":1,"lo":80,"hi":100,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"길달이 변화하는 형상으로 앞을 가로막습니다.","ailments":[["혼란",0.4,2]],"immune":[],"spirit":false},{"name":"지귀","kind":"악령","minAct":2,"lo":100,"hi":130,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"지귀의 몸에서 불길이 솟구칩니다.","ailments":[["화상",0.65,4]],"immune":["화상"],"spirit":true},{"name":"귀왕","kind":"악령","minAct":3,"lo":120,"hi":150,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"귀왕이 수많은 혼령을 거느리고 나타납니다.","ailments":[["저주",0.45,3],["쇠약",0.3,2]],"immune":[],"spirit":true},{"name":"백골장군","kind":"악령","minAct":4,"lo":140,"hi":180,"hpScale":1,"atkScale":1,"armorAdd":4,"intro":"백골장군이 녹슨 무기를 치켜듭니다.","ailments":[["출혈",0.5,4]],"immune":["출혈","중독"],"spirit":true},{"name":"라후","kind":"악귀","minAct":5,"lo":160,"hi":210,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"라후의 거대한 그림자가 길을 덮습니다.","ailments":[["저주",0.5,3],["속박",0.4,2]],"immune":[],"spirit":false},{"name":"아수라","kind":"악귀","minAct":6,"lo":200,"hi":250,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"여러 얼굴과 팔을 가진 아수라가 무기를 들어 올립니다.","ailments":[["출혈",0.6,4]],"immune":[],"spirit":false,"rage":true},{"name":"이무기","kind":"용종","minAct":7,"lo":300,"hi":400,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"마굴의 심연에서 거대한 이무기가 눈을 뜹니다.","ailments":[["중독",0.5,4],["저주",0.4,3]],"immune":[],"spirit":false,"rage":true}];
 function rollSouls(m,act=1,elite=false,fixed=false,rng=Math.random){const base=m.lo+Math.floor(rng()*(m.hi-m.lo+1));return Math.round(base*(fixed?1:1+(act-1)/10)*(elite?1.5:1))}
+const earlyStats={"광인":[55,70,8],"도깨비불":[40,50,5],"귀태":[45,60,6],"아귀":[55,70,8],"서생원":[70,85,12],"성성이":[60,75,13],"파계승":[75,90,10],"타락한 무당":[65,80,9]};
 function makeEnemy(k,rng=Math.random){const f=S.floor,a=Math.ceil(f/7),elite=k==="elite";
  if(f===1&&S.slot===0&&k==="battle"){const m=mobs.find(m=>m.name==="서생원");return {...m,...encounters[0],souls:rollSouls(m,a,false,false,rng),armor:0,elite:false}}
  const choose=arr=>arr[Math.floor(rng()*arr.length)];
  const boss=k==="boss",guardian=k==="guardian";
  const m=boss?bosses[a-1]:guardian?choose(guardians.filter(m=>m.minAct<=a)):choose(mobs.filter(m=>m.minAct<=a));
- const baseHp=boss?85+f*9:guardian?45+f*5:25+f*3+Math.floor(rng()*10);
- const baseAtk=boss?10+Math.floor(f*1.6):guardian?7+Math.floor(f*1.15):4+Math.floor(f*.8);
+ const early=!boss&&!guardian?earlyStats[m.name]:null;
+ const baseHp=boss?155+f*9:guardian?120+(f-1)*5:early?(early[0]+Math.floor(rng()*(early[1]-early[0]+1)))/m.hpScale+(f-1)*3:60+f*3+Math.floor(rng()*10);
+ const baseAtk=boss?10+Math.floor(f*1.6):guardian?12.5+Math.floor((f-1)*1.15):early?early[2]/m.atkScale+Math.floor((f-1)*.8):8+Math.floor(f*.8);
  const armor=(boss?Math.floor(f*.3):guardian?Math.floor(f*.2):Math.floor(f*.12))+m.armorAdd;
- return {...m,kind:m.kind+(boss?" · 제"+a+"막 보스":guardian?" · 수문장":""),elite,hp:Math.round(baseHp*m.hpScale*(elite?1.5:1)),atk:Math.round(baseAtk*m.atkScale*(elite?1.3:1)),armor:Math.round(armor*(elite?1.25:1)),souls:rollSouls(m,a,elite,boss,rng)}
+ return {...m,kind:m.kind+(boss?" · 제"+a+"막 보스":guardian?" · 수문장":""),elite,hp:Math.round(Math.round(baseHp*m.hpScale)*(elite?1.5:1)),atk:Math.round(Math.round(baseAtk*m.atkScale)*(elite?1.3:1)),armor:Math.round(armor*(elite?1.25:1)),souls:rollSouls(m,a,elite,boss,rng)}
 }
 function eventScreen(title,body,choices){locked=false;app.innerHTML='<section class="screen"><header class="head"><span>'+esc(floorLabel())+'</span><span>혼백 '+S.souls+'</span></header><h1>'+esc(title)+'</h1><p style="line-height:1.9;white-space:pre-line">'+esc(body)+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><div class="cards">'+choices.map((c,i)=>'<button class="action '+(i===0?"primary":"")+'" data-choice="'+i+'" '+(c.disabled?"disabled":"")+'>'+esc(c.label)+'</button>').join("")+'</div><div class="spacer"></div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{if(locked)return;const c=choices[Number(b.dataset.choice)];if(c.disabled)return;locked=true;c.run()})}
 function onward(message){eventScreen("마굴",message,[{label:advanceLabel(),run:advance}])}
