@@ -267,6 +267,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 
 /* Remove battle portrait and combat log outlines only. */
 .battle-screen .monster-art-slot,.battle-screen .monster-art-slot.elite-stage,.battle-screen>.combatlog{border-color:transparent;outline:none;box-shadow:none}
+
+/* Keep the action row fixed; reserve the player status row above stats and HP. */
+.battle-screen .battle-player-info{align-content:end;gap:3px}
 </style>
 </head>
 <body><main id="app"></main>
@@ -320,8 +323,9 @@ function renderBattle(showEffects=true){
    ${S.logs.map(entry=>`<div class="${entry.c}">${statIcon(entry.icon)|| (entry.t.includes("혼백 +")?statIcon("혼백"):"")}${esc(entry.t)}</div>`).join("")}
   </div>
   <div class="battle-player-info">
+   ${battleStatuses(S,"player")}
    <div class="combat-stats"><span>${statIcon("공격력")}공격력 ${S.atk}</span><span>${statIcon("방어력")}방어력 ${S.damageReduce}</span></div>
-   ${battleHealth(S.hp,S.max,"hero-hp")}${battleStatuses(S,"player")}
+   ${battleHealth(S.hp,S.max,"hero-hp")}
   </div>
   <div class="buttons combat-actions">
    ${actions.map(([id,label])=>`<button type="button" class="action${id==="attack"?" primary":""}" data-act="${id}" aria-label="${esc(label)}${id in talismanNames?" "+combatTalismanCount(id):""}" title="${esc(label)}"${locked || (id in talismanNames&&!S[id])?" disabled":""}>
