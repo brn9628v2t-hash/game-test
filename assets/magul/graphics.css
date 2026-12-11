@@ -45,3 +45,4 @@
 .screen.reward-chosen{background:radial-gradient(ellipse at 50% 0,#392d24,#15110e 60%,#090807)}
 .die-net{display:block;width:min(100%,330px);margin:0 auto;cursor:pointer}
 #swapPreview{width:min(100%,220px);align-self:center}
+.health-label{font-weight:inherit;white-space:nowrap}
