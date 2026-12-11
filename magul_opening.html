@@ -8,7 +8,7 @@
 #opening{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transition:opacity 1.2s ease}#opening.leaving{opacity:0}#opening img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}#enter{position:absolute;left:0;right:0;bottom:max(13%,env(safe-area-inset-bottom));width:100%;padding:16px 0;background:none;border:0;color:#e0dcd0;font:400 clamp(18px,5.6vw,22px)/1.6 "Nanum Myeongjo","Noto Serif KR",Batang,serif;text-shadow:0 2px 8px #000;white-space:pre;animation:pulse 4s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.06}50%{opacity:1}}
 .screen{min-height:100vh;min-height:100dvh;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0,#201a14 0,#0c0b09 42%,#090807 100%);animation:appear .6s ease;display:flex;flex-direction:column;gap:18px}@keyframes appear{from{opacity:0}to{opacity:1}}.intro{justify-content:center;gap:26px}.intro p{font-size:19px;line-height:1.95;margin:0;word-break:keep-all}.loot{display:grid;gap:8px;color:var(--green);font-size:17px}.loot span{animation:appear .7s ease both}.loot span:nth-child(2){animation-delay:.15s}.loot span:nth-child(3){animation-delay:.3s}.loot span:nth-child(4){animation-delay:.45s}.action{background:#1b1813;border:1px solid #4b4233;border-radius:3px;padding:13px 12px;min-height:48px;line-height:1.4}.action[data-choice]{white-space:pre-line}.action:not(:disabled):active{background:#363026}.primary{border-color:#8f7950;color:#e0caa0}.sub{color:var(--muted);font-size:13px;line-height:1.6}.head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);padding-bottom:12px;letter-spacing:.06em}h1,h2,p{margin:0}h1{font-size:27px;font-weight:400;letter-spacing:.12em}h2{font-size:19px;font-weight:400}.enemy{display:grid;gap:10px;text-align:center;padding:21px 0 15px}.enemy .portrait{width:100%;max-height:240px;object-fit:contain}.enemy .portrait[hidden]{display:none}.meter{height:8px;background:#29241e;border:1px solid #3d342b;overflow:hidden;border-radius:2px}.meter i{display:block;height:100%;background:#92564d;transition:width .35s ease}.hero .meter i{background:#8c9c76}.meter-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.hero{display:grid;gap:7px}.combatlog{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;min-height:104px;max-height:180px;overflow-y:auto;font-size:15px;line-height:1.65;display:flex;flex-direction:column;gap:5px}.combatlog div{overflow-wrap:anywhere}.good{color:var(--green)}.bad{color:var(--red)}.gold{color:var(--gold)}.dicebox{display:flex;align-items:center;gap:13px;min-height:70px}.die{flex:none;width:66px;height:66px;display:grid;place-items:center;background:#a39471;color:#231c12;clip-path:polygon(50% 0,89% 18%,100% 50%,89% 82%,50% 100%,11% 82%,0 50%,11% 18%);font-size:17px;font-weight:bold;box-shadow:inset 0 0 12px #0008}.die.rolling{animation:roll .23s linear infinite}@keyframes roll{50%{transform:rotate(12deg) scale(.86)}100%{transform:rotate(0)}}.diceinfo{display:grid;gap:4px;font-size:14px;flex:1}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.buttons .action{display:grid;gap:3px;justify-items:center}.gear{font-size:12px;line-height:1.7;color:var(--muted);padding:8px 0;border-top:1px solid var(--line)}.cards{display:grid;gap:12px}.reward{position:relative;display:grid;gap:8px;padding:16px;text-align:left;background:linear-gradient(110deg,#282116,#171410);border:1px solid #776444;border-radius:5px;min-height:128px}.reward:active{background:#3a2e1c}.reward strong{font-weight:400;font-size:19px;color:var(--gold);letter-spacing:.06em}.reward span{font-size:14px;line-height:1.55}.reward small{color:var(--muted);border-top:1px solid #493c29;padding-top:8px;font-size:13px}.result{justify-content:center}.result h1{color:var(--gold)}.spacer{flex:1}.status{color:var(--gold);font-size:12px;line-height:1.5}.again{margin-top:5px;color:var(--muted);background:transparent;border:0;text-decoration:underline;padding:8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+.dice-panel{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.dice-panel summary{cursor:pointer;color:var(--gold);line-height:1.6}.dice-views{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center}.set-list{display:grid;gap:6px;padding:6px 0}.set-list>div{border-bottom:1px solid var(--line);padding:6px 0}.set-list strong{font-weight:400}.set-list span{font-size:12px}</style>
 </head>
 <body><main id="app"></main>
 <script>
@@ -21,16 +21,16 @@ const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function fresh(){return{difficulty:"hard",hp:150,max:150,atk:12,shield:1,fire:1,usedShield:0,usedFire:0,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:0,talismanBonus:0,spiritBonus:0,armorIgnore:0,statuses:[],gems:[],up:Object.fromEntries(faceNames.map(n=>[n,0])),stage:0,floor:1,slot:0,route:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
+function fresh(){return{difficulty:"hard",layout:initialLayout.slice(),shrineSwapUsed:false,hp:150,max:150,atk:12,shield:1,fire:1,usedShield:0,usedFire:0,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:0,talismanBonus:0,spiritBonus:0,armorIgnore:0,statuses:[],gems:[],up:Object.fromEntries(faceNames.map(n=>[n,0])),stage:0,floor:1,slot:0,route:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
 function opening(){epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><img src="assets/illustrations/magul_entrance.webp" alt=""><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)chooseDifficulty()}}
 function chooseDifficulty(){app.innerHTML='<section class="screen intro"><h1>난이도 선택</h1><p class="sub">주령구 최대 강화 한계</p><button class="action primary" id="hard">어려움 (기본) · 75%</button><button class="action" id="veryHard">매우 어려움 · 50%</button></section>';locked=false;for(const n of ["hard","veryHard"])$(n).onclick=()=>{if(locked)return;locked=true;S.difficulty=n;intro()}}
 function intro(){locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>+사인검</span><span>+주령구</span><span>+화랑패</span><span>+호신부</span><span>+발화부</span></div><button class="action primary" id="continue">계속</button></section>';$("continue").onclick=()=>enterFloor()}
 function startBattle(e){epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,max:e.hp};S.guard=0;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];renderBattle()}
 function add(t,c=""){S.logs.push({t,c});if(S.logs.length>35)S.logs.shift()}
 function meter(cur,max){return Math.max(0,Math.min(100,100*cur/max))}
-function gear(){return (S.difficulty==="veryHard"?"매우 어려움":"어려움")+" · 사인검 공격력 "+S.atk+" · 주령구 14면 · 호신부 "+S.shield+" · 발화부 "+S.fire+" · 혼백 "+S.souls+(S.gems.length?"<br>칠성석: "+gemPool.filter(g=>S.gems.includes(g.name)).map(g=>g.name+" +"+S.gems.filter(n=>n===g.name).length).join(" · "):"")+rareStatus()}
+function gear(){return (S.difficulty==="veryHard"?"매우 어려움":"어려움")+" · 사인검 공격력 "+S.atk+" · 주령구 14면 · 호신부 "+S.shield+" · 발화부 "+S.fire+" · 혼백 "+S.souls+(S.gems.length?"<br>칠성석: "+gemPool.filter(g=>S.gems.includes(g.name)).map(g=>g.name+" +"+S.gems.filter(n=>n===g.name).length).join(" · "):"")+rareStatus()+dicePanel()}
 function fireDamage(){return Math.round(40*(1+S.talismanBonus/100))}
-function attackDamage(n,ignore=S.armorIgnore){const armor=Math.max(0,S.enemy.armor||0);return Math.max(0,Math.round(n+(S.enemy.spirit===true?S.spiritBonus:0)-armor*(1-Math.min(100,ignore)/100)))}
+function attackDamage(n,ignore=S.armorIgnore){const armor=Math.max(0,S.enemy.armor||0);return Math.max(0,Math.round(n*(1+setValue("attack")/100)+(S.enemy.spirit===true?S.spiritBonus:0)-armor*(1-Math.min(100,ignore)/100)))}
 function restoreTalisman(){const available=["shield","fire"].filter(k=>k==="shield"?S.usedShield>0:S.usedFire>0);if(!available.length)return false;const k=pick(available);S[k]++;if(k==="shield")S.usedShield--;else S.usedFire--;add((k==="shield"?"호신부":"발화부")+" +1","good");return true}
 function grantSouls(){if(S.enemy.merchant){prepareMerchantReward();return}const base=S.enemy.souls??(8+Math.floor(Math.random()*5));const n=bonusSouls(base+2*S.gems.filter(x=>x==="녹존석").length);S.souls+=n;add("화랑패에 혼백이 깃듭니다. · 혼백 +"+n,"good")}
 function renderBattle(){let e=S.enemy;app.innerHTML='<section class="screen"><header class="head"><span>'+floorLabel()+'</span><span>제 '+S.turn+' 턴</span></header><div class="enemy"><div class="sub">'+esc(e.kind)+'</div><h1>'+esc(e.name)+'</h1><div class="meter-label"><span>체력</span><span>'+e.hp+' / '+e.max+'</span></div><div class="meter"><i style="width:'+meter(e.hp,e.max)+'%"></i></div></div><div class="combatlog" id="log" aria-live="polite">'+S.logs.map(x=>'<div class="'+x.c+'">'+esc(x.t)+'</div>').join("")+'</div><div class="dicebox"><div class="die" id="die">'+esc(S.lastFace)+'</div><div class="diceinfo"><span class="gold">주령구</span><span class="sub" id="diceDetail">'+esc(S.lastDetail)+'</span></div></div><div class="hero"><div class="meter-label"><span>화랑 · 체력</span><span>'+S.hp+' / '+S.max+'</span></div><div class="meter"><i style="width:'+meter(S.hp,S.max)+'%"></i></div>'+(S.guard?'<div class="status">수호 · 보호막 '+S.guard+'</div>':'')+'</div><div class="buttons"><button class="action primary" data-act="attack">공격<small class="sub">사인검 '+S.atk+' · 주령구 굴림</small></button><button class="action" data-act="defend">방어<small class="sub">받는 피해 50% 감소</small></button><button class="action" data-act="shield" '+(!S.shield?'disabled':'')+'>호신부 <small class="sub">× '+S.shield+' · 이번 공격 무효</small></button><button class="action" data-act="fire" '+(!S.fire?'disabled':'')+'>발화부 <small class="sub">× '+S.fire+' · 피해 '+fireDamage()+'</small></button></div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-act]").forEach(b=>{if(locked)b.disabled=true;b.onclick=()=>act(b.dataset.act)});const l=$("log");l.scrollTop=l.scrollHeight}
@@ -58,16 +58,17 @@ S.lastFace=face;S.lastDetail=detail;add("주령구 · "+face+" — "+detail,"gol
 if(miss)add("사인검 공격에 실패했습니다.","bad");else add("사인검으로 "+hit(attackDamage(dmg,ignore))+" 피해를 입혔습니다.","good");
 if(extra>0&&S.enemy.hp>0)add("연격 · "+hit(attackDamage(extra))+" 추가 피해","good");
 if(cleanse&&S.statuses.length)add("정화 · "+S.statuses.shift()+" 해제","good");
-if(recovery>0)add("체력 +"+heal(recovery),"good");
+if(recovery>0)add("체력 +"+heal(Math.round(recovery*(1+setValue("heal")/100))),"good");
+if(["실기","액운","흉조"].includes(face)&&setValue("badGuard")){S.guard+=setValue("badGuard");add("액막이 · 보호막 +"+setValue("badGuard"),"gold")}
 if(restore){if(!restoreTalisman())add("회복할 부적이 없습니다.");else if(Math.random()<u/100)restoreTalisman()}
 }
 else if(type==="defend"){defend=true;add("검을 들어 방어합니다.")}
-else if(type==="shield"){S.shield--;S.usedShield++;ward=true;add("−호신부 · 이번 적의 공격을 막습니다.","gold")}
-else if(type==="fire"){S.fire--;S.usedFire++;add("−발화부 · 불길이 요괴를 덮칩니다.","gold");add(hit(fireDamage())+" 피해를 입혔습니다.","good")}
+else if(type==="shield"){spendTalisman("shield");ward=true;add("호신부 · 이번 적의 공격을 막습니다.","gold")}
+else if(type==="fire"){spendTalisman("fire");add("발화부 · 불길이 요괴를 덮칩니다.","gold");add(hit(fireDamage())+" 피해를 입혔습니다.","good")}
 if(S.enemy.hp<=0){add(S.enemy.name+"을(를) 쓰러뜨렸습니다.","good");grantSouls();renderBattle();await wait(650);if(token===epoch)victory();return}
 renderBattle();await wait(550);if(token!==epoch)return;
 if(evade||ward){add(evade?"요괴의 공격을 회피했습니다.":"호신부가 요괴의 공격을 막았습니다.","good");if(evade&&counter>0)add("회피 반격 · "+hit(attackDamage(counter))+" 피해","good")}
-else{let dmg=Math.max(0,Math.round((defend?Math.floor(S.enemy.atk/2):S.enemy.atk)*(1+vulnerability))-S.damageReduce);dmg=Math.round(dmg*(1-S.wardBonus/100));const absorbed=Math.min(S.guard,dmg);S.guard-=absorbed;dmg-=absorbed;if(absorbed)add("수호 · 피해 "+absorbed+" 흡수","good");S.hp=Math.max(0,S.hp-dmg);add(S.enemy.name+"의 공격 · 체력 −"+dmg,"bad")}
+else{let dmg=Math.max(0,Math.round((defend?Math.floor(S.enemy.atk/2):S.enemy.atk)*(1+vulnerability))-S.damageReduce);dmg=Math.round(dmg*(1-S.wardBonus/100)*(1-setValue("ward")/100));const absorbed=Math.min(S.guard,dmg);S.guard-=absorbed;dmg-=absorbed;if(absorbed)add("수호 · 피해 "+absorbed+" 흡수","good");S.hp=Math.max(0,S.hp-dmg);add(S.enemy.name+"의 공격 · 체력 −"+dmg,"bad")}
 if(S.enemy.hp<=0){add(S.enemy.name+"을(를) 쓰러뜨렸습니다.","good");grantSouls();renderBattle();await wait(650);if(token===epoch)victory();return}
 if(S.hp<=0&&S.revive){S.revive--;S.hp=Math.max(1,Math.round(S.max*.3));add("불사단 · 죽음을 벗어났습니다. 체력 +"+S.hp,"good")}if(S.hp<=0){renderBattle();await wait(450);if(token===epoch)finish(false);return}S.turn++;locked=false;renderBattle()}
 const gemPool=[
@@ -115,7 +116,7 @@ const labels={battle:"일반 전투",elite:"강력한 요괴",event:"랜덤 사�
 function floorLabel(){return "제"+Math.ceil(S.floor/7)+"막 · "+S.floor+"층 · "+(S.slot<3?"탐험 "+(S.slot+1)+"/3":labels[S.route[S.slot]]||"")}
 function enterFloor(){S.slot=0;S.route=floorRoute(S.floor,Math.random,!S.merchantDefeated&&S.purchased.length<rareGoods.length);beginEncounter()}
 function advance(){if(S.slot+1<S.route.length){S.slot++;beginEncounter()}else if(S.floor===49)finish(true);else{S.floor++;enterFloor()}}
-function beginEncounter(){epoch++;locked=false;const k=S.route[S.slot];if(["battle","elite","guardian","boss"].includes(k))startBattle(makeEnemy(k));else if(k==="heal")healing();else if(k==="shrine")shrine();else if(k==="village")enterVillage();else if(k==="merchant")merchant();else if(k==="treasure")treasure();else randomEvent()}
+function beginEncounter(){epoch++;locked=false;const k=S.route[S.slot];if(["battle","elite","guardian","boss"].includes(k))startBattle(makeEnemy(k));else if(k==="heal")healing();else if(k==="shrine"){S.shrineSwapUsed=false;shrine()}else if(k==="village")enterVillage();else if(k==="merchant")merchant();else if(k==="treasure")treasure();else randomEvent()}
 const mobs=[{name:"서생원",kind:"쥐요괴"},{name:"도깨비",kind:"요괴"},{name:"귀화",kind:"악령",spirit:true},{name:"야차",kind:"요괴"},{name:"원혼",kind:"악령",spirit:true}];
 const bosses=["마굴의 귀장","흑산의 요왕","백골귀왕","칠흑야차","혈월귀","무명의 귀신","마굴의 근원"];
 function makeEnemy(k){const f=S.floor,a=Math.ceil(f/7);
@@ -128,7 +129,7 @@ function makeEnemy(k){const f=S.floor,a=Math.ceil(f/7);
 function eventScreen(title,body,choices){locked=false;app.innerHTML='<section class="screen"><header class="head"><span>'+esc(floorLabel())+'</span><span>혼백 '+S.souls+'</span></header><h1>'+esc(title)+'</h1><p style="line-height:1.9;white-space:pre-line">'+esc(body)+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><div class="cards">'+choices.map((c,i)=>'<button class="action '+(i===0?"primary":"")+'" data-choice="'+i+'" '+(c.disabled?"disabled":"")+'>'+esc(c.label)+'</button>').join("")+'</div><div class="spacer"></div><div class="gear">'+gear()+'</div></section>';app.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{if(locked)return;const c=choices[Number(b.dataset.choice)];if(c.disabled)return;locked=true;c.run()})}
 function onward(message){eventScreen("마굴",message,[{label:"더 깊은 곳으로",run:advance}])}
 function healing(){eventScreen("영천","고요한 샘물이 흐릅니다. 이곳에서 잠시 상처를 돌볼 수 있습니다.",[{label:"샘물을 마신다 · 최대 체력 50% 회복 (무료)",run:()=>onward("체력 +"+heal(Math.round(S.max*.5))+" / 앞에서 거대한 기운이 느껴집니다.")}])}
-function shrine(){eventScreen("사당","낡은 신상이 당신을 내려다봅니다. 화랑패가 희미하게 진동합니다.",[{label:"혼백 50 공물 · 최대 체력 +25",disabled:S.souls<50,run:()=>{S.souls-=50;S.max+=25;heal(25);onward("최대 체력 +25")}},{label:"조용히 기도한다 · 체력 20% 회복",run:()=>onward("체력 +"+heal(Math.round(S.max*.2)))},{label:"지나친다",run:advance}])}
+function shrine(){eventScreen("사당","낡은 신상이 당신을 내려다봅니다. 화랑패가 희미하게 진동합니다.",[{label:"혼백 50 공물 · 최대 체력 +25",disabled:S.souls<50,run:()=>{S.souls-=50;S.max+=25;heal(25);onward("최대 체력 +25")}},{label:"조용히 기도한다 · 체력 20% 회복",run:()=>onward("체력 +"+heal(Math.round(S.max*.2)))},{label:"주령구 각인 위치 교환 · 무료",disabled:S.shrineSwapUsed,run:()=>swapScreen("shrine")},{label:"지나친다",run:advance}])}
 
 function enterVillage(){S.villageVisits++;village(S.villageVisits===1?"짙은 안개 너머 희미한 등불이 보입니다. 안개를 헤치자 낡은 현판이 나타납니다.\n「잊혀진 마을」":"분명 이전보다 깊은 곳까지 내려왔지만, 안개 너머에는 전에 방문했던 바로 그 마을이 있습니다.")}
 function village(message=""){eventScreen("잊혀진 마을",(message?message+"\n\n":"")+"기이한 주민들이 화랑패를 바라봅니다. 혼백으로 거래할 수 있습니다.",[{label:"객잔 · 식사와 휴식",run:inn},{label:"부적방 · 호신부와 발화부",run:talismanShop},{label:"대장간 · 보석 강화 "+villageGemPrice()+" 혼백",run:smithy},{label:"각인방 · 각인 강화 "+villageFacePrice()+" 혼백",run:engraving},{label:"마을을 떠난다",run:advance}])}
@@ -146,14 +147,14 @@ function villageUpgrade(kind,target){
  return false
 }
 function smithy(message=""){const p=villageGemPrice();eventScreen("대장간",(message?message+"\n\n":"")+"원하는 보석을 선택하여 1회 강화합니다.\n마을 강화 횟수: "+S.villageGemUp+"회 · 비용 "+p+" 혼백",gemPool.map(g=>({label:g.name+" +"+S.gems.filter(n=>n===g.name).length+" → +"+(S.gems.filter(n=>n===g.name).length+1)+" · "+p+" 혼백\n"+g.desc,disabled:S.souls<p,run:()=>{const paid=villageUpgrade("gem",g);smithy(paid?g.name+" 강화 · 혼백 −"+paid:"혼백이 부족합니다.")}})).concat([{label:"마을로 돌아간다",run:()=>village()}]))}
-function engraving(message=""){const p=villageFacePrice();eventScreen("각인방",(message?message+"\n\n":"")+"원하는 각인을 선택하여 1회 강화합니다.\n마을 강화 횟수: "+S.villageFaceUp+"회 · 비용 "+p+" 혼백",faceNames.map(n=>({label:n+" · "+faceCurrentText(n)+"\n"+(faceAvailable(n)?faceUpgradeText(n)+" · "+p+" 혼백":"최대 강화"),disabled:S.souls<p||!faceAvailable(n),run:()=>{const paid=villageUpgrade("face",n);engraving(paid?n+" 강화 · 혼백 −"+paid:"혼백이 부족합니다.")}})).concat([{label:"마을로 돌아간다",run:()=>village()}]))}
+function engraving(message=""){const p=villageFacePrice();eventScreen("각인방",(message?message+"\n\n":"")+"원하는 각인을 선택하여 1회 강화합니다.\n마을 강화 횟수: "+S.villageFaceUp+"회 · 비용 "+p+" 혼백",faceNames.map(n=>({label:n+" · "+faceCurrentText(n)+"\n"+(faceAvailable(n)?faceUpgradeText(n)+" · "+p+" 혼백":"최대 강화"),disabled:S.souls<p||!faceAvailable(n),run:()=>{const paid=villageUpgrade("face",n);engraving(paid?n+" 강화 · 혼백 −"+paid:"혼백이 부족합니다.")}})).concat([{label:"주령구 각인 위치 교환 · 30 혼백",disabled:S.souls<30,run:()=>swapScreen("village")},{label:"마을로 돌아간다",run:()=>village()}]))}
 function inn(message=""){eventScreen("객잔",(message?message+"\n\n":"")+"잠시 몸을 쉬어 갈 수 있습니다.",[{label:"식사 · 혼백 10 · 체력 20% 회복",disabled:S.souls<10,run:()=>{S.souls-=10;inn("체력 +"+heal(Math.round(S.max*.2))+" · 혼백 −10")}},{label:"휴식 · 혼백 25 · 체력 50% 회복",disabled:S.souls<25,run:()=>{S.souls-=25;inn("체력 +"+heal(Math.round(S.max*.5))+" · 혼백 −25")}},{label:"숙박 · 혼백 45 · 체력 완전 회복",disabled:S.souls<45,run:()=>{S.souls-=45;inn("체력 +"+heal(S.max)+" · 혼백 −45")}},{label:"마을로 돌아간다",run:()=>village()}])}
 function talismanShop(message=""){eventScreen("부적방",(message?message+"\n\n":"")+"마굴에서 사용할 부적을 구할 수 있습니다.",[{label:"호신부 · 혼백 15",disabled:S.souls<15,run:()=>{S.souls-=15;S.shield++;talismanShop("호신부 +1 · 혼백 −15")}},{label:"발화부 · 혼백 20",disabled:S.souls<20,run:()=>{S.souls-=20;S.fire++;talismanShop("발화부 +1 · 혼백 −20")}},{label:"마을로 돌아간다",run:()=>village()}])}
 
 function randomEvent(){eventScreen("희미한 빛","바위틈에 작은 혼백이 떠다닙니다.",[{label:"화랑패에 담는다",run:()=>{const n=bonusSouls(10);S.souls+=n;onward("혼백 +"+n)}},{label:"지나친다",run:advance}])}
 function treasure(){eventScreen("잊힌 보따리","통로 한쪽에 작은 보따리가 놓여 있습니다.",[{label:"살펴본다",run:()=>{if(Math.random()<.5){S.fire++;onward("발화부 +1")}else onward("체력 +"+heal(20))}},{label:"지나친다",run:advance}])}
 
-function bonusSouls(n){return Math.round(n*(1+S.soulBonus/100))}
+function bonusSouls(n){return Math.round(n*(1+S.soulBonus/100+setValue("souls")/100))}
 function upgradeGem(g){S.gems.push(g.name);g.apply()}
 function applyCard(c){const times=S.duplicate?2:1;if(S.duplicate)S.duplicate--;for(let i=0;i<times;i++){upgradeGem(c.g);for(const n of c.faces)upgradeFace(n)}return times}
 function canGuide(){return S.slot>=0&&S.slot<2&&S.route[S.slot]==="merchant"&&S.route.length>=4}
@@ -219,6 +220,77 @@ function resolveMerchantLoot(){
  }
  S.enemy.lootResolved=true;
  eventScreen("서생원의 보따리","서생원을 쓰러뜨렸습니다. 이번 도전에서 다시 만나지 못합니다.\n\n"+r.messages.join("\n"),[{label:"강화 카드 선택",run:victory}])
+}
+
+const faceNormals=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],...[1,-1].flatMap(x=>[1,-1].flatMap(y=>[1,-1].map(z=>[x,y,z])))];
+const initialLayout=["천운","파갑","정화","연격","영응","액운","강격","실기","무운","수호","회생","회피","흉조","평운"];
+function adjacentSlots(a,b){
+ if(a===b)return false;
+ const A=faceNormals[a],B=faceNormals[b],sa=A.filter(Boolean).length,sb=B.filter(Boolean).length;
+ if(sa===1&&sb===1)return false;
+ if(sa===3&&sb===3)return A.filter((v,i)=>v!==B[i]).length===1;
+ const q=sa===1?A:B,h=sa===3?A:B;return q.every((v,i)=>!v||v===h[i])
+}
+const neighbors=faceNormals.map((_,i)=>faceNormals.map((_,j)=>j).filter(j=>adjacentSlots(i,j)));
+const setDefs=[
+ {name:"삼연참",faces:["강격","연격","파갑"],key:"attack",values:[8,15],desc:"사인검 공격 피해 +",unit:"%"},
+ {name:"금강불괴",faces:["수호","회피","평운"],key:"ward",values:[5,10],desc:"받는 피해 감소 ",unit:"%"},
+ {name:"생명순환",faces:["회생","정화","무운"],key:"heal",values:[20,40],desc:"주령구 체력 회복량 +",unit:"%"},
+ {name:"신령강림",faces:["영응","정화","천운"],key:"preserve",values:[10,20],desc:"부적 미소모 확률 ",unit:"%"},
+ {name:"만복",faces:["평운","무운","영응"],key:"souls",values:[10,20],desc:"혼백 획득량 +",unit:"%"},
+ {name:"액막이",faces:["실기","액운","흉조"],key:"badGuard",values:[5,10],desc:"부정 각인 등장 시 보호막 +",unit:""}
+];
+function connectedSet(def,layout=S.layout){
+ const p=def.faces.map(n=>layout.indexOf(n));
+ return p.every(n=>n>=0)&&p.reduce((sum,a,i)=>sum+p.slice(i+1).filter(b=>adjacentSlots(a,b)).length,0)>=2
+}
+function setTier(def,layout=S.layout){return connectedSet(def,layout)?(def.faces.every(n=>!faceAvailable(n))?2:1):0}
+function setValue(key){const def=setDefs.find(d=>d.key===key),t=setTier(def);return t?def.values[t-1]:0}
+function setText(def,t){return t?def.desc+def.values[t-1]+def.unit:"비활성"}
+function spendTalisman(k,rng=Math.random){if(rng()<setValue("preserve")/100){add("신령강림 · 부적을 소모하지 않았습니다.","gold");return false}S[k]--;if(k==="shield")S.usedShield++;else S.usedFire++;add((k==="shield"?"호신부":"발화부")+" −1","gold");return true}
+function canSwap(source){return source==="shrine"?S.route[S.slot]==="shrine"&&!S.shrineSwapUsed:source==="village"&&S.route[S.slot]==="village"&&S.souls>=30}
+function swappedLayout(a,b){const l=S.layout.slice();[l[a],l[b]]=[l[b],l[a]];return l}
+function exchangeFaces(source,a,b){
+ if(!canSwap(source)||!Number.isInteger(a)||!Number.isInteger(b)||a===b||a<0||b<0||a>=14||b>=14)return false;
+ S.layout=swappedLayout(a,b);if(source==="shrine")S.shrineSwapUsed=true;else S.souls-=30;return true
+}
+const dot=(a,b)=>a.reduce((v,n,i)=>v+n*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.sqrt(dot(a,a));return a.map(n=>n/l)};
+const diceVertices=[];
+for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++)if([Math.abs(x),Math.abs(y),Math.abs(z)].sort().join(",")==="0,1,2")diceVertices.push([x,y,z]);
+function polyView(layout,sign,selected=-1){
+ const camera=norm([sign,sign,sign]),right=norm([sign,0,-sign]),vertical=norm(cross(camera,right));
+ const project=p=>[120+dot(p,right)*39,103-dot(p,vertical)*39];
+ let shapes="";
+ for(let i=0;i<14;i++){
+  const n=faceNormals[i];if(dot(n,camera)<=0)continue;
+  const vs=diceVertices.filter(v=>dot(v,n)===(i<6?2:3)),center=[0,1,2].map(k=>vs.reduce((sum,v)=>sum+v[k],0)/vs.length);
+  const c=project(center),pts=vs.map(project).sort((a,b)=>Math.atan2(a[1]-c[1],a[0]-c[0])-Math.atan2(b[1]-c[1],b[0]-c[0]));
+  const selectedHere=i===selected,near=selected>=0&&neighbors[selected].includes(i),max=!faceAvailable(layout[i]);
+  shapes+='<polygon points="'+pts.map(p=>p.map(x=>x.toFixed(2)).join(",")).join(" ")+'" fill="'+(selectedHere?"#786344":near?"#484735":i<6?"#30291e":"#201c16")+'" stroke="'+(selectedHere||near?"#c9af79":max?"#9fc38e":"#74654c")+'" stroke-width="'+(selectedHere?2:1)+'"/><text x="'+c[0]+'" y="'+(c[1]-2)+'" font-size="11" text-anchor="middle" fill="#e0dcd0">'+esc(layout[i])+'</text><text x="'+c[0]+'" y="'+(c[1]+10)+'" font-size="8" text-anchor="middle" fill="#b7aa90">'+(i+1)+'번'+(max?" MAX":"")+'</text>'
+ }
+ return '<svg viewBox="0 0 240 206" role="img" aria-label="주령구 '+(sign===1?"앞":"뒤")+'면 투영도" style="width:100%;max-width:260px;height:auto">'+shapes+'</svg>'
+}
+function diceViews(layout=S.layout,selected=-1){return '<div class="dice-views">'+polyView(layout,1,selected)+polyView(layout,-1,selected)+'</div>'}
+function setList(layout=S.layout){
+ return '<div class="set-list">'+setDefs.map(d=>{const t=setTier(d,layout);return '<div><strong class="'+(t===2?"gold":t===1?"good":"")+'">'+d.name+' · '+["비활성","공명","각성"][t]+'</strong><br>'+d.faces.join(" · ")+'<br><span>'+setText(d,t)+' / 공명 '+setText(d,1)+' · 각성 '+setText(d,2)+'</span></div>'}).join("")+'</div>'
+}
+function dicePanel(){const active=setDefs.filter(d=>setTier(d)>0);return '<details class="dice-panel"><summary>주령구 배치 · 활성 세트 '+active.length+'종'+(active.length?" · "+active.map(d=>d.name+" "+(setTier(d)===2?"각성":"공명")).join(" / "):"")+'</summary>'+diceViews()+setList()+'<details><summary>전체 면 인접 관계</summary>'+S.layout.map((n,i)=>'<div>'+ (i+1)+'번 '+esc(n)+' · '+neighbors[i].map(j=>(j+1)+"번 "+esc(S.layout[j])).join(" / ")+'</div>').join("")+'</details></details>'}
+function swapScreen(source,a=-1){
+ const back=()=>source==="shrine"?shrine():engraving();
+ if(!canSwap(source)){back();return}
+ const cost=source==="shrine"?0:30;
+ const title="주령구 위치 교환";
+ const options=S.layout.map((n,i)=>({label:(i+1)+"번 "+n+" · "+(i<6?"사각면":"육각면")+"\n인접: "+neighbors[i].map(j=>S.layout[j]).join(" · "),disabled:i===a,run:()=>a<0?swapScreen(source,i):confirmSwap(source,a,i)}));
+ options.push({label:a<0?"돌아간다":"첫 번째 각인을 다시 선택",run:a<0?back:()=>swapScreen(source)});
+ eventScreen(title,(a<0?"첫 번째 각인을 선택하십시오.":"두 번째 각인을 선택하십시오. · 선택: "+S.layout[a])+"\n비용: "+(cost?cost+" 혼백":"무료 · 방문당 1회"),options);
+ app.querySelector(".cards").insertAdjacentHTML("beforebegin",diceViews(S.layout,a))
+}
+function confirmSwap(source,a,b){
+ const next=swappedLayout(a,b),old=S.layout[a],other=S.layout[b],changes=setDefs.map(d=>({d,from:setTier(d),to:setTier(d,next)})).filter(x=>x.from!==x.to);
+ const msg=old+" ↔ "+other+"\n"+(changes.length?changes.map(x=>x.d.name+" · "+["비활성","공명","각성"][x.from]+" → "+["비활성","공명","각성"][x.to]).join("\n"):"세트 효과 변화 없음");
+ eventScreen("위치 교환 확인",msg,[{label:"교환한다 · "+(source==="shrine"?"무료":"30 혼백"),disabled:!canSwap(source),run:()=>{if(!exchangeFaces(source,a,b)){swapScreen(source);return}if(source==="shrine")onward("주령구의 "+old+"과(와) "+other+" 위치가 바뀌었습니다.");else engraving(old+" ↔ "+other+" · 위치 교환 완료 · 혼백 −30")}},{label:"다시 선택",run:()=>swapScreen(source,a)},{label:"취소",run:()=>source==="shrine"?shrine():engraving()}]);
+ app.querySelector(".cards").insertAdjacentHTML("beforebegin",diceViews(next,b))
 }
 
 
