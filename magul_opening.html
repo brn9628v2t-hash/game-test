@@ -248,7 +248,10 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .horizontal-growth .growth-stat span,.horizontal-growth .growth-stat b{font-size:clamp(10px,3.15vw,13px)}
 .horizontal-growth .growth-face-grid{gap:0 12px}
 .horizontal-growth .growth-face-grid button.growth-face{padding:4px 6px;min-height:25px;background:transparent}
-.horizontal-growth .growth-face>span{font-size:13px}
+.horizontal-growth .growth-face>span{font-size:13px;display:flex;align-items:center;justify-content:center;gap:4px;line-height:1;white-space:nowrap;max-width:100%}
+.reward-chosen .horizontal-growth .growth-face-grid button.growth-face{display:flex;align-items:center;justify-content:center;text-align:center;position:relative;background-position:center;background-size:100% 100%}
+.horizontal-growth .growth-face>span .engraving-icon{flex:none;width:1.1em;height:1.1em;margin:0;vertical-align:middle;object-fit:contain}
+.horizontal-growth .growth-face>span b{line-height:1;flex:none}
 .horizontal-growth .growth-face-grid button.growth-face:nth-child(even){border-left:1px solid #43372b}
 .horizontal-growth .growth-face-grid button.growth-face:active{background:#4a3726}
 @media(max-height:650px){.reward-chosen .horizontal-growth{--sword-length:min(80vw,36dvh,300px);gap:6px}.horizontal-growth .cumulative-info{gap:6px}.horizontal-growth .growth-section{padding:4px 7px}.horizontal-growth .cumulative-info h2{font-size:14px;margin-bottom:3px;padding-bottom:3px}.horizontal-growth .growth-face-grid button.growth-face{min-height:21px;padding:2px 5px}.horizontal-growth .growth-face>span{font-size:12px}.horizontal-growth .growth-stat{padding:1px 0}}
