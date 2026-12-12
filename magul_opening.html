@@ -364,6 +364,14 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .battle-screen .enemy-intent{position:absolute;top:37px;left:25px;right:25px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;z-index:5;pointer-events:none;color:#f1d0a1;font-size:clamp(10px,3vw,13px);line-height:1.2;text-shadow:0 1px 3px #000,0 0 6px #000}.battle-screen .enemy-intent span{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;background:#18110cbb;border-radius:3px}.battle-screen .enemy-intent .stat-icon{width:1.15em;height:1.15em;object-fit:contain}.battle-screen .enemy-intent .intent-ailment{color:#edb38c}
 .battle-screen .enemy-intent[data-intent="heavy"]>span:first-child{color:#ff9a83}.battle-screen .enemy-intent[data-intent="multi"]>span:first-child{color:#efc775}.battle-screen .enemy-intent[data-intent="ability"]>span:first-child{color:#d4addf}.battle-screen .enemy-intent[data-intent="defend"]>span:first-child{color:#a6c7ee}
 .reward-preview-dialog #rewardPreviewTitle:focus{outline:none}
+.battle-screen .monster-art-slot .battle-room{position:absolute;top:7px;left:25px;z-index:5;color:#c8bca7;font-size:clamp(10px,3vw,13px);line-height:1.2;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000,0 0 8px #000;pointer-events:none}
+.battle-screen .monster-art-slot .monster-name{top:26px}
+.battle-screen .enemy-intent{top:56px}
+.battle-screen .monster-art-slot .battle-enemy-info{display:flex;flex-direction:column;gap:3px;bottom:36px}
+.battle-screen .enemy-combat-stats{display:flex;align-items:center;justify-content:center;gap:18px;font-size:clamp(12px,3.6vw,16px);color:#e8ddca;text-shadow:0 1px 4px #000,0 0 8px #000;font-variant-numeric:tabular-nums}
+.battle-screen .enemy-combat-stats span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.battle-screen .enemy-combat-stats .stat-icon{width:1.1em;height:1.1em;margin:0;object-fit:contain}
+@media(max-height:550px){.battle-screen .monster-art-slot .battle-enemy-info{bottom:33px}.battle-screen .monster-art-slot .monster-name{top:22px}.battle-screen .enemy-intent{top:49px}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -406,10 +414,11 @@ function renderBattle(showEffects=true){
    ${artwork(art,"monster-art",true)}
    ${enemy.elite?artwork("effects/elite_aura","fx-aura",true):""}
    <div class="battle-effects" aria-hidden="true"></div>
+   <span class="battle-room">${S.floor}층 · ${S.slot+1}번째 방</span>
    <h1 class="monster-name">${esc(enemy.name)}${enemy.elite?' <small>강화 개체</small>':""}</h1>
    <span class="battle-turn">TURN ${S.turn}</span>
    ${enemyIntentHTML(enemy)}
-   <div class="battle-enemy-info">${battleStatuses(enemy,"enemy")}</div>
+   <div class="battle-enemy-info">${enemy.statuses.length||enemy.guard>0?battleStatuses(enemy,"enemy"):""}<div class="combat-stats enemy-combat-stats"><span>${statIcon("공격력")}공격력 ${enemyAttackPower(enemy)}</span><span>${statIcon("방어력")}방어력 ${enemy.armor||0}</span></div></div>
    ${battleHealth(enemy.hp,enemy.max,"enemy-hp")}
   </div>
   <div class="battle-log-frame">
