@@ -284,6 +284,14 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .battle-screen .monster-art-slot .enemy-hp,.battle-screen .monster-art-slot .battle-enemy-info{left:22px;right:22px}
 .battle-screen .monster-art-slot .monster-art{left:50%;top:0;bottom:auto;width:180%;max-width:none;height:calc(var(--monster-scale) * 1.55);max-height:none;object-fit:contain;object-position:center top;transform:translate(calc(-50% + var(--monster-x)),max(0%,var(--monster-y)))}
 .battle-screen .monster-art-slot[data-monster="rat_scholar"] .monster-art{width:190%;height:calc(var(--monster-scale) * 1.95);transform:translate(calc(-50% - 3%),-7%)}
+
+/* Larger battle health bars and stats, translucent combat log. */
+.battle-screen .battle-health{height:27px}
+.battle-screen .battle-health span{font-size:16.5px;line-height:1}
+.battle-screen .monster-art-slot .battle-enemy-info{bottom:36px}
+.battle-screen>.combatlog{background:rgba(10,8,6,.65)}
+.battle-screen .combat-stats{font-size:16px;line-height:1.2}
+@media(max-height:550px){.battle-screen .battle-health{height:24px}.battle-screen .battle-health span{font-size:15px}.battle-screen .monster-art-slot .battle-enemy-info{bottom:33px}.battle-screen .combat-stats{font-size:14px}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -314,7 +322,7 @@ function playerHeader(label,right=""){return '<header class="head player-head"><
 function combatTalismanCount(k){return "("+S[k]+"/"+(S[k]+S[usedKey(k)])+")"}
 function battleHealth(hp,max,kind){
  return `<div class="meter battle-health ${kind}"><i style="width:${meter(hp,max)}%"></i>
-  <span>${statIcon("체력")}${hp} / ${max}</span></div>`;
+  <span>${hp} / ${max}</span></div>`;
 }
 function renderBattle(showEffects=true){
  const enemy=S.enemy;
