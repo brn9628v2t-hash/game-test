@@ -291,9 +291,9 @@ const itemIds = new Map([
 const battleBackgroundRules = {
   monsters: new Map([["어둑시니","abstract_ink"]]),
   encounters: new Map([["shrine","shrine"],["guardian","shrine"],["boss","shrine"]]),
-  kinds: new Map([
-    ["인간","ruined_village"],["악령","ruined_village"],
-    ...["요수","쥐요괴","토끼 요괴","악귀","귀물","용종"].map(kind=>[kind,"cave_corridor"])
+  habitats: new Map([
+    ...["광인","귀태","달걀귀신","파계승","처녀귀신","원귀","타락한 무당","괴목","목매","역귀","타락한 화랑"].map(name=>[name,"ruined_village"]),
+    ...["도깨비불","아귀","서생원","성성이","육손이","지네 요괴","삼시충","인면조","불여우","독각귀","불가사리","구미호","강철이","묘두사","나찰","토생원"].map(name=>[name,"cave_corridor"])
   ]),
   fallback: "abstract_ink"
 };
@@ -301,7 +301,7 @@ const battleBackgroundRules = {
 function chooseBattleBackground(enemy,encounter) {
   return battleBackgroundRules.monsters.get(enemy.name)
     ?? battleBackgroundRules.encounters.get(encounter)
-    ?? battleBackgroundRules.kinds.get(enemy.kind?.split(" · ",1)[0])
+    ?? battleBackgroundRules.habitats.get(enemy.name)
     ?? battleBackgroundRules.fallback;
 }
 
@@ -337,7 +337,7 @@ function labelArt(label) {
 const systemIcons = {
   "체력":"health", "최대 체력":"health", "공격":"attack", "공격력":"attack",
   "방어":"defense", "방어력":"defense", "보호막":"ward", "방어 무시":"pierce",
-  "악령 피해":"spirit_damage", "부적 효과":"talisman_power", "강화":"increase",
+  "상태이상 피해":"burn", "부적 효과":"talisman_power", "강화":"increase",
   "약화":"decrease", "회피":"evade", "반격":"counter", "회복":"heal",
   "정화":"cleanse", "부적 회복":"restore_talisman", "세트":"set", "잠금":"lock",
   "중독":"poison", "화상":"burn", "출혈":"bleed", "저주":"curse",
