@@ -1,6 +1,6 @@
 # 마굴 에셋 목록
 
-WebP 145개, 총 **11,028,064바이트**. 전투·인카운터 캐릭터 40종에는 일반 몬스터 27종, 수문장 5종, 보스 7종, 토생원 1종을 포함한다. 코드에 남아 있는 임시 두 번째 적은 실제 경로에서 선택되지 않는다. 시라 제국의 `data/encounters.json`은 마굴의 인카운터 목록에 포함하지 않았다.
+WebP 145개, 총 **11,016,400바이트**. 전투·인카운터 캐릭터 40종에는 일반 몬스터 27종, 수문장 5종, 보스 7종, 토생원 1종을 포함한다. 코드에 남아 있는 임시 두 번째 적은 실제 경로에서 선택되지 않는다. 시라 제국의 `data/encounters.json`은 마굴의 인카운터 목록에 포함하지 않았다.
 
 파계승 삽화는 첨부 레퍼런스를 기준으로 새로 제작했다. 오프닝은 둥근 돌문과 금줄을 담은 새 레퍼런스를 바탕으로 제작했다. 정지 버전은 동작 줄이기 설정에 사용한다. 이전 마굴 오프닝은 Git 이력에서 확인할 수 있다. 아래 용량 합계는 마굴 화면에 새로 연결된 WebP만 포함한다. 압축 전 생성 원본과 사용하지 않은 아틀라스 컷은 등록 대상에서 제외했다. 몬스터 40종은 같은 경로에서 투명 WebP로 교체했다.
 
@@ -15,7 +15,7 @@ WebP 145개, 총 **11,028,064바이트**. 전투·인카운터 캐릭터 40종�
 | monsters/gwitae | 귀태 | 먹그림자 속에서 낮게 다가오는 악령 · 전투 | `assets/magul/monsters/gwitae.webp` | 768×768 | 136,578 | 수정 | 연동 |
 | monsters/hungry_ghost | 아귀 | 둥근 귀와 충혈된 눈의 정면 자세 · 전투 | `assets/magul/monsters/hungry_ghost.webp` | 768×768 | 191,978 | 수정 | 연동 |
 | monsters/rat_scholar | 서생원 | 정면 돌진 자세 · 전투 | `assets/magul/monsters/rat_scholar.webp` | 768×768 | 157,558 | 수정 | 연동 |
-| monsters/white_eared_ape | 성성이 | 전투 및 토생원 인카운터 | `assets/magul/monsters/white_eared_ape.webp` | 768×768 | 158,642 | 수정 | 연동 |
+| monsters/white_eared_ape | 성성이 | 검은 털과 두꺼운 상체의 측면 도약 · 전투 | `assets/magul/monsters/white_eared_ape.webp` | 768×768 | 146,978 | 수정 | 연동 |
 | monsters/egg_ghost | 달걀귀신 | 전투 및 토생원 인카운터 | `assets/magul/monsters/egg_ghost.webp` | 768×768 | 95,208 | 수정 | 연동 |
 | monsters/six_fingers | 육손이 | 전투 및 토생원 인카운터 | `assets/magul/monsters/six_fingers.webp` | 768×768 | 125,520 | 수정 | 연동 |
 | monsters/apostate | 파계승 | 전투 및 토생원 인카운터 | `assets/magul/monsters/apostate.webp` | 768×768 | 104,624 | 수정 | 연동 |
