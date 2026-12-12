@@ -421,6 +421,35 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .village-action-dialog h2 .item-art,.village-action-dialog h2 .stat-icon{width:1.5em;height:1.5em;object-fit:contain;vertical-align:middle}
 .village-action-dialog p{white-space:pre-line;overflow-wrap:anywhere}
 @media(max-height:550px){#app>.village-screen{gap:4px;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom))}#app>.village-screen .village-grid{--tile-max:clamp(34px,calc(30dvh / var(--tile-rows)),75px);gap:3px}#app>.village-screen .village-tile{gap:1px;padding:2px}#app>.village-screen .village-tile>span{font-size:10px}#app>.village-screen .village-story{max-height:36px}#app>.village-screen .village-navigation,#app>.village-screen>.equipment-link{min-height:27px;padding:3px}}
+/* Place the village title over the enlarged scene, not in its own row. */
+#app>.village-main .village-hero{position:relative;isolation:isolate}
+#app>.village-main .village-hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to bottom,rgba(0,0,0,.65),rgba(0,0,0,.2) 18%,transparent 38%);pointer-events:none}
+#app>.village-main .village-hero .village-hero-title{position:absolute;top:12px;left:12px;right:12px;z-index:2;margin:0;color:#f1dbb2;font-size:clamp(18px,5.6vw,25px);line-height:1.25;letter-spacing:.06em;text-align:left;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}
+/* Only remove the programmatic focus ring from modal headings; keyboard buttons retain focus visibility. */
+.village-action-dialog #villageActionTitle:focus{outline:none;box-shadow:none}
+.engraving-action-dialog{width:min(calc(100% - 20px),440px);max-height:calc(100dvh - 24px);padding:clamp(14px,4vw,22px);font-size:clamp(13px,3.7vw,16px);line-height:1.45;overscroll-behavior:contain}
+.engraving-action-dialog[open]{gap:12px}
+.engraving-dialog-header{display:flex;flex-direction:column;align-items:center;gap:5px}
+.engraving-dialog-art{width:clamp(66px,23vw,104px);aspect-ratio:1;display:grid;place-items:center}
+.engraving-dialog-art img,.engraving-dialog-art svg{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;margin:0}
+.engraving-action-dialog #villageActionTitle{font-size:clamp(21px,6vw,28px);color:var(--gold);line-height:1.2}
+.engraving-action-dialog #villageActionTitle small{font-size:.75em;color:var(--muted)}
+.engraving-effect-list{display:grid;gap:9px}
+.engraving-effect{border-top:1px solid #514635;padding-top:8px;min-width:0}
+.engraving-effect-label{display:block;font-size:12px;letter-spacing:.02em;color:#c5b59a;margin-bottom:4px}
+.engraving-effect p{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:6px;margin:3px 0;font-size:clamp(13px,3.7vw,15px);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.engraving-effect p b{font-weight:400;color:var(--muted)}
+.engraving-effect.next-effect{color:var(--green)}
+.engraving-effect.next-effect .engraving-effect-label{color:var(--green)}
+.engraving-cost{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 0;border-block:1px solid #514635}
+.engraving-cost>div{display:grid;justify-items:center;gap:4px}
+.engraving-cost>div+div{border-left:1px solid #514635}
+.engraving-cost span{color:var(--muted);font-size:12px}
+.engraving-cost strong{color:var(--gold);font-size:18px;font-weight:500}
+.engraving-cost strong img{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle;margin-right:4px}
+.engraving-action-dialog .engraving-unavailable{color:var(--red);font-size:12px;text-align:center}
+.engraving-action-dialog .reward-preview-buttons .action{min-height:44px;font-size:15px}
+@media(max-height:550px){.engraving-action-dialog[open]{gap:6px}.engraving-dialog-art{width:60px}.engraving-effect-list{gap:5px}.engraving-effect{padding-top:5px}.engraving-effect p{font-size:12px}.engraving-cost{padding:5px 0}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -988,12 +1017,19 @@ function villageTileIcon(c){
  if(faceNames.includes(name))return faceIcon(name);
  return labelArt(c.label)||statIcon("강화");
 }
+function engravingDialogHTML(n,c){
+ const level=S.up[n],before=faceBonus(n),after=faceBonus(n,level+1),maxed=!faceAvailable(n),price=villageFacePrice();
+ const nextLevel=maxed?level:Math.min(level+1,Math.ceil(faceCap(n)/faceRules[n][0]));
+ const effect=(label,u,cls="")=>'<div class="engraving-effect '+cls+'"><span class="engraving-effect-label">'+label+'</span><p><b>공격</b><span>'+esc(attackFaceDescription(n,u))+'</span></p><p><b>방어</b><span>'+esc(defensePlan(n,u).detail)+'</span></p></div>';
+ return '<div class="engraving-dialog-header"><div class="engraving-dialog-art">'+faceIcon(n)+'</div><h2 id="villageActionTitle" tabindex="-1">'+esc(n)+' <small>+'+level+'</small></h2></div><div class="engraving-effect-list">'+effect("기본 효과",0)+effect("현재 효과",before)+effect("강화 후 효과",after,"next-effect")+'</div><div class="engraving-cost"><div><span>강화 단계</span><strong>+'+level+' → +'+nextLevel+'</strong></div><div><span>필요 혼백</span><strong>'+statIcon("혼백")+price+'</strong></div></div>'+(maxed?'<p class="engraving-unavailable">최대 강화에 도달했습니다.</p>':S.souls<price?'<p class="engraving-unavailable">혼백이 부족합니다.</p>':"")+'<div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>강화</button></div>';
+}
 function villageActionDialog(c){
  if(locked||$("villageActionDialog"))return;
  const dialog=document.createElement("dialog");dialog.id="villageActionDialog";dialog.className="reward-preview-dialog village-action-dialog";
  dialog.setAttribute("aria-labelledby","villageActionTitle");
- const name=villageTileName(c);
- dialog.innerHTML='<h2 id="villageActionTitle" tabindex="-1">'+villageTileIcon(c)+esc(name)+'</h2><p>'+esc(c.label)+'</p><p class="sub">'+(c.disabled?"현재 이용할 수 없습니다.":"혼백 및 강화 효과를 확인해 주세요.")+'</p><div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>확인</button></div>';
+ const name=villageTileName(c),isEngraving=faceNames.includes(name)&&c.label.startsWith(name+" ·");
+ if(isEngraving)dialog.className+=" engraving-action-dialog";
+ dialog.innerHTML=isEngraving?engravingDialogHTML(name,c):'<h2 id="villageActionTitle" tabindex="-1">'+villageTileIcon(c)+esc(name)+'</h2><p>'+esc(c.label)+'</p><p class="sub">'+(c.disabled?"현재 이용할 수 없습니다.":"혼백 및 강화 효과를 확인해 주세요.")+'</p><div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>확인</button></div>';
  app.appendChild(dialog);
  let committed=false,closed=false,armed=false,pointer=null;const opened=Date.now();
  const close=()=>{if(closed)return;closed=true;if(dialog.open)dialog.close();dialog.remove()};
@@ -1022,7 +1058,7 @@ function renderVillageScreen(title,body,choices,saved){
  const tileHTML=c=>'<button type="button" class="action village-tile'+(c.disabled?' unavailable':'')+'" data-choice="'+c.index+'" aria-label="'+esc(c.label+(c.disabled?" · 현재 이용 불가":""))+'" title="'+esc(c.label)+'">'+villageTileIcon(c)+'<span>'+esc(villageTileName(c))+'</span></button>';
  const normalHTML=c=>'<button type="button" class="action village-navigation" data-choice="'+c.index+'" '+(c.disabled?"disabled":"")+'>'+ (labelArt(c.label)||statIcon("이동"))+esc(c.label)+'</button>';
  checkpoint("event",{title,body,firstChoice:choices[0]?.label||"",storyPage:0,choicePage:0,resume:null});
- app.innerHTML='<section class="screen event-screen village-screen '+(title==="잊혀진 마을"?"village-main":"village-interior")+'" style="--tile-cols:'+cols+';--tile-rows:'+rows+'">'+playerHeader(floorLabel())+'<h1>'+esc(title)+'</h1>'+(art?'<div class="event-art">'+art+'</div>':"")+'<div class="village-story" tabindex="0"><p>'+esc(body)+'</p></div><div class="village-choice-area"><div class="village-grid">'+tiles.map(tileHTML).join("")+'</div>'+help.map(normalHTML).join("")+navigation.map(normalHTML).join("")+'</div><button type="button" class="action equipment-link" id="eventEquipment">'+statIcon("장비 정보")+'장비 정보</button></section>';
+ app.innerHTML='<section class="screen event-screen village-screen '+(title==="잊혀진 마을"?"village-main":"village-interior")+'" style="--tile-cols:'+cols+';--tile-rows:'+rows+'">'+playerHeader(floorLabel())+(title==="잊혀진 마을"&&art?'<div class="event-art village-hero">'+art+'<h1 class="village-hero-title">'+esc(title)+'</h1></div>':'<h1>'+esc(title)+'</h1>'+(art?'<div class="event-art">'+art+'</div>':""))+'<div class="village-story" tabindex="0"><p>'+esc(body)+'</p></div><div class="village-choice-area"><div class="village-grid">'+tiles.map(tileHTML).join("")+'</div>'+help.map(normalHTML).join("")+navigation.map(normalHTML).join("")+'</div><button type="button" class="action equipment-link" id="eventEquipment">'+statIcon("장비 정보")+'장비 정보</button></section>';
  app.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{
   if(locked||$("villageActionDialog"))return;
   const c=choices[Number(b.dataset.choice)];if(!c)return;
