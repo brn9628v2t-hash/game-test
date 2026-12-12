@@ -508,10 +508,11 @@ function showChosen(c,times=1){
 }
 function finish(win){locked=false;if(!win)S.souls=0;app.innerHTML='<section class="screen result"><h1>'+statIcon(win?"승리":"패배")+ (win?"승 리":"쓰러졌습니다")+'</h1><p>'+ (win?"마굴 49층의 마지막 보스를 쓰러뜨렸습니다.":"마굴 속에서 의식을 잃습니다.<br>화랑패에 깃들었던 혼백이 모두 흩어집니다.")+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><button class="action equipment-link" id="finalEquipment">'+statIcon("장비 정보")+'장비 정보</button><button class="action primary" id="restart">'+statIcon("재도전")+'처음부터</button></section>';$("restart").onclick=opening;$("finalEquipment").onclick=showEquipment}
 
-const weights=[["battle",45],["elite",15],["event",15],["treasure",10],["place",12],["merchant",3]];
-function randomCount(f){return [5,5,6,6,7,7,8][Math.ceil(f/7)-1]}
+const weights=[["battle",65],["elite",15],["event",7],["treasure",5],["place",6],["merchant",2]];
+function floorStepCount(f){return 7+Math.round((f-1)*7/48)}
+function randomCount(f){return floorStepCount(f)-(f%7===0?2:1)}
 function floorRoute(f,rng=Math.random,allowMerchant=true){
- const route=[],count=randomCount(f),minimum=count>=5?2:1;
+ const route=[],count=randomCount(f),minimum=Math.ceil(count*.75);
  for(let i=0;i<count;i++){
   if(f===1&&i===0){route.push("battle");continue}
   const pool=weights.filter(([k])=>!(k==="place"&&route.includes(f%2?"shrine":"village"))&&!(k==="merchant"&&(!allowMerchant||route.includes("merchant"))));
@@ -523,7 +524,7 @@ function floorRoute(f,rng=Math.random,allowMerchant=true){
  return f%7===0?route.concat("heal","boss"):route.concat("guardian")
 }
 const labels={battle:"일반 전투",elite:"강화 개체 전투",event:"랜덤 사건",treasure:"보물 발견",shrine:"사당",village:"마을",merchant:"토생원 상인",heal:"치유",guardian:"수문장",boss:"액트 보스"};
-function floorLabel(){return "제"+Math.ceil(S.floor/7)+"막 · "+S.floor+"층 · "+(S.slot<randomCount(S.floor)?"탐험 "+(S.slot+1)+"/"+randomCount(S.floor):labels[S.route[S.slot]]||"")}
+function floorLabel(){const total=S.route.length||floorStepCount(S.floor);return "제"+Math.ceil(S.floor/7)+"막 · "+S.floor+"층 · "+(S.slot<randomCount(S.floor)?"탐험":labels[S.route[S.slot]]||"탐험")+" "+(S.slot+1)+"/"+total}
 function enterFloor(){S.slot=0;S.route=floorRoute(S.floor,Math.random,!S.merchantDefeated&&S.purchased.length<rareGoods.length);beginEncounter()}
 function advanceLabel(){return S.slot+1<S.route.length?"나아간다":S.floor===49?"마굴 탐험을 마친다":"더 깊은 곳으로"}
 function advance(){if(S.slot+1<S.route.length){S.slot++;beginEncounter()}else if(S.floor===49)finish(true);else{S.floor++;enterFloor()}}
