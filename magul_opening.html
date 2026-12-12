@@ -399,7 +399,7 @@ function opening(){pendingGemFlash.clear();epoch++;locked=false;S=fresh();app.in
 function chooseDifficulty(){app.innerHTML='<section class="screen intro"><h1>'+statIcon("설정")+'난이도 선택</h1><p class="sub">주령구 최대 강화 한계 (회생은 최대 100% 회복)</p><button class="action primary" id="hard">어려움 (기본) · 75%</button><button class="action" id="veryHard">매우 어려움 · 50%</button></section>';locked=false;for(const n of ["hard","veryHard"])$(n).onclick=()=>{if(locked)return;locked=true;S.difficulty=n;intro()}}
 function intro(){if(S.stage===0)Object.assign(S,STARTING_TALISMANS);locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부 ×'+S.shield+'</span><span>'+labelArt("발화부")+'발화부 ×'+S.fire+'</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
 function startBattle(e){if(S.floorEnemies.includes(e.name))throw Error("Duplicate monster in current floor: "+e.name);S.floorEnemies.push(e.name);prepareBattleEffects();epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,background:chooseBattleBackground(e,S.route[S.slot]),max:e.hp,guard:0,statuses:[],ailment:enemyAilment(e)};S.guard=0;S.heavenlyAttackCount=0;S.heavenlyTalismanUsed=false;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];S.enemy.intent=planEnemyIntent(S.enemy);if(hasHeavenly("거문석")){S.guard+=20;queueBattleEffect("ward","player");add("철벽 · 보호막 +20","gold","보호막")}renderBattle()}
-function add(t,c="",icon=""){S.logs.push({t,c,icon});if(S.logs.length>35)S.logs.shift()}
+function add(t,c="",icon=""){S.logs.push({t:integerEffectText(t),c,icon});if(S.logs.length>35)S.logs.shift()}
 function meter(cur,max){return Math.max(0,Math.min(100,100*cur/max))}
 function gear(compact=false){return (compact?"기본 방어력 "+S.damageReduce+" · 피해 감소 "+S.damageReducePct+"%":(S.difficulty==="veryHard"?"매우 어려움":"어려움")+" · 사인검 공격력 "+S.atk+" · 기본 방어력 "+S.damageReduce+" · 피해 감소 "+S.damageReducePct+"%"+" · 주령구 14면")+" · 호신부 "+S.shield+" · 발화부 "+S.fire+" · 독무부 "+S.poison+(compact?"":" · 혼백 "+S.souls)+(S.gems.length?"<br>칠성석: "+gemPool.filter(g=>S.gems.includes(g.name)).map(g=>g.name+" +"+S.gems.filter(n=>n===g.name).length).join(" · "):"")+rareStatus()+statusHTML(S)+swordPanel()+dicePanel()}
 function fireDamage(){return Math.round(40*(1+S.talismanBonus/100))}
@@ -461,6 +461,9 @@ function renderBattle(showEffects=true){
 function hit(n){let damage=Math.max(0,Math.round(n));const absorbed=Math.min(S.enemy.guard||0,damage);if(absorbed){S.enemy.guard-=absorbed;damage-=absorbed;queueBattleEffect("ward");add(S.enemy.name+" · 보호막 "+absorbed+" 흡수","bad","보호막")}const amount=Math.min(S.enemy.hp,damage);S.enemy.hp-=amount;if(amount>0)queueImpact("enemy");return amount}
 function heal(n){if(S.enemy?.hp>0&&S.enemy.healCut)n=Math.round(n*(1-S.enemy.healCut));let amount=Math.min(n,S.max-S.hp);S.hp+=amount;return amount}
 function incomingDamage(enemyAtk,defend=false,vulnerability=0){const reduction=typeof defend==="number"?Math.max(0,Math.min(1,defend)):defend?.5:0;const raw=Math.round(enemyAtk*(1-reduction)*(1+vulnerability+Math.min(.75,statusCount(S,"저주")*.05)));const reduced=Math.max(0,raw-S.damageReduce);return enemyAtk>0?Math.max(1,Math.round(reduced*(1-S.damageReducePct/100)*(1-S.wardBonus/100)*(1-setValue("ward")/100)*heavenlyDamageFactor())):0}
+// UI only: round displayed values, keeping combat precision unchanged.
+const displayInteger=n=>Math.round(n);
+const integerEffectText=t=>String(t).replace(/-?\d+\.\d+(?:e[+-]?\d+)?/gi,n=>String(displayInteger(Number(n))));
 function defensePlan(face,u){
  const p={reduction:.5,ward:false,evade:false,counter:0,recoveryRate:0,cleanse:false,restore:false,recovery:0,guard:0,vulnerability:0,retaliation:null,detail:"기본 방어 · 피해 50% 감소"};
  switch(face){
@@ -478,7 +481,7 @@ function defensePlan(face,u){
  case "액운":p.vulnerability=(50-u)/100;p.detail="받는 피해 "+(50-u)+"% 증가";break;
  case "흉조":p.reduction=.5*u/100;p.detail=u===0?"방어 실패":"방어 · 피해 "+(p.reduction*100)+"% 감소";break;
  }
- return p
+ p.detail=integerEffectText(p.detail);return p
 }
 function defenseRecoveryAmount(damage,rate){if(!rate||damage<=0)return 0;const n=Math.round(damage*rate/100*(1+setValue("heal")/100));return Math.min(damage,Math.max(0,Math.round(n*(1-(S.enemy?.hp>0?(S.enemy.healCut||0):0)))))}
 function defenseHealthAfter(hp,damage,rate){const recovered=defenseRecoveryAmount(damage,rate);return {hp:Math.max(0,hp-damage+recovered),recovered}}
@@ -512,7 +515,7 @@ case "흉조":dmg*=u/100;miss=u===0;detail=miss?"공격 실패":"기본 공격 �
 }
 if(statusCount(S,"혼란")&&Math.random()<Math.min(.75,statusCount(S,"혼란")*.05)){miss=true;extra=0;detail+=" · 혼란으로 공격 실패"}
 const thirdStrike=++S.heavenlyAttackCount%3===0&&hasHeavenly("무곡석");
- S.lastFace=face;S.lastDetail=detail;add("주령구 · "+face+" — "+detail,"gold",resultIcons[face]?.[0]);
+ detail=integerEffectText(detail);S.lastFace=face;S.lastDetail=detail;add("주령구 · "+face+" — "+detail,"gold",resultIcons[face]?.[0]);
 if(miss)add("사인검 공격에 실패했습니다.","bad");else {
  const dealt=hit(attackDamage(dmg,ignore));
  if(face==="회생")recovery=Math.round(dealt*(50+u)/100);
@@ -567,9 +570,12 @@ function displayedFaceValue(n,u){switch(n){case "천운":return 200+u;case "연�
 function gemUpgradeCount(g,count=1){const room=g.name==="탐랑석"?Math.ceil((300-S.max)/10):g.name==="파군석"?Math.ceil((75-S.armorIgnore)/10):g.name==="거문석"?Math.ceil((50-S.damageReducePct)/2):g.name==="녹존석"?15-S.gems.filter(n=>n==="녹존석").length:g.name==="문곡석"?Math.ceil((200-S.talismanBonus)/10):g.name==="염정석"?Math.ceil((200-S.statusDamageBonus)/10):count;return Math.max(0,Math.min(count,room))}
 function gemAvailable(g){return gemPool.includes(g)&&gemUpgradeCount(g)>0}
 function gemUpgradeText(g,count=1){if(g.name==="거문석"){const after=Math.min(50,S.damageReducePct+2*count);return after===S.damageReducePct?"피해 감소 50% · 최대 강화":"피해 감소 "+S.damageReducePct+"% → "+after+"%"}if(g.name==="탐랑석"){const after=S.max+Math.max(0,Math.min(300-S.max,10*count));return after===S.max?"최대 체력 강화 한계 도달":"최대 체력 "+S.max+" → "+after}if(g.name==="문곡석"){const after=Math.min(200,S.talismanBonus+10*count);return after===S.talismanBonus?"부적 효과 300% · 최대 강화":"부적 효과 "+(100+S.talismanBonus)+"% → "+(100+after)+"%"}if(g.name==="염정석"){const after=Math.min(200,S.statusDamageBonus+10*count);return after===S.statusDamageBonus?"상태이상 피해 300% · 최대 강화":"상태이상 피해 "+(100+S.statusDamageBonus)+"% → "+(100+after)+"%"}if(g.name==="녹존석"){const before=2*S.gems.filter(n=>n==="녹존석").length,after=Math.min(30,before+2*count);return before===after?"추가 혼백 +30 · 최대 강화":"적 처치 시 추가 혼백 "+before+" → "+after}if(g.name==="무곡석")return "사인검 공격력 "+S.atk+" → "+(S.atk+3*count);if(g.name==="파군석"){const before=S.armorIgnore,after=Math.min(75,before+10*count);return before===after?"방어력 무시 75% · 최대 강화":"방어력 무시 "+before+"% → "+after+"%"}return g.desc}
-function faceGrowthText(n,u){const r=faceRules[n],v=displayedFaceValue(n,u);return v===null?r[3]+" +"+u:r[3]+" "+displayedFaceValue(n,0)+"% → "+v+"%"}
-function faceUpgradeText(n,count=1){const r=faceRules[n],before=faceBonus(n),after=faceBonus(n,S.up[n]+count),d=after-before;if(d<=0)return "최대 강화";const a=displayedFaceValue(n,before),b=displayedFaceValue(n,after);return (a===null?r[3]+" +"+d+r[2]:r[3]+" "+a+"% → "+b+"%")+(after===faceCap(n)?" · 최대 도달":"")}
-function faceCurrentText(n){const r=faceRules[n],u=faceBonus(n),v=displayedFaceValue(n,u);return v===null?r[3]+" +"+u+r[2]+" / "+faceCap(n)+r[2]:r[3]+" "+v+"% · "+(u===faceCap(n)?"최대 강화":"강화 "+S.up[n]+"회")}
+function faceGrowthText(n,u){return integerEffectText(rawFaceGrowthText(n,u))}
+function rawFaceGrowthText(n,u){const r=faceRules[n],v=displayedFaceValue(n,u);return v===null?r[3]+" +"+u:r[3]+" "+displayedFaceValue(n,0)+"% → "+v+"%"}
+function faceUpgradeText(n,count=1){return integerEffectText(rawFaceUpgradeText(n,count))}
+function rawFaceUpgradeText(n,count=1){const r=faceRules[n],before=faceBonus(n),after=faceBonus(n,S.up[n]+count),d=after-before;if(d<=0)return "최대 강화";const a=displayedFaceValue(n,before),b=displayedFaceValue(n,after);return (a===null?r[3]+" +"+d+r[2]:r[3]+" "+a+"% → "+b+"%")+(after===faceCap(n)?" · 최대 도달":"")}
+function faceCurrentText(n){return integerEffectText(rawFaceCurrentText(n))}
+function rawFaceCurrentText(n){const r=faceRules[n],u=faceBonus(n),v=displayedFaceValue(n,u);return v===null?r[3]+" +"+u+r[2]+" / "+faceCap(n)+r[2]:r[3]+" "+v+"% · "+(u===faceCap(n)?"최대 강화":"강화 "+S.up[n]+"회")}
 
 function sample(a,n){let b=a.slice(),r=[];while(r.length<n)r.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return r}
 const rewardRarities=[
@@ -637,7 +643,7 @@ function rewardFacePreview(n,count=1){
  const a=displayedFaceValue(n,before),b=displayedFaceValue(n,after);
  const actual=u=>n==="강격"?10+u:n==="수호"?Math.round(15+u):u;
  const v=a!==null?r[3]+" "+a+"% → "+b+"%":r[3]+" "+actual(before)+" → "+actual(after);
- return {change:v+(after===faceCap(n)?" · 최대 강화":""),effect:faceEffectDescription(n,after)}
+ return {change:integerEffectText(v)+(after===faceCap(n)?" · 최대 강화":""),effect:faceEffectDescription(n,after)}
 }
 function rewardPreviewHTML(c){
  const counts=cardCounts(c),level=S.gems.filter(n=>n===c.g.name).length,rarity=c.rarity||rewardRarities[0];
@@ -694,7 +700,8 @@ function cumulativeGrowth(){
   {name:"방어 무시",value:S.armorIgnore+"%",bonus:S.armorIgnore}
  ]
 }
-function attackFaceDescription(n,u=0){
+function attackFaceDescription(n,u=0){return integerEffectText(rawAttackFaceDescription(n,u))}
+function rawAttackFaceDescription(n,u=0){
  switch(n){
  case "천운":return "기본 공격 피해 "+(200+u)+"% · 필중 효과";
  case "강격":return "기본 공격에 추가 피해 "+(10+u)+" · 명중 시 출혈 2스택";
@@ -727,7 +734,7 @@ function growthFacePopup(n,trigger){
  dialog.querySelector("#closeGrowthFace").focus();
 }
 function cumulativeFaceHTML(){
- return faceNames.map(n=>{const level=S.up[n],bonus=faceBonus(n),unit=faceRules[n][2];return '<button type="button" class="growth-face '+(bonus>0?'grown':'ungrown')+'" data-growth-face="'+esc(n)+'" aria-haspopup="dialog" aria-label="'+esc(n+" 강화 "+level+"회 · "+(displayedFaceValue(n,bonus)===null?faceRules[n][3]+" +"+bonus+unit:faceRules[n][3]+" "+displayedFaceValue(n,bonus)+"%")+" · 효과 보기")+'"><span>'+faceIcon(n)+esc(n)+' <b>+'+level+'</b></span></button>'}).join("")
+ return faceNames.map(n=>{const level=S.up[n],bonus=faceBonus(n),unit=faceRules[n][2];return '<button type="button" class="growth-face '+(bonus>0?'grown':'ungrown')+'" data-growth-face="'+esc(n)+'" aria-haspopup="dialog" aria-label="'+esc(integerEffectText(n+" 강화 "+level+"회 · "+(displayedFaceValue(n,bonus)===null?faceRules[n][3]+" +"+bonus+unit:faceRules[n][3]+" "+displayedFaceValue(n,bonus)+"%")+" · 효과 보기"))+'"><span>'+faceIcon(n)+esc(n)+' <b>+'+level+'</b></span></button>'}).join("")
 }
 function showChosen(c,times=1){
  app.innerHTML='<section class="screen reward-chosen">'+playerHeader(floorLabel()+" 종료",c.special?"천명 · "+c.special.name:"")+'<div class="chosen-layout cumulative-layout horizontal-growth"><div class="chosen-sword">'+swordPanel()+'</div><div class="chosen-info cumulative-info"><div class="growth-section growth-stats"><h2>능력치</h2><div class="growth-stat-list">'+cumulativeGrowth().map(r=>'<div class="growth-stat '+(r.bonus>0?'grown':'ungrown')+'"><span>'+statIcon(r.name)+esc(r.name)+'</span><b>'+esc(r.value)+'</b></div>').join("")+'</div></div><div class="growth-section growth-engravings"><h2>주령구 각인</h2><div class="growth-face-grid">'+cumulativeFaceHTML()+'</div></div><div class="growth-switch"><button class="action" id="growthStats">능력치</button><button class="action" id="growthFaces">주령구</button></div></div></div><button class="action primary" id="next">'+statIcon("이동")+advanceLabel()+'</button></section>';
