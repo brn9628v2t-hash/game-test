@@ -368,7 +368,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .battle-screen .monster-art-slot .monster-name{top:26px}
 .battle-screen .enemy-intent{top:56px}
 .battle-screen .monster-art-slot .battle-enemy-info{display:flex;flex-direction:column;gap:3px;bottom:36px}
-.battle-screen .enemy-combat-stats{display:flex;align-items:center;justify-content:center;gap:18px;font-size:clamp(12px,3.6vw,16px);color:#e8ddca;text-shadow:0 1px 4px #000,0 0 8px #000;font-variant-numeric:tabular-nums}
+.battle-screen .enemy-combat-stats{display:flex;align-items:center;justify-content:flex-start;gap:18px;font-size:clamp(12px,3.6vw,16px);color:#e8ddca;text-shadow:0 1px 4px #000,0 0 8px #000;font-variant-numeric:tabular-nums}
 .battle-screen .enemy-combat-stats span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .battle-screen .enemy-combat-stats .stat-icon{width:1.1em;height:1.1em;margin:0;object-fit:contain}
 @media(max-height:550px){.battle-screen .monster-art-slot .battle-enemy-info{bottom:33px}.battle-screen .monster-art-slot .monster-name{top:22px}.battle-screen .enemy-intent{top:49px}}
@@ -385,10 +385,11 @@ const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function fresh(){return{difficulty:"hard",layout:initialLayout.slice(),shrineSwapUsed:false,hp:150,max:150,atk:16,shield:3,fire:3,poison:0,usedShield:0,usedFire:0,usedPoison:0,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:3,damageReducePct:0,talismanBonus:0,statusDamageBonus:0,armorIgnore:0,statuses:[],gems:[],heavenly:[],heavenlyAttackCount:0,heavenlyTalismanUsed:false,up:Object.fromEntries(faceNames.map(n=>[n,0])),normalRewardCount:0,stage:0,floor:1,slot:0,route:[],floorEnemies:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
+const STARTING_TALISMANS=Object.freeze({shield:3,fire:3,poison:0,usedShield:0,usedFire:0,usedPoison:0});
+function fresh(){return{difficulty:"hard",layout:initialLayout.slice(),shrineSwapUsed:false,hp:150,max:150,atk:16,...STARTING_TALISMANS,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:3,damageReducePct:0,talismanBonus:0,statusDamageBonus:0,armorIgnore:0,statuses:[],gems:[],heavenly:[],heavenlyAttackCount:0,heavenlyTalismanUsed:false,up:Object.fromEntries(faceNames.map(n=>[n,0])),normalRewardCount:0,stage:0,floor:1,slot:0,route:[],floorEnemies:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
 function opening(){pendingGemFlash.clear();epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="assets/magul/entrance_loop.webp?v=ink_opening"><img src="assets/magul/entrance_still.webp?v=ink_opening" width="720" height="1560" fetchpriority="high" alt=""></picture><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)chooseDifficulty()}}
 function chooseDifficulty(){app.innerHTML='<section class="screen intro"><h1>'+statIcon("설정")+'난이도 선택</h1><p class="sub">주령구 최대 강화 한계 (회생은 최대 100% 회복)</p><button class="action primary" id="hard">어려움 (기본) · 75%</button><button class="action" id="veryHard">매우 어려움 · 50%</button></section>';locked=false;for(const n of ["hard","veryHard"])$(n).onclick=()=>{if(locked)return;locked=true;S.difficulty=n;intro()}}
-function intro(){locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부 ×'+S.shield+'</span><span>'+labelArt("발화부")+'발화부 ×'+S.fire+'</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
+function intro(){if(S.stage===0)Object.assign(S,STARTING_TALISMANS);locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부 ×'+S.shield+'</span><span>'+labelArt("발화부")+'발화부 ×'+S.fire+'</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
 function startBattle(e){if(S.floorEnemies.includes(e.name))throw Error("Duplicate monster in current floor: "+e.name);S.floorEnemies.push(e.name);prepareBattleEffects();epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,background:chooseBattleBackground(e,S.route[S.slot]),max:e.hp,guard:0,statuses:[],ailment:enemyAilment(e)};S.guard=0;S.heavenlyAttackCount=0;S.heavenlyTalismanUsed=false;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];S.enemy.intent=planEnemyIntent(S.enemy);if(hasHeavenly("거문석")){S.guard+=20;queueBattleEffect("ward","player");add("철벽 · 보호막 +20","gold","보호막")}renderBattle()}
 function add(t,c="",icon=""){S.logs.push({t,c,icon});if(S.logs.length>35)S.logs.shift()}
 function meter(cur,max){return Math.max(0,Math.min(100,100*cur/max))}
@@ -637,12 +638,27 @@ function rewardPreviewHTML(c){
 function openRewardPreview(c,button,buttons){
  if(locked||$("rewardPreview"))return;
  const dialog=document.createElement("dialog");dialog.id="rewardPreview";dialog.className="reward-preview-dialog";dialog.setAttribute("aria-labelledby","rewardPreviewTitle");dialog.innerHTML=rewardPreviewHTML(c);app.appendChild(dialog);
- let committed=false;
- dialog.addEventListener("close",()=>{dialog.remove();if(!committed)button.focus()},{once:true});
- dialog.querySelector("[data-preview-cancel]").onclick=()=>dialog.close();
- dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
- dialog.querySelector("[data-preview-confirm]").onclick=async()=>{
-  if(locked||committed)return;committed=true;locked=true;const token=epoch;dialog.close();
+ const confirm=dialog.querySelector("[data-preview-confirm]"),cancel=dialog.querySelector("[data-preview-cancel]");
+ const openedAt=Date.now();let committed=false,closed=false,pressId=null,armed=false;
+ const ready=()=>Date.now()-openedAt>=300;
+ function dismiss(restore=true){
+  if(closed)return;closed=true;armed=false;pressId=null;
+  if(dialog.open)dialog.close();dialog.remove();
+  if(restore&&button.isConnected)button.focus({preventScroll:true});
+ }
+ dialog.addEventListener("close",()=>{if(!closed)dismiss(!committed)},{once:true});
+ dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss()});
+ cancel.onclick=e=>{e.preventDefault();e.stopPropagation();dismiss()};
+ dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){e.stopPropagation();dismiss()}}};
+ confirm.addEventListener("pointerdown",e=>{armed=false;pressId=!closed&&ready()&&e.isPrimary&&e.button===0?e.pointerId:null});
+ confirm.addEventListener("pointerup",e=>{armed=pressId!==null&&pressId===e.pointerId;pressId=null});
+ confirm.addEventListener("pointercancel",()=>{pressId=null;armed=false});
+ confirm.onclick=async e=>{
+  e.preventDefault();e.stopPropagation();
+  const intentional=armed||(e.detail===0&&document.activeElement===confirm);
+  armed=false;pressId=null;
+  if(closed||!dialog.open||locked||committed||!ready()||!intentional)return;
+  committed=true;locked=true;const token=epoch;dismiss(false);
   button.classList.add("selected");buttons.forEach(other=>{other.setAttribute("aria-disabled","true");if(other!==button)other.classList.add("not-selected")});
   await wait(360);if(token!==epoch)return;const times=applyCard(c);showChosen(c,times);
  };
