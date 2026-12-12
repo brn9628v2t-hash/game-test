@@ -249,7 +249,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .horizontal-growth .growth-face-grid{gap:0 12px}
 .horizontal-growth .growth-face-grid button.growth-face{padding:4px 6px;min-height:25px;background:transparent}
 .horizontal-growth .growth-face>span{font-size:13px;display:flex;align-items:center;justify-content:center;gap:4px;line-height:1;white-space:nowrap;max-width:100%}
-.reward-chosen .horizontal-growth .growth-face-grid button.growth-face{display:flex;align-items:center;justify-content:center;text-align:center;position:relative;background-position:center;background-size:100% 100%}
+.reward-chosen .horizontal-growth .growth-face-grid button.growth-face{display:flex;align-items:center;justify-content:center;text-align:center;position:relative;background-image:none}
 .horizontal-growth .growth-face>span .engraving-icon{flex:none;width:1.1em;height:1.1em;margin:0;vertical-align:middle;object-fit:contain}
 .horizontal-growth .growth-face>span b{line-height:1;flex:none}
 .horizontal-growth .growth-face-grid button.growth-face:nth-child(even){border-left:1px solid #43372b}
@@ -363,6 +363,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .battle-screen .roll-action-effect{font-size:12px;line-height:1.35;margin-top:4px;color:#e8d4ad;word-break:keep-all;text-align:center}.growth-dialog-panel{max-height:calc(100dvh - 32px);overflow-y:auto}
 .battle-screen .enemy-intent{position:absolute;top:37px;left:25px;right:25px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;z-index:5;pointer-events:none;color:#f1d0a1;font-size:clamp(10px,3vw,13px);line-height:1.2;text-shadow:0 1px 3px #000,0 0 6px #000}.battle-screen .enemy-intent span{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;background:#18110cbb;border-radius:3px}.battle-screen .enemy-intent .stat-icon{width:1.15em;height:1.15em;object-fit:contain}.battle-screen .enemy-intent .intent-ailment{color:#edb38c}
 .battle-screen .enemy-intent[data-intent="heavy"]>span:first-child{color:#ff9a83}.battle-screen .enemy-intent[data-intent="multi"]>span:first-child{color:#efc775}.battle-screen .enemy-intent[data-intent="ability"]>span:first-child{color:#d4addf}.battle-screen .enemy-intent[data-intent="defend"]>span:first-child{color:#a6c7ee}
+.reward-preview-dialog #rewardPreviewTitle:focus{outline:none}
 </style>
 </head>
 <body><main id="app"></main>
@@ -622,7 +623,7 @@ function rewardFacePreview(n,count=1){
 }
 function rewardPreviewHTML(c){
  const counts=cardCounts(c),level=S.gems.filter(n=>n===c.g.name).length,rarity=c.rarity||rewardRarities[0];
- return '<div class="reward-preview-rarity" style="color:'+rarity.color+'">'+rarity.name+'</div><h2 id="rewardPreviewTitle" style="color:'+gemColors[gemPool.indexOf(c.g)]+'">'+esc(c.g.name)+'</h2><div class="reward-preview-gem">'+gemImage(c.g.name,"reward-preview-art")+'<div><span class="sub">강화 +'+level+' → +'+(level+counts.gem)+'</span><p class="good">'+esc(rewardGemPreview(c.g,counts.gem))+'</p></div></div><div class="reward-preview-heading">주령구 각인</div>'+ (c.faces.length?c.faces.map(n=>{const p=rewardFacePreview(n,counts.face);return '<div class="reward-preview-face"><b>'+esc(n)+' +'+S.up[n]+' → +'+Math.min(Math.ceil(faceCap(n)/faceRules[n][0]),S.up[n]+counts.face)+'</b><p class="good">'+esc(p.change)+'</p><p class="sub">'+esc(p.effect)+'</p></div>'}).join(""):'<p class="sub">이번 보상에는 각인 강화 없음</p>')+(c.special?'<div class="reward-preview-special"><b>천명 · '+esc(c.special.name)+'</b><p>'+esc(c.special.desc)+'</p><p class="sub">이번 도전 동안 유지 · 중복 획득 불가</p></div>':'')+(counts.mult===2?'<p class="sub">복제경 · 보석 및 각인 강화 횟수 2배 (천명 효과 제외)</p>':'')+'<div class="reward-preview-buttons"><button type="button" class="action" data-preview-cancel>취소</button><button type="button" class="action primary" data-preview-confirm>선택</button></div>';
+ return '<div class="reward-preview-rarity" style="color:'+rarity.color+'">'+rarity.name+'</div><h2 id="rewardPreviewTitle" tabindex="-1" autofocus style="color:'+gemColors[gemPool.indexOf(c.g)]+'">'+esc(c.g.name)+'</h2><div class="reward-preview-gem">'+gemImage(c.g.name,"reward-preview-art")+'<div><span class="sub">강화 +'+level+' → +'+(level+counts.gem)+'</span><p class="good">'+esc(rewardGemPreview(c.g,counts.gem))+'</p></div></div><div class="reward-preview-heading">주령구 각인</div>'+ (c.faces.length?c.faces.map(n=>{const p=rewardFacePreview(n,counts.face);return '<div class="reward-preview-face"><b>'+esc(n)+' +'+S.up[n]+' → +'+Math.min(Math.ceil(faceCap(n)/faceRules[n][0]),S.up[n]+counts.face)+'</b><p class="good">'+esc(p.change)+'</p><p class="sub">'+esc(p.effect)+'</p></div>'}).join(""):'<p class="sub">이번 보상에는 각인 강화 없음</p>')+(c.special?'<div class="reward-preview-special"><b>천명 · '+esc(c.special.name)+'</b><p>'+esc(c.special.desc)+'</p><p class="sub">이번 도전 동안 유지 · 중복 획득 불가</p></div>':'')+(counts.mult===2?'<p class="sub">복제경 · 보석 및 각인 강화 횟수 2배 (천명 효과 제외)</p>':'')+'<div class="reward-preview-buttons"><button type="button" class="action" data-preview-cancel>취소</button><button type="button" class="action primary" data-preview-confirm>선택</button></div>';
 }
 function openRewardPreview(c,button,buttons){
  if(locked||$("rewardPreview"))return;
@@ -637,12 +638,12 @@ function openRewardPreview(c,button,buttons){
   await wait(360);if(token!==epoch)return;const times=applyCard(c);showChosen(c,times);
  };
  dialog.showModal();
+ dialog.querySelector("#rewardPreviewTitle").focus({preventScroll:true});
 }
 function victory(){
  locked=false;if(S.enemy.merchant&&!S.enemy.lootResolved){resolveMerchantLoot();return}
  const cards=makeRewardCards();
- app.innerHTML='<section class="screen reward-screen">'+playerHeader(floorLabel()+" 종료")+'<div class="reward-center"><div class="reward-intro"><h1 style="color:var(--gold)">승 리</h1><p>칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 '+cards.length+'장 중 하나를 선택하십시오.</div></div><div class="reward-deck '+(cards.length===4?'reward-four':'reward-three')+(cards.some(c=>c.special)?' has-heavenly':'')+'" role="group" aria-label="강화 카드 선택">'+cards.map(rewardCardHTML).join("")+'</div></div><button class="action equipment-link" id="rewardEquipment">'+statIcon("장비 정보")+'장비 정보</button></section>';
- $("rewardEquipment").onclick=showEquipment;
+ app.innerHTML='<section class="screen reward-screen">'+playerHeader(floorLabel()+" 종료")+'<div class="reward-center"><div class="reward-intro"><h1 style="color:var(--gold)">승 리</h1><p>칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 '+cards.length+'장 중 하나를 선택하십시오.</div></div><div class="reward-deck '+(cards.length===4?'reward-four':'reward-three')+(cards.some(c=>c.special)?' has-heavenly':'')+'" role="group" aria-label="강화 카드 선택">'+cards.map(rewardCardHTML).join("")+'</div></div></section>';
  const buttons=Array.from(app.querySelectorAll("[data-card]"));
  buttons.forEach(b=>b.onclick=()=>openRewardPreview(cards[Number(b.dataset.card)],b,buttons));
 }
