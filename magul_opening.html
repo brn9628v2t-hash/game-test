@@ -360,6 +360,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .reward-screen:has(.reward-deck.has-heavenly){position:relative;isolation:isolate}
 .reward-screen:has(.reward-deck.has-heavenly)::after{content:"";position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.62);pointer-events:none;animation:heavenScreenReveal .85s ease-out both}
 @keyframes heavenScreenReveal{0%{opacity:.95}25%{opacity:.85}100%{opacity:0}}
+.battle-screen .roll-action-effect{font-size:12px;line-height:1.35;margin-top:4px;color:#e8d4ad;word-break:keep-all;text-align:center}.growth-dialog-panel{max-height:calc(100dvh - 32px);overflow-y:auto}
 </style>
 </head>
 <body><main id="app"></main>
@@ -375,7 +376,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function fresh(){return{difficulty:"hard",layout:initialLayout.slice(),shrineSwapUsed:false,hp:150,max:150,atk:16,shield:1,fire:1,poison:0,usedShield:0,usedFire:0,usedPoison:0,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:3,talismanBonus:0,spiritBonus:0,armorIgnore:0,statuses:[],gems:[],heavenly:[],heavenlyAttackCount:0,heavenlyTalismanUsed:false,up:Object.fromEntries(faceNames.map(n=>[n,0])),stage:0,floor:1,slot:0,route:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
 function opening(){pendingGemFlash.clear();epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="assets/magul/entrance_loop.webp"><img src="assets/magul/entrance_still.webp" width="720" height="1560" fetchpriority="high" alt=""></picture><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)chooseDifficulty()}}
-function chooseDifficulty(){app.innerHTML='<section class="screen intro"><h1>'+statIcon("설정")+'난이도 선택</h1><p class="sub">주령구 최대 강화 한계</p><button class="action primary" id="hard">어려움 (기본) · 75%</button><button class="action" id="veryHard">매우 어려움 · 50%</button></section>';locked=false;for(const n of ["hard","veryHard"])$(n).onclick=()=>{if(locked)return;locked=true;S.difficulty=n;intro()}}
+function chooseDifficulty(){app.innerHTML='<section class="screen intro"><h1>'+statIcon("설정")+'난이도 선택</h1><p class="sub">주령구 최대 강화 한계 (회생은 최대 100% 회복)</p><button class="action primary" id="hard">어려움 (기본) · 75%</button><button class="action" id="veryHard">매우 어려움 · 50%</button></section>';locked=false;for(const n of ["hard","veryHard"])$(n).onclick=()=>{if(locked)return;locked=true;S.difficulty=n;intro()}}
 function intro(){locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부</span><span>'+labelArt("발화부")+'발화부</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
 function startBattle(e){prepareBattleEffects();epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,background:chooseBattleBackground(e,S.route[S.slot]),max:e.hp,guard:0,statuses:[],ailment:enemyAilment(e)};S.guard=0;S.heavenlyAttackCount=0;S.heavenlyTalismanUsed=false;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];if(hasHeavenly("거문석")){S.guard+=20;queueBattleEffect("ward","player");add("철벽 · 보호막 +20","gold","보호막")}renderBattle()}
 function add(t,c="",icon=""){S.logs.push({t,c,icon});if(S.logs.length>35)S.logs.shift()}
@@ -437,15 +438,41 @@ function renderBattle(showEffects=true){
 }
 function hit(n){let amount=Math.min(S.enemy.hp,Math.max(0,n));S.enemy.hp-=amount;if(amount>0)queueImpact("enemy");return amount}
 function heal(n){if(S.enemy?.hp>0&&S.enemy.healCut)n=Math.round(n*(1-S.enemy.healCut));let amount=Math.min(n,S.max-S.hp);S.hp+=amount;return amount}
-function incomingDamage(enemyAtk,defend=false,vulnerability=0){const raw=Math.round((defend?enemyAtk*.5:enemyAtk)*(1+vulnerability+Math.min(.75,statusCount(S,"저주")*.05)));const reduced=Math.max(0,raw-S.damageReduce);return enemyAtk>0?Math.max(1,Math.round(reduced*(1-S.wardBonus/100)*(1-setValue("ward")/100)*heavenlyDamageFactor())):0}
-async function act(type){if(locked||!S.enemy||S.enemy.hp<=0||S.hp<=0||type==="shield"&&!S.shield||type==="fire"&&!S.fire||type==="poison"&&!S.poison)return;locked=true;const token=epoch;let evade=false,defend=false,ward=false,vulnerability=0,counter=0;
+function incomingDamage(enemyAtk,defend=false,vulnerability=0){const reduction=typeof defend==="number"?Math.max(0,Math.min(1,defend)):defend?.5:0;const raw=Math.round(enemyAtk*(1-reduction)*(1+vulnerability+Math.min(.75,statusCount(S,"저주")*.05)));const reduced=Math.max(0,raw-S.damageReduce);return enemyAtk>0?Math.max(1,Math.round(reduced*(1-S.wardBonus/100)*(1-setValue("ward")/100)*heavenlyDamageFactor())):0}
+function defensePlan(face,u){
+ const p={reduction:.5,ward:false,evade:false,counter:0,recoveryRate:0,cleanse:false,restore:false,recovery:0,guard:0,vulnerability:0,retaliation:null,detail:"기본 방어 · 피해 50% 감소"};
+ switch(face){
+ case "천운":p.ward=true;p.detail="피해 완전 차단";break;
+ case "강격":p.retaliation={hits:1,rate:1+u/100,ignore:null,extra:0};p.detail="받은 피해의 "+(100+u)+"% 반격";break;
+ case "연격":p.retaliation={hits:2,rate:(50+u)/100,ignore:null,extra:0};p.detail="받은 피해의 "+(50+u)+"%로 2회 반격";break;
+ case "파갑":p.retaliation={hits:1,rate:1,ignore:100,extra:u};p.detail="방어력 무시 반격 · 받은 피해 +"+u;break;
+ case "수호":p.guard=Math.round(15+u);p.detail="보호막 +"+p.guard;break;
+ case "회피":p.evade=true;p.counter=u;p.detail="공격 회피 · 반격 "+u;break;
+ case "회생":p.recoveryRate=50+u;p.detail="받은 피해의 "+p.recoveryRate+"% 회복";break;
+ case "정화":p.cleanse=true;p.recovery=u;p.detail="상태이상 1종 제거 · 체력 회복 "+u;break;
+ case "영응":p.restore=true;p.detail="부적 1개 회복 · 추가 확률 "+u+"%";break;
+ case "평운":case "무운":p.reduction=(50+u)/100;p.detail="방어 · 피해 "+(50+u)+"% 감소";break;
+ case "실기":p.reduction=.5*(1-(50-u)/100);p.detail="방어 · 피해 "+(p.reduction*100)+"% 감소";break;
+ case "액운":p.vulnerability=(50-u)/100;p.detail="받는 피해 "+(50-u)+"% 증가";break;
+ case "흉조":p.reduction=.5*u/100;p.detail=u===0?"방어 실패":"방어 · 피해 "+(p.reduction*100)+"% 감소";break;
+ }
+ return p
+}
+function defenseRecoveryAmount(damage,rate){if(!rate||damage<=0)return 0;const n=Math.round(damage*rate/100*(1+setValue("heal")/100));return Math.min(damage,Math.max(0,Math.round(n*(1-(S.enemy?.hp>0?(S.enemy.healCut||0):0)))))}
+function defenseHealthAfter(hp,damage,rate){const recovered=defenseRecoveryAmount(damage,rate);return {hp:Math.max(0,hp-damage+recovered),recovered}}
+async function act(type){if(locked||!S.enemy||S.enemy.hp<=0||S.hp<=0||type==="shield"&&!S.shield||type==="fire"&&!S.fire||type==="poison"&&!S.poison)return;locked=true;const token=epoch;let evade=false,defend=false,ward=false,vulnerability=0,counter=0,defenseRecovery=0,defenseCounter=null,blockSource="호신부";
 tickStatus(S,"action");if(await battleEnded(token))return;
-if(type==="attack"){renderBattle(false);const overlay=$("rollDiceOverlay"),die=$("die"),result=$("diceDetail");
+if(type==="attack"||type==="defend"){renderBattle(false);const overlay=$("rollDiceOverlay"),die=$("die"),result=$("diceDetail");
 overlay.hidden=false;drawBattleDie();die.classList.add("rolling");result.textContent="주령구를 굴리는 중…";
-async function animateRoll(){if(reducedMotion.matches){await wait(150);return token===epoch}for(let i=0;i<24;i++){const t=i/23,angle=14*(1-Math.pow(1-t,1.4));drawBattleDie(null,[Math.cos(angle),.42+.40*Math.sin(angle*.7),Math.sin(angle)]);await wait(42+Math.round(t*t*40));if(token!==epoch)return false}return true}
+async function animateRoll(){if(reducedMotion.matches){await wait(150);return token===epoch}for(let i=0;i<14;i++){const t=i/13,angle=14*(1-Math.pow(1-t,1.4));drawBattleDie(null,[Math.cos(angle),.42+.40*Math.sin(angle*.7),Math.sin(angle)]);await wait(35+Math.round(t*t*45));if(token!==epoch)return false}return true}
 if(!await animateRoll())return;
 let face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face);while(S.rerolls>0){result.textContent="결과: "+face+" · 역천부 "+S.rerolls+"회 남음";if(!await rerollChoice())break;if(token!==epoch)return;S.rerolls--;result.textContent="주령구를 다시 굴리는 중…";die.classList.add("rolling");if(!await animateRoll())return;face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face)}
-result.innerHTML=faceIcon(face)+esc(face)+(resultIcons[face]||[]).map(statIcon).join("");await wait(1400);if(token!==epoch)return;overlay.hidden=true;const u=statusCount(S,"속박")?0:faceBonus(face);let dmg=S.atk,ignore=S.armorIgnore,extra=0,detail="",recovery=0,cleanse=false,restore=false,miss=false;
+const u=statusCount(S,"속박")?0:faceBonus(face),plan=type==="defend"?defensePlan(face,u):null;
+result.innerHTML=faceIcon(face)+esc(face)+'<div class="roll-action-effect">'+esc(plan?plan.detail:attackFaceDescription(face,u))+'</div>';
+await wait(800);if(token!==epoch)return;overlay.hidden=true;
+let dmg=S.atk,ignore=S.armorIgnore,extra=0,detail="",recovery=0,cleanse=false,restore=false,miss=false;
+if(plan){defend=plan.reduction;ward=plan.ward;evade=plan.evade;counter=plan.counter;defenseRecovery=plan.recoveryRate;defenseCounter=plan.retaliation;cleanse=plan.cleanse;restore=plan.restore;recovery=plan.recovery;vulnerability=plan.vulnerability;S.guard+=plan.guard;blockSource=ward?"천운":"호신부";detail=plan.detail;S.lastFace=face;S.lastDetail=detail;add("주령구 · "+face+" — "+detail,"gold","방어력")}
+else {
 switch(face){
 case "천운":dmg*=2+u/100;detail="피해 "+(200+u)+"% · 필중";break;
 case "강격":dmg+=10+u;detail="추가 피해 "+(10+u);break;
@@ -453,7 +480,7 @@ case "연격":extra=S.atk*(.5+u/100);detail="추가 공격 피해 "+(50+u)+"%";b
 case "파갑":ignore=100;dmg+=u;detail="방어력 100% 무시 · 추가 피해 "+u;break;
 case "수호":S.guard+=Math.round(15+u);detail="보호막 +"+Math.round(15+u);break;
 case "회피":evade=true;counter=u;detail="다음 공격 회피 · 반격 "+counter;break;
-case "회생":recovery=Math.round(S.max*(10+u)/100);detail="체력 "+(10+u)+"% 회복";break;
+case "회생":detail="입힌 피해의 "+(50+u)+"% 회복";break;
 case "정화":cleanse=true;recovery=u;detail="상태이상 1개 제거 · 체력 회복 "+recovery;break;
 case "영응":restore=true;detail="사용한 부적 1회 회복 · 추가 확률 "+u+"%";break;
 case "평운":case "무운":dmg+=u;detail="기본 공격 · 추가 피해 "+u;break;
@@ -466,6 +493,7 @@ const thirdStrike=++S.heavenlyAttackCount%3===0&&hasHeavenly("무곡석");
  S.lastFace=face;S.lastDetail=detail;add("주령구 · "+face+" — "+detail,"gold",resultIcons[face]?.[0]);
 if(miss)add("사인검 공격에 실패했습니다.","bad");else {
  const dealt=hit(attackDamage(dmg,ignore));
+ if(face==="회생")recovery=Math.round(dealt*(50+u)/100);
  if(dealt>0){
   const heavy=["천운","강격","파갑"].includes(face);
   queueBattleEffect(face==="연격"&&S.enemy.hp>0?"double_slash":heavy?"heavy_slash":"slash");
@@ -475,14 +503,14 @@ if(miss)add("사인검 공격에 실패했습니다.","bad");else {
  if(thirdStrike&&dealt>0&&S.enemy.hp>0){const bonus=hit(Math.round(dealt*.3));if(bonus>0){queueBattleEffect("heavy_slash");add("파군일격 · "+bonus+" 추가 피해","gold","공격력")}}
 }
 if(extra>0&&S.enemy.hp>0)add("연격 · "+hit(attackDamage(extra))+" 추가 피해","good");
+if(S.enemy.hp>0){applyFaceAilments(face,!miss);if(!miss)applyHeavenlyOnHit()}
+}
 if(cleanse&&S.statuses.length){queueBattleEffect("cleanse","player");add("정화 · "+S.statuses.shift().name+" 해제","good","정화")}
 if(face==="수호")queueBattleEffect("ward","player");
-if(S.enemy.hp>0){applyFaceAilments(face,!miss);if(!miss)applyHeavenlyOnHit()}
 if(recovery>0){const healed=heal(Math.round(recovery*(1+setValue("heal")/100)));if(healed>0)queueBattleEffect("heal","player");add("체력 +"+healed,"good","회복")}
 if(["실기","액운","흉조"].includes(face)&&setValue("badGuard")){S.guard+=setValue("badGuard");queueBattleEffect("ward","player");add("액막이 · 보호막 +"+setValue("badGuard"),"gold")}
 if(restore){if(!restoreTalisman())add("회복할 부적이 없습니다.");else {queueBattleEffect("talisman_seal","player");if(Math.random()<u/100)restoreTalisman()}}
 }
-else if(type==="defend"){defend=true;add("검을 들어 방어합니다.")}
 else if(type==="shield"){spendTalisman("shield");queueBattleEffect("talisman_seal","player");ward=true;add("호신부 · 이번 적의 공격을 막습니다.","gold")}
 else if(type==="fire"){spendTalisman("fire");queueBattleEffect("talisman_seal","player");queueBattleEffect("flame");add("발화부 · 불길이 요괴를 덮칩니다.","gold");add(hit(fireDamage())+" 피해를 입혔습니다.","good");if(S.enemy.hp>0)applyStatus(S.enemy,"화상",talismanStacks())}
 else if(type==="poison"){spendTalisman("poison");queueBattleEffect("talisman_seal","player");applyStatus(S.enemy,"중독",talismanStacks())}
@@ -490,8 +518,8 @@ if(await battleEnded(token))return;
 
 tickStatus(S,"end",true);for(const v of S.statuses)if(["쇠약","속박","혼란"].includes(v.name))v.stacks--;S.statuses=S.statuses.filter(v=>v.stacks>0);if(await battleEnded(token))return;renderBattle();await wait(550);if(token!==epoch)return;
 tickStatus(S.enemy,"action");if(await battleEnded(token))return;
-if(evade||ward){queueBattleEffect(evade?"evade":"ward","player");const curse=S.statuses.find(v=>v.name==="저주");if(curse){curse.stacks--;S.statuses=S.statuses.filter(v=>v.stacks>0)}add(evade?"요괴의 공격을 회피했습니다.":"호신부가 요괴의 공격을 막았습니다.","good",evade?"회피":"보호막");if(evade&&counter>0){const dealt=hit(attackDamage(counter));if(dealt>0)queueBattleEffect("counter");add("회피 반격 · "+dealt+" 피해","good","반격")}}
-else{const e=S.enemy,enemyAtk=e.atk*(1+(e.growth||0)*(S.turn-1))*(e.rage&&e.hp<=e.max*.5?1.3:1);let dmg=incomingDamage(enemyAtk,defend,vulnerability);const absorbed=Math.min(S.guard,dmg);S.guard-=absorbed;dmg-=absorbed;if(absorbed){queueBattleEffect("ward","player");add("수호 · 피해 "+absorbed+" 흡수","good")}S.hp=Math.max(0,S.hp-dmg);if(dmg>0){queueBattleEffect("slash","player");queueImpact("player",dmg>=S.max*.18)}add(S.enemy.name+"의 공격 · 체력 −"+dmg,"bad");const curse=S.statuses.find(v=>v.name==="저주");if(curse){curse.stacks--;S.statuses=S.statuses.filter(v=>v.stacks>0)}if(dmg>0&&S.hp>0){if(e.drain){const n=Math.min(e.max-e.hp,Math.round(dmg*e.drain));e.hp+=n;if(n){queueBattleEffect("heal");add(e.name+" · 체력 흡수 +"+n,"bad")}}}if(S.hp>0)enemyInflict(Math.random,dmg)}
+if(evade||ward){queueBattleEffect(evade?"evade":"ward","player");const curse=S.statuses.find(v=>v.name==="저주");if(curse){curse.stacks--;S.statuses=S.statuses.filter(v=>v.stacks>0)}add(evade?"요괴의 공격을 회피했습니다.":blockSource+" · 요괴의 공격을 막았습니다.","good",evade?"회피":"보호막");if(evade&&counter>0){const dealt=hit(attackDamage(counter));if(dealt>0)queueBattleEffect("counter");add("회피 반격 · "+dealt+" 피해","good","반격")}}
+else{const e=S.enemy,enemyAtk=e.atk*(1+(e.growth||0)*(S.turn-1))*(e.rage&&e.hp<=e.max*.5?1.3:1);let dmg=incomingDamage(enemyAtk,defend,vulnerability);const absorbed=Math.min(S.guard,dmg);S.guard-=absorbed;dmg-=absorbed;if(absorbed){queueBattleEffect("ward","player");add("수호 · 피해 "+absorbed+" 흡수","good")}const resolved=defenseHealthAfter(S.hp,dmg,defenseRecovery);S.hp=resolved.hp;if(dmg>0){queueBattleEffect("slash","player");queueImpact("player",dmg>=S.max*.18)}add(S.enemy.name+"의 공격 · 체력 −"+dmg,"bad");if(resolved.recovered>0){queueBattleEffect("heal","player");add("회생 · 체력 +"+resolved.recovered,"good","회복")}const curse=S.statuses.find(v=>v.name==="저주");if(curse){curse.stacks--;S.statuses=S.statuses.filter(v=>v.stacks>0)}if(dmg>0&&S.hp>0){if(e.drain){const n=Math.min(e.max-e.hp,Math.round(dmg*e.drain));e.hp+=n;if(n){queueBattleEffect("heal");add(e.name+" · 체력 흡수 +"+n,"bad")}}}if(S.hp>0){enemyInflict(Math.random,dmg);if(defenseCounter&&dmg>0&&S.enemy.hp>0){for(let i=0;i<defenseCounter.hits&&S.enemy.hp>0;i++){const dealt=hit(attackDamage(dmg*defenseCounter.rate+defenseCounter.extra,defenseCounter.ignore??S.armorIgnore));if(dealt>0)queueBattleEffect("counter");add(S.lastFace+" 반격 · "+dealt+" 피해","good","반격")}}}}
 if(await battleEnded(token))return;
 tickStatus(S.enemy,"end");if(await battleEnded(token))return;
 S.turn++;locked=false;renderBattle()}
@@ -506,15 +534,15 @@ const gemPool=[
 ];
 
 const faceRules={
- "천운":[20,200,"%p","공격 피해"],"강격":[3,10,"","추가 피해"],"연격":[10,50,"%p","추가 공격 피해"],"파갑":[5,40,"","추가 피해"],"수호":[5,15,"","보호막"],"회피":[5,40,"","반격 피해"],"회생":[2,10,"%p","최대 체력 회복"],"정화":[5,40,"","체력 회복"],"영응":[10,100,"%p","부적 추가 회복 확률"],"평운":[3,20,"","추가 피해"],"무운":[3,20,"","추가 피해"],"실기":[5,50,"%p","공격 피해 감소"],"액운":[5,50,"%p","받는 피해 증가"],"흉조":[10,100,"%p","기본 공격 피해"]
+ "천운":[20,200,"%p","공격 피해"],"강격":[3,10,"","추가 피해"],"연격":[10,50,"%p","추가 공격 피해"],"파갑":[5,40,"","추가 피해"],"수호":[5,15,"","보호막"],"회피":[5,40,"","반격 피해"],"회생":[10,50,"%p","피해 비례 회복"],"정화":[5,40,"","체력 회복"],"영응":[10,100,"%p","부적 추가 회복 확률"],"평운":[3,20,"","추가 피해"],"무운":[3,20,"","추가 피해"],"실기":[5,50,"%p","공격 피해 감소"],"액운":[5,50,"%p","받는 피해 증가"],"흉조":[10,100,"%p","기본 공격 피해"]
 };
 function limitRate(){return S.difficulty==="veryHard"?.5:.75}
-function faceCap(n){return faceRules[n][1]*limitRate()}
+function faceCap(n){return n==="회생"?50:faceRules[n][1]*limitRate()}
 function faceBonus(n,level=S.up[n]){return Math.min(faceCap(n),faceRules[n][0]*level)}
 function faceAvailable(n){return faceNames.includes(n)&&faceBonus(n)<faceCap(n)}
 function availableFaces(){return faceNames.filter(faceAvailable)}
 function upgradeFace(n,count=1){if(!faceAvailable(n))return 0;const before=faceBonus(n);S.up[n]=Math.min(Math.ceil(faceCap(n)/faceRules[n][0]),S.up[n]+count);return faceBonus(n)-before}
-function displayedFaceValue(n,u){switch(n){case "천운":return 200+u;case "연격":return 50+u;case "회생":return 10+u;case "영응":case "흉조":return u;case "실기":case "액운":return 50-u;default:return null}}
+function displayedFaceValue(n,u){switch(n){case "천운":return 200+u;case "연격":return 50+u;case "회생":return 50+u;case "영응":case "흉조":return u;case "실기":case "액운":return 50-u;default:return null}}
 function gemUpgradeText(g,count=1){if(g.name==="문곡석")return "부적 효과 "+(100+S.talismanBonus)+"% → "+(100+S.talismanBonus+10*count)+"%";if(g.name==="파군석"){const before=S.armorIgnore,after=Math.min(100,before+10*count);return before===after?"방어력 무시 100% · 최대 강화":"방어력 무시 "+before+"% → "+after+"%"}return g.desc}
 function faceGrowthText(n,u){const r=faceRules[n],v=displayedFaceValue(n,u);return v===null?r[3]+" +"+u:r[3]+" "+displayedFaceValue(n,0)+"% → "+v+"%"}
 function faceUpgradeText(n,count=1){const r=faceRules[n],before=faceBonus(n),after=faceBonus(n,S.up[n]+count),d=after-before;if(d<=0)return "최대 강화";const a=displayedFaceValue(n,before),b=displayedFaceValue(n,after);return (a===null?r[3]+" +"+d+r[2]:r[3]+" "+a+"% → "+b+"%")+(after===faceCap(n)?" · 최대 도달":"")}
@@ -628,7 +656,7 @@ function cumulativeGrowth(){
   {name:"방어 무시",value:S.armorIgnore+"%",bonus:S.armorIgnore}
  ]
 }
-function faceEffectDescription(n,u=0){
+function attackFaceDescription(n,u=0){
  switch(n){
  case "천운":return "기본 공격 피해 "+(200+u)+"% · 필중 효과";
  case "강격":return "기본 공격에 추가 피해 "+(10+u)+" · 명중 시 출혈 2스택";
@@ -636,7 +664,7 @@ function faceEffectDescription(n,u=0){
  case "파갑":return "적 방어력 100% 무시 · 추가 피해 "+u+" · 명중 시 출혈 3스택";
  case "수호":return "기본 공격 및 보호막 "+Math.round(15+u)+" 획득";
  case "회피":return "기본 공격 · 다음 적 공격 1회 회피 · 반격 피해 "+u;
- case "회생":return "기본 공격 · 최대 체력의 "+(10+u)+"% 회복";
+ case "회생":return "기본 공격 · 입힌 피해의 "+(50+u)+"% 회복";
  case "정화":return "기본 공격 · 상태이상 1종 제거 · 체력 "+u+" 회복";
  case "영응":return "기본 공격 · 소모한 부적 1개 회복 · 추가 1개 회복 확률 "+u+"%";
  case "평운":case "무운":return "기본 공격 · 추가 피해 "+u;
@@ -646,6 +674,7 @@ function faceEffectDescription(n,u=0){
  default:return "";
  }
 }
+function faceEffectDescription(n,u=0){return "공격: "+attackFaceDescription(n,u)+" / 방어: "+defensePlan(n,u).detail}
 function growthFacePopup(n,trigger){
  if(!faceNames.includes(n))return;
  const old=$("growthFaceDialog");if(old)old.remove();
@@ -955,4 +984,4 @@ async function battleEnded(token){
 
 
 document.addEventListener("DOMContentLoaded",opening,{once:true});
-</script><script src="assets/magul/graphics.js?v=battle_backgrounds"></script></body></html>
+</script><script src="assets/magul/graphics.js?v=defense_roll"></script></body></html>
