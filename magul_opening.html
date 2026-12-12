@@ -396,15 +396,102 @@ const app=document.getElementById("app");
 const faceNames=["천운","강격","연격","파갑","수호","회피","회생","정화","영응","평운","무운","실기","액운","흉조"];
 const encounters=[{name:"서생원",kind:"쥐요괴",hp:85,atk:12,intro:"어둠 속에서 검은 털과 네 개의 눈을 가진 쥐 요괴가 모습을 드러냅니다. 낡은 선비의 도포를 입고 있습니다."},{name:"마굴의 요괴",kind:"두 번째 적 · 임시",hp:90,atk:16,intro:"더 깊은 곳에서 또 다른 요괴가 길을 가로막습니다."}];
 let S,epoch=0,locked=false;
+const SAVE_KEY="magul.run.v1",SAVE_VERSION=1;
+let pendingActionSave=null,rerollReplayIndex=0,resumingEvent=null,saveWarningShown=false;
+function gameRandom(){
+ S.randomState=(Math.imul(S.randomState,1664525)+1013904223)>>>0;
+ return S.randomState/4294967296
+}
+function storageWarning(){
+ if(saveWarningShown)return;saveWarningShown=true;
+ try{window.alert("자동 저장에 접근할 수 없습니다. 브라우저 저장소를 허용해 주세요. 이번 진행은 새로고침 시 사라질 수 있습니다.")}catch{}
+}
+function writeSave(record){
+ try{window.localStorage.setItem(SAVE_KEY,JSON.stringify(record));return true}catch(e){storageWarning();return false}
+}
+function clearSave(){pendingActionSave=null;try{window.localStorage.removeItem(SAVE_KEY)}catch(e){storageWarning()}}
+function checkpoint(screen,data={}){
+ pendingActionSave=null;
+ return writeSave({version:SAVE_VERSION,screen,data,state:S})
+}
+function cardToSave(c){return {gem:c.g.name,rarity:c.rarity.id,faces:c.faces.slice(),special:!!c.special}}
+function cardFromSave(c){
+ const g=gemPool.find(x=>x.name===c.gem),rarity=rewardRarities.find(x=>x.id===c.rarity);
+ if(!g||!rarity||!Array.isArray(c.faces)||c.faces.some(n=>!faceNames.includes(n)))throw Error("Invalid saved card");
+ return {g,rarity,faces:c.faces.slice(),special:c.special?heavenlyEffects[g.name]:null}
+}
+function beginSavedAction(type,resume){
+ pendingActionSave={version:SAVE_VERSION,screen:"battle",state:JSON.parse(JSON.stringify(S)),data:{action:type,rerolls:resume?.rerolls?.slice()||[]}};
+ rerollReplayIndex=0;writeSave(pendingActionSave)
+}
+async function savedRerollChoice(){
+ const p=pendingActionSave;if(!p)return rerollChoice();
+ const a=p.data.rerolls;
+ if(rerollReplayIndex<a.length)return a[rerollReplayIndex++];
+ const answer=await rerollChoice();a.push(!!answer);rerollReplayIndex++;writeSave(p);return answer
+}
+function restoreEvent(data){
+ resumingEvent=data;
+ const title=data.title;
+ if(title==="마굴")onward(data.body);
+ else if(title==="영천")healing();
+ else if(title==="사당")shrine();
+ else if(title==="잊혀진 마을")village();
+ else if(title==="객잔")inn();
+ else if(title==="부적방")talismanShop();
+ else if(title==="대장간")smithy();
+ else if(title==="각인방")engraving();
+ else if(title==="희미한 빛")randomEvent();
+ else if(title==="잊힌 보따리")treasure();
+ else if(title==="뜻밖의 상인")merchant();
+ else if(title==="토생원")merchantDialogue(data.firstChoice==="공격한다");
+ else if(title==="토생원의 보따리"){
+  if(S.enemy?.merchant&&S.enemy.hp<=0&&S.enemy.merchantReward)resolveMerchantLoot();else merchantShop()
+ }else if(title==="위치 교환 확인"&&data.resume){const x=data.resume;confirmSwap(x.source,x.a,x.b)}
+ else{
+  const g=rareGoods.find(x=>x.name===title&&x.choice);
+  if(!g)throw Error("Unknown saved event "+title);
+  if(S.enemy?.merchant&&S.enemy.hp<=0&&!S.enemy.lootResolved)resolveMerchantLoot();else selectPurchase(g)
+ }
+ if(resumingEvent)throw Error("Saved event not restored: "+title)
+}
+function restoreSavedGame(record){
+ if(record.version!==SAVE_VERSION||!record.state||!record.data)throw Error("Unsupported save");
+ const state=record.state;
+ if(!Number.isInteger(state.floor)||state.floor<1||state.floor>49||!Number.isInteger(state.slot)||!Array.isArray(state.route)||!Array.isArray(state.logs)||!Number.isFinite(state.hp)||!Number.isFinite(state.max)||!Number.isInteger(state.randomState))throw Error("Invalid save state");
+ S=state;epoch++;locked=false;pendingActionSave=null;pendingGemFlash.clear();
+ const items=S.enemy?.merchantReward?.items;
+ if(items){S.enemy.merchantReward.items=items.map(x=>{const g=rareGoods.find(y=>y.id===x.id);if(!g)throw Error("Unknown saved item");return g})}
+ const d=record.data;
+ switch(record.screen){
+ case "difficulty":chooseDifficulty();break;
+ case "intro":intro();break;
+ case "battle":
+  if(!S.enemy||S.hp<=0||S.enemy.hp<=0)throw Error("Invalid saved battle");
+  if(d.action){if(!["attack","defend","shield","fire","poison"].includes(d.action))throw Error("Invalid saved action");act(d.action,d).catch(()=>storageWarning())}
+  else renderBattle(false);break;
+ case "reward":renderRewardCards(d.cards.map(cardFromSave));break;
+ case "chosen":showChosen(cardFromSave(d.card),d.times);break;
+ case "event":restoreEvent(d);break;
+ case "swap":swapScreen(d.source);break;
+ case "result":finish(!!d.win);break;
+ default:throw Error("Unknown save screen")
+ }
+}
+function boot(){
+ let raw;try{raw=window.localStorage.getItem(SAVE_KEY)}catch(e){storageWarning()}
+ if(raw){try{restoreSavedGame(JSON.parse(raw));return}catch(e){resumingEvent=null;try{window.alert("저장된 진행 정보를 불러오지 못했습니다. 새 게임으로 시작합니다.")}catch{}}}
+ opening()
+}
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const pick=a=>a[Math.floor(Math.random()*a.length)];
+const pick=a=>a[Math.floor(gameRandom()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STARTING_TALISMANS=Object.freeze({shield:3,fire:3,poison:0,usedShield:0,usedFire:0,usedPoison:0});
-function fresh(){return{difficulty:"hard",layout:initialLayout.slice(),shrineSwapUsed:false,hp:150,max:150,atk:16,...STARTING_TALISMANS,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:3,damageReducePct:0,talismanBonus:0,statusStackBonus:0,armorIgnore:0,statuses:[],gems:[],heavenly:[],heavenlyAttackCount:0,heavenlyTalismanUsed:false,up:Object.fromEntries(faceNames.map(n=>[n,0])),normalRewardCount:0,stage:0,floor:1,slot:0,route:[],floorEnemies:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
-function opening(){pendingGemFlash.clear();epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="assets/magul/entrance_loop.webp?v=ink_opening"><img src="assets/magul/entrance_still.webp?v=ink_opening" width="720" height="1560" fetchpriority="high" alt=""></picture><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)chooseDifficulty()}}
-function chooseDifficulty(){app.innerHTML='<section class="screen intro"><h1>'+statIcon("설정")+'난이도 선택</h1><p class="sub">주령구 최대 강화 한계 (회생은 최대 100% 회복)</p><button class="action primary" id="hard">어려움 (기본) · 75%</button><button class="action" id="veryHard">매우 어려움 · 50%</button></section>';locked=false;for(const n of ["hard","veryHard"])$(n).onclick=()=>{if(locked)return;locked=true;S.difficulty=n;intro()}}
-function intro(){if(S.stage===0)Object.assign(S,STARTING_TALISMANS);locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부 ×'+S.shield+'</span><span>'+labelArt("발화부")+'발화부 ×'+S.fire+'</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
+function fresh(){return{randomState:Math.floor(Math.random()*4294967296)>>>0,difficulty:"hard",layout:initialLayout.slice(),shrineSwapUsed:false,hp:150,max:150,atk:16,...STARTING_TALISMANS,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:3,damageReducePct:0,talismanBonus:0,statusStackBonus:0,armorIgnore:0,statuses:[],gems:[],heavenly:[],heavenlyAttackCount:0,heavenlyTalismanUsed:false,up:Object.fromEntries(faceNames.map(n=>[n,0])),normalRewardCount:0,stage:0,floor:1,slot:0,route:[],floorEnemies:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
+function opening(){clearSave();pendingGemFlash.clear();epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="assets/magul/entrance_loop.webp?v=ink_opening"><img src="assets/magul/entrance_still.webp?v=ink_opening" width="720" height="1560" fetchpriority="high" alt=""></picture><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)chooseDifficulty()}}
+function chooseDifficulty(){checkpoint("difficulty");app.innerHTML='<section class="screen intro"><h1>'+statIcon("설정")+'난이도 선택</h1><p class="sub">주령구 최대 강화 한계 (회생은 최대 100% 회복)</p><button class="action primary" id="hard">어려움 (기본) · 75%</button><button class="action" id="veryHard">매우 어려움 · 50%</button></section>';locked=false;for(const n of ["hard","veryHard"])$(n).onclick=()=>{if(locked)return;locked=true;S.difficulty=n;intro()}}
+function intro(){if(S.stage===0)Object.assign(S,STARTING_TALISMANS);locked=false;checkpoint("intro");app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부 ×'+S.shield+'</span><span>'+labelArt("발화부")+'발화부 ×'+S.fire+'</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
 function startBattle(e){if(S.floorEnemies.includes(e.name))throw Error("Duplicate monster in current floor: "+e.name);S.floorEnemies.push(e.name);prepareBattleEffects();epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,background:chooseBattleBackground(e,S.route[S.slot]),max:e.hp,guard:0,statuses:[],ailment:enemyAilment(e)};S.guard=0;S.heavenlyAttackCount=0;S.heavenlyTalismanUsed=false;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];S.enemy.intent=planEnemyIntent(S.enemy);if(hasHeavenly("거문석")){S.guard+=20;queueBattleEffect("ward","player");add("철벽 · 보호막 +20","gold","보호막")}recordEnemyIntent();renderBattle()}
 function add(t,c="",icon=""){S.logs.push({t:integerEffectText(t),c,icon});}
 function meter(cur,max){return Math.max(0,Math.min(100,100*cur/max))}
@@ -413,7 +500,7 @@ function fireDamage(){return Math.round(40*(1+S.talismanBonus/100))}
 function statusCount(t,n){return t.statuses.find(v=>v.name===n)?.stacks||0}
 function attackDamage(n,ignore=S.armorIgnore){n*=1-Math.min(.75,statusCount(S,"쇠약")*.05);const armor=Math.max(0,S.enemy.armor||0);return Math.max(0,Math.round((n*(1+setValue("attack")/100)-armor*(1-Math.min(100,ignore)/100))*(S.enemy.intent?.type==="defend"?.5:1)))}
 function restoreTalisman(){const available=Object.keys(talismanNames).filter(k=>S[usedKey(k)]>0);if(!available.length)return false;const k=pick(available);S[k]++;S[usedKey(k)]--;add(talismanNames[k]+" +1","good","부적 회복");return true}
-function grantSouls(){if(hasHeavenly("녹존석")){const n=heal(Math.round(S.max*.05));if(n){queueBattleEffect("heal","player");add("흡혼 · 체력 +"+n,"good","회복")}}if(S.enemy.merchant){prepareMerchantReward();return}const base=S.enemy.souls??(8+Math.floor(Math.random()*5));const n=bonusSouls(base+2*S.gems.filter(x=>x==="녹존석").length);S.souls+=n;queueBattleEffect("soul_absorb");add("화랑패에 혼백이 깃듭니다. · 혼백 +"+n,"good")}
+function grantSouls(){if(hasHeavenly("녹존석")){const n=heal(Math.round(S.max*.05));if(n){queueBattleEffect("heal","player");add("흡혼 · 체력 +"+n,"good","회복")}}if(S.enemy.merchant){prepareMerchantReward();return}const base=S.enemy.souls??(8+Math.floor(gameRandom()*5));const n=bonusSouls(base+2*S.gems.filter(x=>x==="녹존석").length);S.souls+=n;queueBattleEffect("soul_absorb");add("화랑패에 혼백이 깃듭니다. · 혼백 +"+n,"good")}
 function playerHeader(label,right=""){return '<header class="head player-head"><div class="head-line"><span>'+esc(label)+'</span>'+(right?'<span>'+esc(right)+'</span>':"")+'</div><div class="player-resources"><div class="player-health"><div class="meter player-hp"><i style="width:'+meter(S.hp,S.max)+'%"></i><span><b class="health-label">'+statIcon("체력")+'체력 '+S.hp+' / '+S.max+'</b></span></div></div><span class="player-souls">'+artwork("items/soul","item-art soul-art")+'혼백 '+S.souls+'</span></div>'+(S.guard&&S.enemy?.hp>0?'<div class="status">'+statIcon("보호막")+'수호 · 보호막 '+S.guard+'</div>':"")+'</header>'}
 function combatTalismanCount(k){return "("+S[k]+"/"+(S[k]+S[usedKey(k)])+")"}
 function battleHealth(hp,max,kind){
@@ -421,6 +508,7 @@ function battleHealth(hp,max,kind){
   <span>${hp} / ${max}</span></div>`;
 }
 function renderBattle(showEffects=true){
+ if(!locked)checkpoint("battle");
  const enemy=S.enemy;
  const art=monsterArt(enemy.name);
  const visual=monsterVisual(art);
@@ -491,13 +579,13 @@ function defensePlan(face,u){
 }
 function defenseRecoveryAmount(damage,rate){if(!rate||damage<=0)return 0;const n=Math.round(damage*rate/100*(1+setValue("heal")/100));return Math.min(damage,Math.max(0,Math.round(n*(1-(S.enemy?.hp>0?(S.enemy.healCut||0):0)))))}
 function defenseHealthAfter(hp,damage,rate){const recovered=defenseRecoveryAmount(damage,rate);return {hp:Math.max(0,hp-damage+recovered),recovered}}
-async function act(type){if(locked||!S.enemy||S.enemy.hp<=0||S.hp<=0||type==="shield"&&!S.shield||type==="fire"&&!S.fire||type==="poison"&&!S.poison)return;locked=true;const token=epoch;let evade=false,defend=false,ward=false,vulnerability=0,counter=0,defenseRecovery=0,defenseCounter=null,blockSource="호신부";
+async function act(type,resume=null){if(locked||!S.enemy||S.enemy.hp<=0||S.hp<=0||type==="shield"&&!S.shield||type==="fire"&&!S.fire||type==="poison"&&!S.poison)return;beginSavedAction(type,resume);locked=true;const token=epoch;let evade=false,defend=false,ward=false,vulnerability=0,counter=0,defenseRecovery=0,defenseCounter=null,blockSource="호신부";
 tickStatus(S,"action");if(await battleEnded(token))return;
 if(type==="attack"||type==="defend"){renderBattle(false);const overlay=$("rollDiceOverlay"),die=$("die"),result=$("diceDetail");
 overlay.hidden=false;drawBattleDie();die.classList.add("rolling");result.textContent="주령구를 굴리는 중…";
 async function animateRoll(){if(reducedMotion.matches){await wait(150);return token===epoch}for(let i=0;i<14;i++){const t=i/13,angle=14*(1-Math.pow(1-t,1.4));drawBattleDie(null,[Math.cos(angle),.42+.40*Math.sin(angle*.7),Math.sin(angle)]);await wait(35+Math.round(t*t*45));if(token!==epoch)return false}return true}
 if(!await animateRoll())return;
-let face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face);while(S.rerolls>0){result.textContent="결과: "+face+" · 역천부 "+S.rerolls+"회 남음";if(!await rerollChoice())break;if(token!==epoch)return;S.rerolls--;result.textContent="주령구를 다시 굴리는 중…";die.classList.add("rolling");if(!await animateRoll())return;face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face)}
+let face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face);while(S.rerolls>0){result.textContent="결과: "+face+" · 역천부 "+S.rerolls+"회 남음";if(!await savedRerollChoice())break;if(token!==epoch)return;S.rerolls--;result.textContent="주령구를 다시 굴리는 중…";die.classList.add("rolling");if(!await animateRoll())return;face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face)}
 const u=faceBonus(face),plan=type==="defend"?defensePlan(face,u):null;
 result.innerHTML=faceIcon(face)+esc(face)+'<div class="roll-action-effect">'+esc(plan?plan.detail:attackFaceDescription(face,u))+'</div>';
 await wait(800);if(token!==epoch)return;overlay.hidden=true;
@@ -519,7 +607,7 @@ case "실기":dmg*=1-(50-u)/100;detail="공격 피해 "+(50-u)+"% 감소";break;
 case "액운":vulnerability=(50-u)/100;detail="다음에 받는 피해 "+(50-u)+"% 증가";break;
 case "흉조":dmg*=u/100;miss=u===0;detail=miss?"공격 실패":"기본 공격 피해 "+u+"%";break;
 }
-if(statusCount(S,"혼란")&&Math.random()<Math.min(.75,statusCount(S,"혼란")*.05)){miss=true;extra=0;detail+=" · 혼란으로 공격 실패"}
+if(statusCount(S,"혼란")&&gameRandom()<Math.min(.75,statusCount(S,"혼란")*.05)){miss=true;extra=0;detail+=" · 혼란으로 공격 실패"}
 const thirdStrike=++S.heavenlyAttackCount%3===0&&hasHeavenly("무곡석");
  detail=integerEffectText(detail);S.lastFace=face;S.lastDetail=detail;add("주령구 · "+face+" — "+detail,"gold",resultIcons[face]?.[0]);
 if(miss)add("사인검 공격에 실패했습니다.","bad");else {
@@ -540,7 +628,7 @@ if(cleanse&&S.statuses.length){queueBattleEffect("cleanse","player");add("정화
 if(face==="수호")queueBattleEffect("ward","player");
 if(recovery>0){const healed=heal(Math.round(recovery*(1+setValue("heal")/100)));if(healed>0)queueBattleEffect("heal","player");add("체력 +"+healed,"good","회복")}
 if(["실기","액운","흉조"].includes(face)&&setValue("badGuard")){S.guard+=setValue("badGuard");queueBattleEffect("ward","player");add("액막이 · 보호막 +"+setValue("badGuard"),"gold")}
-if(restore){if(!restoreTalisman())add("회복할 부적이 없습니다.");else {queueBattleEffect("talisman_seal","player");if(Math.random()<u/100)restoreTalisman()}}
+if(restore){if(!restoreTalisman())add("회복할 부적이 없습니다.");else {queueBattleEffect("talisman_seal","player");if(gameRandom()<u/100)restoreTalisman()}}
 }
 else if(type==="shield"){spendTalisman("shield");queueBattleEffect("talisman_seal","player");ward=true;add("호신부 · 이번 적의 공격을 막습니다.","gold")}
 else if(type==="fire"){spendTalisman("fire");queueBattleEffect("talisman_seal","player");queueBattleEffect("flame");add("발화부 · 불길이 요괴를 덮칩니다.","gold");add(hit(fireDamage())+" 피해를 입혔습니다.","good");if(S.enemy.hp>0)applyStatus(S.enemy,"화상",talismanStacks())}
@@ -583,7 +671,7 @@ function rawFaceUpgradeText(n,count=1){const r=faceRules[n],before=faceBonus(n),
 function faceCurrentText(n){return integerEffectText(rawFaceCurrentText(n))}
 function rawFaceCurrentText(n){const r=faceRules[n],u=faceBonus(n),v=displayedFaceValue(n,u);return v===null?r[3]+" +"+u+r[2]+" / "+faceCap(n)+r[2]:r[3]+" "+v+"% · "+(u===faceCap(n)?"최대 강화":"강화 "+S.up[n]+"회")}
 
-function sample(a,n){let b=a.slice(),r=[];while(r.length<n)r.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return r}
+function sample(a,n){let b=a.slice(),r=[];while(r.length<n)r.push(b.splice(Math.floor(gameRandom()*b.length),1)[0]);return r}
 const rewardRarities=[
  {id:"common",name:"일반",color:"#99958b",gem:1,face:1},
  {id:"rare",name:"희귀",color:"#649ad9",gem:2,face:1},
@@ -607,7 +695,7 @@ function applyHeavenlyOnHit(){
  if(hasHeavenly("파군석")&&(S.enemy.armor||0)>0){S.enemy.armor=Math.max(0,S.enemy.armor-1);add("분쇄 · 적 방어력 −1","gold","방어 무시")}
 }
 function rewardKind(){const k=S.route[S.slot];return k==="boss"||k==="guardian"?k:S.enemy?.elite?"elite":"battle"}
-function rollRewardRarity(kind=rewardKind(),rng=Math.random){
+function rollRewardRarity(kind=rewardKind(),rng=gameRandom){
  let n=rng()*100;const odds=rewardOdds[kind]||rewardOdds.battle;
  for(let i=0;i<odds.length;i++){n-=odds[i];if(n<0)return rewardRarities[i]}
  return rewardRarities[3]
@@ -680,14 +768,17 @@ function openRewardPreview(c,button,buttons){
   if(closed||!dialog.open||locked||committed||!ready()||!intentional)return;
   committed=true;locked=true;const token=epoch;dismiss(false);
   button.classList.add("selected");buttons.forEach(other=>{other.setAttribute("aria-disabled","true");if(other!==button)other.classList.add("not-selected")});
-  await wait(360);if(token!==epoch)return;const times=applyCard(c);showChosen(c,times);
+  const times=applyCard(c);checkpoint("chosen",{card:cardToSave(c),times});await wait(360);if(token!==epoch)return;showChosen(c,times);
  };
  dialog.showModal();
  dialog.querySelector("#rewardPreviewTitle").focus({preventScroll:true});
 }
 function victory(){
  locked=false;if(S.enemy.merchant&&!S.enemy.lootResolved){resolveMerchantLoot();return}
- const cards=makeRewardCards();
+ renderRewardCards(makeRewardCards())
+}
+function renderRewardCards(cards){
+ locked=false;checkpoint("reward",{cards:cards.map(cardToSave)});
  app.innerHTML='<section class="screen reward-screen">'+playerHeader(floorLabel()+" 종료")+'<div class="reward-center"><div class="reward-intro"><h1 style="color:var(--gold)">승 리</h1><p>칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 '+cards.length+'장 중 하나를 선택하십시오.</div></div><div class="reward-deck '+(cards.length===4?'reward-four':'reward-three')+(cards.some(c=>c.special)?' has-heavenly':'')+'" role="group" aria-label="강화 카드 선택">'+cards.map(rewardCardHTML).join("")+'</div></div></section>';
  const buttons=Array.from(app.querySelectorAll("[data-card]"));
  buttons.forEach(b=>b.onclick=()=>openRewardPreview(cards[Number(b.dataset.card)],b,buttons));
@@ -743,18 +834,19 @@ function cumulativeFaceHTML(){
  return faceNames.map(n=>{const level=S.up[n],bonus=faceBonus(n),unit=faceRules[n][2];return '<button type="button" class="growth-face '+(bonus>0?'grown':'ungrown')+'" data-growth-face="'+esc(n)+'" aria-haspopup="dialog" aria-label="'+esc(integerEffectText(n+" 강화 "+level+"회 · "+(displayedFaceValue(n,bonus)===null?faceRules[n][3]+" +"+bonus+unit:faceRules[n][3]+" "+displayedFaceValue(n,bonus)+"%")+" · 효과 보기"))+'"><span>'+faceIcon(n)+esc(n)+' <b>+'+level+'</b></span></button>'}).join("")
 }
 function showChosen(c,times=1){
+ locked=false;checkpoint("chosen",{card:cardToSave(c),times});
  app.innerHTML='<section class="screen reward-chosen">'+playerHeader(floorLabel()+" 종료",c.special?"천명 · "+c.special.name:"")+'<div class="chosen-layout cumulative-layout horizontal-growth"><div class="chosen-sword">'+swordPanel()+'</div><div class="chosen-info cumulative-info"><div class="growth-section growth-stats"><h2>능력치</h2><div class="growth-stat-list">'+cumulativeGrowth().map(r=>'<div class="growth-stat '+(r.bonus>0?'grown':'ungrown')+'"><span>'+statIcon(r.icon||r.name)+esc(r.name)+'</span><b>'+esc(r.value)+'</b></div>').join("")+'</div></div><div class="growth-section growth-engravings"><h2>주령구 각인</h2><div class="growth-face-grid">'+cumulativeFaceHTML()+'</div></div><div class="growth-switch"><button class="action" id="growthStats">능력치</button><button class="action" id="growthFaces">주령구</button></div></div></div><button class="action primary" id="next">'+statIcon("이동")+advanceLabel()+'</button></section>';
  const panel=app.querySelector(".chosen-sword .sword-panel");panel.open=true;
  const info=app.querySelector(".cumulative-info");info.dataset.tab="stats";
  $("growthStats").onclick=()=>info.dataset.tab="stats";$("growthFaces").onclick=()=>info.dataset.tab="faces";app.querySelectorAll("[data-growth-face]").forEach(b=>b.onclick=()=>growthFacePopup(b.dataset.growthFace,b));
- $("next").onclick=()=>advance();
+ $("next").onclick=()=>{if(locked)return;locked=true;advance()};
 }
-function finish(win){locked=false;if(!win)S.souls=0;app.innerHTML='<section class="screen result"><h1>'+statIcon(win?"승리":"패배")+ (win?"승 리":"쓰러졌습니다")+'</h1><p>'+ (win?"마굴 49층의 마지막 보스를 쓰러뜨렸습니다.":"마굴 속에서 의식을 잃습니다.<br>화랑패에 깃들었던 혼백이 모두 흩어집니다.")+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><button class="action equipment-link" id="finalEquipment">'+statIcon("장비 정보")+'장비 정보</button><button class="action primary" id="restart">'+statIcon("재도전")+'처음부터</button></section>';$("restart").onclick=opening;$("finalEquipment").onclick=showEquipment}
+function finish(win){locked=false;if(!win)S.souls=0;checkpoint("result",{win});app.innerHTML='<section class="screen result"><h1>'+statIcon(win?"승리":"패배")+ (win?"승 리":"쓰러졌습니다")+'</h1><p>'+ (win?"마굴 49층의 마지막 보스를 쓰러뜨렸습니다.":"마굴 속에서 의식을 잃습니다.<br>화랑패에 깃들었던 혼백이 모두 흩어집니다.")+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><button class="action equipment-link" id="finalEquipment">'+statIcon("장비 정보")+'장비 정보</button><button class="action primary" id="restart">'+statIcon("재도전")+'처음부터</button></section>';$("restart").onclick=opening;$("finalEquipment").onclick=showEquipment}
 
 const weights=[["battle",65],["elite",15],["event",7],["treasure",5],["place",6],["merchant",2]];
 function floorStepCount(f){return 7+Math.round((f-1)*7/48)}
 function randomCount(f){return floorStepCount(f)-(f%7===0?2:1)}
-function floorRoute(f,rng=Math.random,allowMerchant=true){
+function floorRoute(f,rng=gameRandom,allowMerchant=true){
  const route=[],count=randomCount(f),minimum=Math.ceil(count*.75);
  for(let i=0;i<count;i++){
   if(f===1&&i===0){route.push("battle");continue}
@@ -770,7 +862,7 @@ function floorRoute(f,rng=Math.random,allowMerchant=true){
 }
 const labels={battle:"일반 전투",elite:"강화 개체 전투",event:"랜덤 사건",treasure:"보물 발견",shrine:"사당",village:"마을",merchant:"토생원 상인",heal:"치유",guardian:"수문장",boss:"액트 보스"};
 function floorLabel(){const total=S.route.length||floorStepCount(S.floor);return "제"+Math.ceil(S.floor/7)+"막 · "+S.floor+"층 · "+(S.slot<randomCount(S.floor)?"탐험":labels[S.route[S.slot]]||"탐험")+" "+(S.slot+1)+"/"+total}
-function enterFloor(){S.slot=0;S.floorEnemies=[];S.route=floorRoute(S.floor,Math.random,!S.merchantDefeated&&S.purchased.length<rareGoods.length);beginEncounter()}
+function enterFloor(){S.slot=0;S.floorEnemies=[];S.route=floorRoute(S.floor,gameRandom,!S.merchantDefeated&&S.purchased.length<rareGoods.length);beginEncounter()}
 function advanceLabel(){return S.slot+1<S.route.length?"나아간다":S.floor===49?"마굴 탐험을 마친다":"더 깊은 곳으로"}
 function advance(){if(S.slot+1<S.route.length){S.slot++;beginEncounter()}else if(S.floor===49)finish(true);else{S.floor++;enterFloor()}}
 function needsEarlyRecovery(){return S.floor>=1&&S.floor<=2&&S.hp>0&&S.hp*5<S.max}
@@ -784,7 +876,7 @@ function beginEncounter(){epoch++;locked=false;ensureEarlyRecovery();const k=S.r
 const mobs=[{"name":"광인","kind":"인간","minAct":1,"lo":5,"hi":8,"hpScale":0.85,"atkScale":1.1,"armorAdd":0,"intro":"농기구를 움켜쥔 백성이 광기에 찬 눈으로 달려듭니다.","ailments":[],"immune":[]},{"name":"도깨비불","kind":"귀물","minAct":1,"lo":5,"hi":9,"hpScale":0.65,"atkScale":0.65,"armorAdd":0,"intro":"푸른 불꽃이 허공에서 흔들립니다.","ailments":[["화상",1,3]],"immune":["화상"]},{"name":"귀태","kind":"악령","minAct":1,"lo":6,"hi":9,"hpScale":0.75,"atkScale":0.9,"armorAdd":0,"intro":"어둠 속에서 어린아이의 울음소리가 들립니다. 아기 형상의 귀신이 떠오릅니다.","ailments":[],"immune":[]},{"name":"아귀","kind":"악귀","minAct":1,"lo":7,"hi":10,"hpScale":0.8,"atkScale":1,"armorAdd":0,"intro":"입만 기괴하게 크고 몸은 비쩍 마른 작은 요괴가 다가옵니다.","ailments":[],"immune":[]},{"name":"서생원","kind":"요수","minAct":1,"lo":8,"hi":12,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"검은 털과 네 개의 눈을 지닌 쥐 요괴가 선비의 도포를 펄럭입니다.","ailments":[["출혈",0.2,2]],"immune":[]},{"name":"성성이","kind":"요수","minAct":1,"lo":9,"hi":13,"hpScale":0.85,"atkScale":1.25,"armorAdd":0,"intro":"흰 귀와 긴 팔을 가진 원숭이 요괴가 사람처럼 달려듭니다.","ailments":[],"immune":[]},{"name":"달걀귀신","kind":"악령","minAct":2,"lo":10,"hi":14,"hpScale":0.9,"atkScale":0.9,"armorAdd":0,"intro":"얼굴이 매끈한 귀신이 소리 없이 다가옵니다.","ailments":[["혼란",0.2,2]],"immune":[]},{"name":"육손이","kind":"귀물","minAct":2,"lo":10,"hi":15,"hpScale":1.2,"atkScale":1,"armorAdd":0,"intro":"여섯 손가락이 달린 거대한 손이 기어옵니다. 손등에는 눈과 입이 달려 있습니다.","ailments":[],"immune":[]},{"name":"파계승","kind":"인간","minAct":1,"lo":11,"hi":15,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"해진 승복을 입은 승려가 검은 염주를 움켜쥡니다.","ailments":[],"immune":[],"drain":0.2},{"name":"처녀귀신","kind":"악령","minAct":2,"lo":12,"hi":16,"hpScale":0.9,"atkScale":1,"armorAdd":0,"intro":"흰 소복을 입은 귀신이 길을 막습니다.","ailments":[],"immune":[]},{"name":"지네 요괴","kind":"요수","minAct":2,"lo":12,"hi":18,"hpScale":1.4,"atkScale":0.7,"armorAdd":0,"intro":"거대한 지네가 몸을 뒤틀며 다가옵니다.","ailments":[["중독",0.65,2]],"immune":["중독"]},{"name":"원귀","kind":"악령","minAct":2,"lo":13,"hi":18,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"슬퍼하는 여러 얼굴이 뭉쳐진 원귀가 떠오릅니다.","ailments":[["쇠약",0.3,2]],"immune":[]},{"name":"타락한 무당","kind":"인간","minAct":1,"lo":14,"hi":19,"hpScale":0.9,"atkScale":0.9,"armorAdd":0,"intro":"낡은 무복을 입은 무당이 검은 부적과 방울을 흔듭니다.","ailments":[["저주",0.25,2]],"immune":[]},{"name":"괴목","kind":"귀물","minAct":2,"lo":15,"hi":20,"hpScale":1.5,"atkScale":0.8,"armorAdd":2,"intro":"뒤틀린 나무줄기에 얼굴이 떠오릅니다.","ailments":[],"immune":[],"burnWeak":true},{"name":"삼시충","kind":"악귀","minAct":3,"lo":15,"hi":20,"hpScale":1,"atkScale":0.9,"armorAdd":0,"intro":"기괴한 벌레 요괴가 몸을 꿈틀거립니다.","ailments":[["중독",0.35,2],["쇠약",0.2,2]],"immune":["중독"]},{"name":"목매","kind":"악령","minAct":3,"lo":16,"hi":22,"hpScale":1.1,"atkScale":1,"armorAdd":0,"intro":"나무에 깃든 귀물이 뿌리를 뻗습니다.","ailments":[],"immune":[],"drain":0.2,"burnWeak":true},{"name":"인면조","kind":"요수","minAct":3,"lo":17,"hi":23,"hpScale":0.9,"atkScale":1.2,"armorAdd":0,"intro":"사람의 얼굴을 한 거대한 새가 날개를 펼칩니다.","ailments":[],"immune":[]},{"name":"역귀","kind":"악령","minAct":3,"lo":18,"hi":24,"hpScale":1.2,"atkScale":1,"armorAdd":0,"intro":"썩어 문드러지는 살덩이가 통로를 가로막습니다.","ailments":[["중독",0.4,2],["쇠약",0.25,2]],"immune":["중독"]},{"name":"어둑시니","kind":"귀물","minAct":2,"lo":18,"hi":25,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"두 눈만 빛나는 검은 그림자가 몸집을 불립니다.","ailments":[["저주",0.25,2]],"immune":[],"growth":0.05},{"name":"불여우","kind":"요수","minAct":4,"lo":20,"hi":27,"hpScale":0.9,"atkScale":1.3,"armorAdd":0,"intro":"불길에 휩싸인 여우가 달려듭니다.","ailments":[["화상",0.5,3]],"immune":["화상"]},{"name":"독각귀","kind":"악귀","minAct":3,"lo":22,"hi":30,"hpScale":1.1,"atkScale":1.3,"armorAdd":0,"intro":"뿔 하나가 솟은 거대한 악귀가 길을 막습니다.","ailments":[],"immune":[]},{"name":"불가사리","kind":"귀물","minAct":4,"lo":24,"hi":32,"hpScale":1.3,"atkScale":1,"armorAdd":5,"intro":"쇠붙이를 삼킨 거대한 요괴가 육중한 발걸음을 옮깁니다.","ailments":[],"immune":[],"burnWeak":true},{"name":"타락한 화랑","kind":"인간","minAct":4,"lo":25,"hi":35,"hpScale":1.1,"atkScale":1.3,"armorAdd":2,"intro":"사인검을 든 화랑이 검을 겨눕니다.","ailments":[["출혈",0.4,2]],"immune":[]},{"name":"구미호","kind":"요수","minAct":5,"lo":28,"hi":38,"hpScale":1,"atkScale":1.2,"armorAdd":0,"intro":"아홉 꼬리를 펼친 여우가 기묘한 미소를 짓습니다.","ailments":[["혼란",0.35,2],["저주",0.3,2]],"immune":[],"drain":0.2},{"name":"강철이","kind":"용종","minAct":5,"lo":30,"hi":40,"hpScale":1.4,"atkScale":1.2,"armorAdd":3,"intro":"뜨거운 열기를 내뿜는 거대한 용종이 몸을 일으킵니다.","ailments":[["화상",0.6,3]],"immune":["화상"],"healCut":0.25},{"name":"묘두사","kind":"요수","minAct":6,"lo":32,"hi":45,"hpScale":1.4,"atkScale":1.3,"armorAdd":2,"intro":"호랑이 머리를 한 거대한 뱀이 몸을 감아 올립니다.","ailments":[["중독",0.4,3],["저주",0.25,2],["쇠약",0.25,2]],"immune":[]},{"name":"나찰","kind":"악귀","minAct":6,"lo":35,"hi":50,"hpScale":1.3,"atkScale":1.4,"armorAdd":2,"intro":"날카로운 송곳니를 드러낸 나찰이 여러 팔을 펼칩니다.","ailments":[["출혈",0.5,3]],"immune":[],"drain":0.15}];
 const guardians=[{"name":"두억시니","kind":"악귀","minAct":1,"lo":40,"hi":55,"hpScale":1,"atkScale":1.2,"armorAdd":0,"intro":"거대한 두억시니가 길을 가로막습니다.","ailments":[["출혈",0.3,2]],"immune":[]},{"name":"구반다","kind":"악귀","minAct":2,"lo":45,"hi":60,"hpScale":1.1,"atkScale":1,"armorAdd":0,"intro":"구반다가 생기를 탐하며 다가옵니다.","ailments":[["쇠약",0.3,2]],"immune":[],"drain":0.25},{"name":"야차","kind":"악귀","minAct":3,"lo":50,"hi":70,"hpScale":1,"atkScale":1.25,"armorAdd":3,"intro":"무장한 야차가 무기를 들어 올립니다.","ailments":[["출혈",0.5,3]],"immune":[]},{"name":"부단나","kind":"악귀","minAct":4,"lo":55,"hi":75,"hpScale":1.2,"atkScale":1,"armorAdd":0,"intro":"부패한 기운을 내뿜는 부단나가 나타납니다.","ailments":[["중독",0.5,3],["쇠약",0.35,2]],"immune":["중독"]},{"name":"독룡","kind":"용종","minAct":5,"lo":65,"hi":90,"hpScale":1.3,"atkScale":1.15,"armorAdd":2,"intro":"독기를 뿜는 거대한 독룡이 몸을 일으킵니다.","ailments":[["중독",0.7,4]],"immune":["중독"]}];
 const bosses=[{"name":"길달","kind":"귀물","minAct":1,"lo":80,"hi":100,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"길달이 변화하는 형상으로 앞을 가로막습니다.","ailments":[["혼란",0.4,2]],"immune":[]},{"name":"지귀","kind":"악령","minAct":2,"lo":100,"hi":130,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"지귀의 몸에서 불길이 솟구칩니다.","ailments":[["화상",0.65,4]],"immune":["화상"]},{"name":"귀왕","kind":"악령","minAct":3,"lo":120,"hi":150,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"귀왕이 수많은 혼령을 거느리고 나타납니다.","ailments":[["저주",0.45,3],["쇠약",0.3,2]],"immune":[]},{"name":"백골장군","kind":"악령","minAct":4,"lo":140,"hi":180,"hpScale":1,"atkScale":1,"armorAdd":4,"intro":"백골장군이 녹슨 무기를 치켜듭니다.","ailments":[["출혈",0.5,4]],"immune":["출혈","중독"]},{"name":"라후","kind":"악귀","minAct":5,"lo":160,"hi":210,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"라후의 거대한 그림자가 길을 덮습니다.","ailments":[["저주",0.5,3]],"immune":[]},{"name":"아수라","kind":"악귀","minAct":6,"lo":200,"hi":250,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"여러 얼굴과 팔을 가진 아수라가 무기를 들어 올립니다.","ailments":[["출혈",0.6,4]],"immune":[],"rage":true},{"name":"이무기","kind":"용종","minAct":7,"lo":300,"hi":400,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"마굴의 심연에서 거대한 이무기가 눈을 뜹니다.","ailments":[["중독",0.5,4],["저주",0.4,3]],"immune":[],"rage":true}];
-function rollSouls(m,act=1,elite=false,fixed=false,rng=Math.random){const base=m.lo+Math.floor(rng()*(m.hi-m.lo+1));return Math.round(base*(fixed?1:1+(act-1)/10)*(elite?1.5:1))}
+function rollSouls(m,act=1,elite=false,fixed=false,rng=gameRandom){const base=m.lo+Math.floor(rng()*(m.hi-m.lo+1));return Math.round(base*(fixed?1:1+(act-1)/10)*(elite?1.5:1))}
 const earlyStats={"광인":[55,70,8],"도깨비불":[40,50,5],"귀태":[45,60,6],"아귀":[55,70,8],"서생원":[70,85,12],"성성이":[60,75,13],"파계승":[75,90,10],"타락한 무당":[65,80,9]};
 function enemyGrowthCurve(f,k,difficulty){
  const a=Math.ceil(f/7),t=(f-1)%7/7,boss=k==="boss",guardian=k==="guardian";
@@ -809,7 +901,7 @@ function enemyCombatStats(m,f,k,difficulty){
  }
  return prev
 }
-function makeEnemy(k,rng=Math.random){const f=S.floor,a=Math.ceil(f/7),elite=k==="elite";
+function makeEnemy(k,rng=gameRandom){const f=S.floor,a=Math.ceil(f/7),elite=k==="elite";
  if(f===1&&S.slot===0&&k==="battle"){const m=mobs.find(m=>m.name==="서생원");return {...m,...encounters[0],souls:rollSouls(m,a,false,false,rng),armor:0,elite:false}}
  const choose=arr=>{const unseen=arr.filter(m=>m.minAct<=a&&!S.floorEnemies.includes(m.name));if(!unseen.length)throw Error("No unused monster for floor "+f+" / "+k);return unseen[Math.floor(rng()*unseen.length)]};
  const boss=k==="boss",guardian=k==="guardian";
@@ -825,9 +917,11 @@ function viewportHeight(){return Math.max(300,window.visualViewport?.height||win
 function pageNav(id,i,n){return n>1?'<div class="page-nav"><button class="action" data-page="'+id+'-prev" '+(!i?'disabled':'')+'>이전</button><span>'+(i+1)+' / '+n+'</span><button class="action" data-page="'+id+'-next" '+(i===n-1?'disabled':'')+'>다음</button></div>':""}
 function bindPageNav(root,id,change){root.querySelectorAll('[data-page^="'+id+'-"]').forEach(b=>b.onclick=()=>change(b.dataset.page.endsWith("-next")?1:-1))}
 function eventScreen(title,body,choices,opts={}){
- locked=false;const h=viewportHeight(),tiny=h<560;const narrative=pageChunks(body,tiny?78:h<680?115:150);
- const groups=choicePages(choices,tiny?2:h<730?3:4);let storyPage=0,choicePage=0;
+ locked=false;const saved=resumingEvent?.title===title?resumingEvent:null;if(saved){resumingEvent=null;body=saved.body}
+ const h=viewportHeight(),tiny=h<560;const narrative=pageChunks(body,tiny?78:h<680?115:150);
+ const groups=choicePages(choices,tiny?2:h<730?3:4);let storyPage=Math.max(0,Math.min(narrative.length-1,saved?.storyPage||0)),choicePage=Math.max(0,Math.min(groups.length-1,saved?.choicePage||0));
  function render(){
+ checkpoint("event",{title,body,firstChoice:choices[0]?.label||"",storyPage,choicePage,resume:opts.resume||null});
  const art=opts.preview?dieSVG("교환 후 주령구 배치","swapPreview"):artwork(sceneArt(title),"scene-art",true);
  app.innerHTML='<section class="screen event-screen">'+playerHeader(floorLabel())+'<h1>'+(title==="마굴"?statIcon("탐험"):title==="사당"?statIcon("봉인"):"")+esc(title)+'</h1>'+(art?'<div class="event-art">'+art+'</div>':"")+'<div class="event-story"><p>'+esc(narrative[storyPage])+'</p>'+pageNav("story",storyPage,narrative.length)+'</div><div class="event-choice-area"><div class="cards">'+groups[choicePage].map(c=>'<button class="action '+(c.index===0?"primary":"")+'" data-choice="'+c.index+'" '+(c.disabled?"disabled":"")+'>'+(c.disabled?statIcon("잠금"):labelArt(c.label))+esc(c.label)+'</button>').join("")+'</div>'+pageNav("choices",choicePage,groups.length)+'</div><button class="action equipment-link" id="eventEquipment">'+statIcon("장비 정보")+'장비 정보</button></section>';
  app.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{if(locked)return;const c=choices[Number(b.dataset.choice)];if(c.disabled)return;locked=true;c.run()});
@@ -876,7 +970,7 @@ function talismanShop(message=""){
 }
 
 function randomEvent(){eventScreen("희미한 빛","바위틈에 작은 혼백이 떠다닙니다.",[{label:"화랑패에 담는다",run:()=>{const n=bonusSouls(10);S.souls+=n;onward("혼백 +"+n)}},{label:"지나친다",run:advance}])}
-function treasure(){eventScreen("잊힌 보따리","통로 한쪽에 작은 보따리가 놓여 있습니다.",[{label:"살펴본다",run:()=>{if(Math.random()<.5){S.fire++;onward("발화부 +1")}else onward("체력 +"+heal(20))}},{label:"지나친다",run:advance}])}
+function treasure(){eventScreen("잊힌 보따리","통로 한쪽에 작은 보따리가 놓여 있습니다.",[{label:"살펴본다",run:()=>{if(gameRandom()<.5){S.fire++;onward("발화부 +1")}else onward("체력 +"+heal(20))}},{label:"지나친다",run:advance}])}
 
 function bonusSouls(n){return Math.round(n*(1+S.soulBonus/100+setValue("souls")/100))}
 function upgradeGem(g){if(!gemAvailable(g))return false;S.gems.push(g.name);g.apply();pendingGemFlash.add(g.name);return true}
@@ -903,13 +997,14 @@ function availableGoods(){return rareGoods.filter(g=>!S.purchased.includes(g.id)
 function canAcquire(g){return availableGoods().includes(g)&&(g.id!=="guide"||canGuide())&&(g.choice!=="face"||availableFaces().length>0)&&(g.choice!=="gem"||gemPool.some(gemAvailable))}
 function acquireGood(g,arg,free=false){if(!canAcquire(g)||(!free&&S.souls<g.price))return false;if((g.choice==="gem"&&!gemAvailable(arg))||(g.choice==="face"&&!faceAvailable(arg)))return false;if(!free)S.souls-=g.price;S.purchased.push(g.id);g.run(arg);return true}
 function buyGood(g,arg){return acquireGood(g,arg,false)}
-function merchant(){if(S.merchantDefeated||!availableGoods().length){randomEvent();return}eventScreen("뜻밖의 상인","좁은 통로 너머에서 흰 도포를 입은 토끼 요괴가 걸어옵니다. 붉은 눈으로 당신을 바라보던 녀석은 사인검이 뽑히자 커다란 보따리를 내려놓고 두 손을 들어 올립니다.\n\n“자, 잠깐! 기다리시오! 나는 다른 녀석들처럼 정신을 지배당한 것이 아니오!”\n\n“나는 토생원이라 하오. 화랑 나리, 쓸 만한 희귀한 물건들이 있소. 한번 살펴보시겠소?”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"정신을 지배당한다는 것이 무슨 뜻인지 묻는다",run:()=>eventScreen("토생원","“아래쪽에서 이상한 기운이 올라오기 시작했소. 그 기운에 잠식된 녀석들은 이성을 잃고 모든 것을 공격하지. 나야 아직 멀쩡하지만 말이오.”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"떠난다",run:advance}])},{label:"사인검을 거두지 않는다",run:()=>eventScreen("토생원","토생원이 뒷걸음질 칩니다. “정녕 싸우려는 것이오? 나를 얕보지 마시오.”",[{label:"공격한다",run:()=>startBattle(merchantEnemy())},{label:"검을 거두고 거래한다",run:merchantShop},{label:"지나친다",run:advance}])},{label:"지나친다",run:advance}])}
+function merchant(){if(S.merchantDefeated||!availableGoods().length){randomEvent();return}eventScreen("뜻밖의 상인","좁은 통로 너머에서 흰 도포를 입은 토끼 요괴가 걸어옵니다. 붉은 눈으로 당신을 바라보던 녀석은 사인검이 뽑히자 커다란 보따리를 내려놓고 두 손을 들어 올립니다.\n\n“자, 잠깐! 기다리시오! 나는 다른 녀석들처럼 정신을 지배당한 것이 아니오!”\n\n“나는 토생원이라 하오. 화랑 나리, 쓸 만한 희귀한 물건들이 있소. 한번 살펴보시겠소?”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"정신을 지배당한다는 것이 무슨 뜻인지 묻는다",run:()=>merchantDialogue(false)},{label:"사인검을 거두지 않는다",run:()=>merchantDialogue(true)},{label:"지나친다",run:advance}])}
+function merchantDialogue(hostile){if(hostile)eventScreen("토생원","토생원이 뒷걸음질 칩니다. “정녕 싸우려는 것이오? 나를 얕보지 마시오.”",[{label:"공격한다",run:()=>startBattle(merchantEnemy())},{label:"검을 거두고 거래한다",run:merchantShop},{label:"지나친다",run:advance}]);else eventScreen("토생원","“아래쪽에서 이상한 기운이 올라오기 시작했소. 그 기운에 잠식된 녀석들은 이성을 잃고 모든 것을 공격하지. 나야 아직 멀쩡하지만 말이오.”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"떠난다",run:advance}])}
 function merchantShop(message=""){const goods=availableGoods();eventScreen("토생원의 보따리",(message?message+"\n\n":"")+(goods.length?"“어디서 구했는지는 묻지 마시오. 혼백만 충분하다면 나리의 것이오.”":"“나리 덕에 보따리가 텅 비었구려.”"),goods.map(g=>({label:g.name+" · "+g.price+" 혼백\n"+g.desc+(g.id==="guide"&&!canGuide()?"\n현재 층에 남은 랜덤 인카운터가 없습니다.":""),disabled:S.souls<g.price||!canAcquire(g),run:()=>selectPurchase(g)})).concat([{label:"거래를 마친다",run:advance}]))}
 function selectPurchase(g){if(g.choice){const opts=g.choice==="gem"?gemPool.filter(gemAvailable):availableFaces();eventScreen(g.name,"강화할 대상을 선택하십시오. · "+g.price+" 혼백",opts.map(x=>({label:(typeof x==="string"?x+" · "+faceUpgradeText(x,5):x.name+" · "+gemUpgradeCount(x,5)+"회 강화"+(gemPool.includes(x)?"\n"+gemUpgradeText(x,5):"")),run:()=>completePurchase(g,x)})).concat([{label:"취소",run:merchantShop}]));return}completePurchase(g)}
 function completePurchase(g,arg){if(buyGood(g,arg))merchantShop(g.name+" 획득 · 혼백 −"+g.price+(g.id==="guide"?" / 다음 인카운터가 마을로 변경되었습니다.":""));else merchantShop("구매할 수 없습니다.")}
 
 function merchantEnemy(){return {name:"토생원",kind:"토끼 요괴 · 떠돌이 상인 · 강적",hp:1000,atk:80,armor:15,merchant:true,intro:"토생원의 붉은 눈이 섬뜩하게 빛납니다. 흰 도포 자락이 흔들리며 숨겨져 있던 압도적인 기운이 쏟아져 나옵니다."}}
-function prepareMerchantReward(rng=Math.random){
+function prepareMerchantReward(rng=gameRandom){
  if(S.enemy.merchantReward)return S.enemy.merchantReward;
  S.merchantDefeated=true;
  const pool=availableGoods().filter(canAcquire);
@@ -975,7 +1070,7 @@ const SET_EFFECTS_ENABLED=false;
 function setTier(def,layout=S.layout){return SET_EFFECTS_ENABLED&&def&&connectedSet(def,layout)?(def.faces.every(n=>!faceAvailable(n))?2:1):0}
 function setValue(key){const def=setDefs.find(d=>d.key===key),t=setTier(def);return t?def.values[t-1]:0}
 function setText(def,t){return t?def.desc+def.values[t-1]+def.unit:"비활성"}
-function spendTalisman(k,rng=Math.random){if(hasHeavenly("문곡석")&&!S.heavenlyTalismanUsed){S.heavenlyTalismanUsed=true;if(rng()<.5){add("영부 · 부적을 소모하지 않았습니다.","gold");return false}}if(rng()<setValue("preserve")/100){add("신령강림 · 부적을 소모하지 않았습니다.","gold");return false}S[k]--;S[usedKey(k)]++;add(talismanNames[k]+" −1","gold");return true}
+function spendTalisman(k,rng=gameRandom){if(hasHeavenly("문곡석")&&!S.heavenlyTalismanUsed){S.heavenlyTalismanUsed=true;if(rng()<.5){add("영부 · 부적을 소모하지 않았습니다.","gold");return false}}if(rng()<setValue("preserve")/100){add("신령강림 · 부적을 소모하지 않았습니다.","gold");return false}S[k]--;S[usedKey(k)]++;add(talismanNames[k]+" −1","gold");return true}
 function canSwap(source){return SET_EFFECTS_ENABLED&&(source==="shrine"?S.route[S.slot]==="shrine"&&!S.shrineSwapUsed:source==="village"&&S.route[S.slot]==="village"&&S.souls>=30)}
 function swappedLayout(a,b){const l=S.layout.slice();[l[a],l[b]]=[l[b],l[a]];return l}
 function exchangeFaces(source,a,b){
@@ -1032,13 +1127,13 @@ function swapScreen(source){
  const back=()=>source==="shrine"?shrine():engraving();
  if(!canSwap(source)){back();return}
  const cost=source==="shrine"?"무료 · 방문당 1회":"30 혼백";
- locked=false;app.innerHTML='<section class="screen swap-screen">'+playerHeader(floorLabel())+'<h1>주령구 위치 교환</h1><p class="sub">두 면을 선택하거나 면 목록에서 드래그 · '+cost+'</p>'+compactDieHTML(source)+'<button class="action" id="swapBack">돌아간다</button></section>';
+ locked=false;checkpoint("swap",{source});app.innerHTML='<section class="screen swap-screen">'+playerHeader(floorLabel())+'<h1>주령구 위치 교환</h1><p class="sub">두 면을 선택하거나 면 목록에서 드래그 · '+cost+'</p>'+compactDieHTML(source)+'<button class="action" id="swapBack">돌아간다</button></section>';
  mountCompactDie(app.querySelector(".compact-die"),source);$("swapBack").onclick=back
 }
 function confirmSwap(source,a,b){
  const next=swappedLayout(a,b),old=S.layout[a],other=S.layout[b],changes=setDefs.map(d=>({d,from:setTier(d),to:setTier(d,next)})).filter(x=>x.from!==x.to);
  const msg=old+" ↔ "+other+"\n"+(changes.length?changes.map(x=>x.d.name+" · "+["비활성","공명","각성"][x.from]+" → "+["비활성","공명","각성"][x.to]).join("\n"):"세트 효과 변화 없음");
- eventScreen("위치 교환 확인",msg,[{label:"교환한다 · "+(source==="shrine"?"무료":"30 혼백"),disabled:!canSwap(source),run:()=>{if(!exchangeFaces(source,a,b)){swapScreen(source);return}if(source==="shrine")onward("주령구의 "+old+"과(와) "+other+" 위치가 바뀌었습니다.");else engraving(old+" ↔ "+other+" · 위치 교환 완료 · 혼백 −30")}},{label:"다시 선택",run:()=>swapScreen(source,a)},{label:"취소",run:()=>source==="shrine"?shrine():engraving()}],{preview:{layout:next,slot:b}});
+ eventScreen("위치 교환 확인",msg,[{label:"교환한다 · "+(source==="shrine"?"무료":"30 혼백"),disabled:!canSwap(source),run:()=>{if(!exchangeFaces(source,a,b)){swapScreen(source);return}if(source==="shrine")onward("주령구의 "+old+"과(와) "+other+" 위치가 바뀌었습니다.");else engraving(old+" ↔ "+other+" · 위치 교환 완료 · 혼백 −30")}},{label:"다시 선택",run:()=>swapScreen(source,a)},{label:"취소",run:()=>source==="shrine"?shrine():engraving()}],{preview:{layout:next,slot:b},resume:{source,a,b}});
 }
 
 const talismanNames={shield:"호신부",fire:"발화부",poison:"독무부"};
@@ -1086,7 +1181,7 @@ const enemyActionProfiles={
 const enemyActionTypes=["normal","heavy","multi","ability","defend"];
 const enemyActionLabels={normal:"일반 공격",heavy:"강공",multi:"연공",ability:"능력",defend:"방어"};
 function enemyAttackPower(e){return Math.round(e.atk*(1+(e.growth||0)*(S.turn-1))*(e.rage&&e.hp<=e.max*.5?1.3:1))}
-function planEnemyIntent(e,rng=Math.random){
+function planEnemyIntent(e,rng=gameRandom){
  const weights=(enemyActionProfiles[e.name]||[60,20,20,0,0]).slice();
  if(e.lastAction==="heavy"||e.lastAction==="ability")weights[enemyActionTypes.indexOf(e.lastAction)]=0;
  let r=rng()*weights.reduce((a,b)=>a+b,0),type="normal";
@@ -1113,7 +1208,7 @@ function enemyIntentHTML(i,turn){
  const detail=i.type==="defend"?" · 사인검 피해 50% 감소":i.guard?" · 보호막 "+i.guard:" "+i.attack+(i.hits>1?" ×"+i.hits:"");
  return '<div class="enemy-intent" data-intent="'+i.type+'" aria-label="다음 적 행동"><span>'+statIcon(icon)+esc("턴 "+turn+" · 다음 행동 · "+i.label+detail)+'</span>'+i.ailments.map(a=>'<span class="intent-ailment">'+statIcon(a.name)+esc(a.name)+' '+a.stacks+'</span>').join("")+(i.drain&&i.hits?'<span class="intent-ailment">흡수 '+Math.round(i.drain*100)+'%</span>':"")+'</div>'
 }
-function enemyInflict(rng=Math.random,damage=1){const list=S.enemy.intent?.ailments??S.enemy.ailment.filter(a=>rng()<a.chance);for(const a of list)if(damage>0||(S.enemy.name==="도깨비불"&&a.name==="화상"))applyStatus(S,a.name,a.stacks)}
+function enemyInflict(rng=gameRandom,damage=1){const list=S.enemy.intent?.ailments??S.enemy.ailment.filter(a=>rng()<a.chance);for(const a of list)if(damage>0||(S.enemy.name==="도깨비불"&&a.name==="화상"))applyStatus(S,a.name,a.stacks)}
 function resolveEnemyAction({evade=false,ward=false,defend=false,vulnerability=0,counter=0,defenseRecovery=0,defenseCounter=null,blockSource="호신부"}={}){
  const e=S.enemy,i=e.intent||planEnemyIntent(e);e.lastAction=i.type;
  if(i.type==="defend"){queueBattleEffect("ward");add(e.name+" · 방어 자세를 취했습니다.","gold","방어력");return}
@@ -1132,7 +1227,7 @@ function resolveEnemyAction({evade=false,ward=false,defend=false,vulnerability=0
    if(resolved.recovered>0){queueBattleEffect("heal","player");add("회생 · 체력 +"+resolved.recovered,"good","회복")}
    if(dmg>0&&S.hp>0&&i.drain){const n=Math.min(e.max-e.hp,Math.round(dmg*i.drain));e.hp+=n;if(n){queueBattleEffect("heal");add(e.name+" · 체력 흡수 +"+n,"bad")}}
   }
-  if(S.hp>0){enemyInflict(Math.random,totalDamage);if(defenseCounter&&totalDamage>0&&e.hp>0){for(let j=0;j<defenseCounter.hits&&e.hp>0;j++){const dealt=hit(attackDamage(totalDamage*defenseCounter.rate+defenseCounter.extra,defenseCounter.ignore??S.armorIgnore));if(dealt>0)queueBattleEffect("counter");add(S.lastFace+" 반격 · "+dealt+" 피해","good","반격")}}}
+  if(S.hp>0){enemyInflict(gameRandom,totalDamage);if(defenseCounter&&totalDamage>0&&e.hp>0){for(let j=0;j<defenseCounter.hits&&e.hp>0;j++){const dealt=hit(attackDamage(totalDamage*defenseCounter.rate+defenseCounter.extra,defenseCounter.ignore??S.armorIgnore));if(dealt>0)queueBattleEffect("counter");add(S.lastFace+" 반격 · "+dealt+" 피해","good","반격")}}}
  }
  const curse=S.statuses.find(v=>v.name==="저주");if(curse){curse.stacks--;S.statuses=S.statuses.filter(v=>v.stacks>0)}
 }
@@ -1145,5 +1240,5 @@ async function battleEnded(token){
 }
 
 
-document.addEventListener("DOMContentLoaded",opening,{once:true});
+document.addEventListener("DOMContentLoaded",boot,{once:true});
 </script><script src="assets/magul/graphics.js?v=enemy_intent"></script></body></html>
