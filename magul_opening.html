@@ -387,6 +387,23 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .battle-screen .monster-art-slot .battle-status-badge{width:26px;height:26px;flex:none}
 .battle-screen .monster-art-slot .battle-status-badge .stat-icon{width:21px;height:21px}
 @media(max-height:550px){.battle-screen .monster-art-slot .battle-enemy-info{bottom:29px}.battle-screen .monster-art-slot .enemy-combat-stats{font-size:12px}}
+#app>.difficulty-screen{display:flex;flex-direction:column;justify-content:flex-start;height:100%;min-height:0;gap:clamp(12px,2.8dvh,24px);padding:max(22px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0,#15120e,#090807 42%,#080807);border:1px solid #53452f}
+#app>.difficulty-screen .difficulty-title{flex:none;display:grid;justify-items:center;gap:12px;padding:clamp(8px,3dvh,26px) 0 0}
+#app>.difficulty-screen .difficulty-title h1{font-size:clamp(28px,8vw,40px);line-height:1.25;letter-spacing:.12em;color:var(--gold)}
+.difficulty-title>span{height:1px;width:100px;background:#66543b}
+.difficulty-story{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;padding:5px 3px}
+.difficulty-story-copy{margin:auto 0;display:grid;gap:clamp(12px,2.6dvh,24px)}
+#app>.difficulty-screen .difficulty-story p{font-size:clamp(14px,4.15vw,18px);line-height:1.85;color:#c5beb0;white-space:pre-line;overflow-wrap:anywhere;word-break:keep-all;margin:0}
+.difficulty-controls{flex:none;display:grid;gap:10px;width:100%}
+.difficulty-label{color:var(--muted);font-size:13px;text-align:center;letter-spacing:.1em}
+.difficulty-picker{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center}
+.difficulty-picker .difficulty-arrow{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;line-height:1;font-size:30px;font-weight:400;color:var(--gold);background:#1b1711;border-color:#756343;touch-action:manipulation}
+.difficulty-value{display:grid;place-items:center;height:44px;min-width:0;font-size:clamp(17px,4.6vw,21px);color:#d4bf94;border:1px solid #756343;border-radius:3px;background:#171410}
+.difficulty-dots{display:flex;justify-content:center;align-items:center;gap:8px;height:8px}
+.difficulty-dots i{width:5px;height:5px;border-radius:50%;background:#453d30}
+.difficulty-dots i.active{background:#d4bf94}
+.difficulty-controls .difficulty-start{width:100%;min-height:48px;background:#292116;color:#ddc79b;border-color:#947b4c;letter-spacing:.08em;touch-action:manipulation}
+@media(max-height:550px){#app>.difficulty-screen{gap:8px;padding: max(8px,env(safe-area-inset-top)) 16px max(8px,env(safe-area-inset-bottom))}#app>.difficulty-screen .difficulty-title{padding-top:0;gap:5px}#app>.difficulty-screen .difficulty-title h1{font-size:26px}.difficulty-controls{gap:5px}.difficulty-picker .difficulty-arrow,.difficulty-value{height:40px;min-height:40px}.difficulty-controls .difficulty-start{min-height:40px;padding:6px}.difficulty-story-copy{gap:10px}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -490,7 +507,34 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const STARTING_TALISMANS=Object.freeze({shield:3,fire:3,poison:0,usedShield:0,usedFire:0,usedPoison:0});
 function fresh(){return{randomState:Math.floor(Math.random()*4294967296)>>>0,difficulty:"hard",layout:initialLayout.slice(),shrineSwapUsed:false,hp:150,max:150,atk:16,...STARTING_TALISMANS,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:3,damageReducePct:0,talismanBonus:0,statusStackBonus:0,armorIgnore:0,statuses:[],gems:[],heavenly:[],heavenlyAttackCount:0,heavenlyTalismanUsed:false,up:Object.fromEntries(faceNames.map(n=>[n,0])),normalRewardCount:0,stage:0,floor:1,slot:0,route:[],floorEnemies:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
 function opening(){clearSave();pendingGemFlash.clear();epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="assets/magul/entrance_loop.webp?v=ink_opening"><img src="assets/magul/entrance_still.webp?v=ink_opening" width="720" height="1560" fetchpriority="high" alt=""></picture><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)chooseDifficulty()}}
-function chooseDifficulty(){checkpoint("difficulty");app.innerHTML='<section class="screen intro"><h1>'+statIcon("설정")+'난이도 선택</h1><p class="sub">주령구 최대 강화 한계 (회생은 최대 100% 회복)</p><button class="action primary" id="hard">어려움 (기본) · 75%</button><button class="action" id="veryHard">매우 어려움 · 50%</button></section>';locked=false;for(const n of ["hard","veryHard"])$(n).onclick=()=>{if(locked)return;locked=true;S.difficulty=n;intro()}}
+const OPENING_STORY=[
+ "시라 제국의 어느 변방 마을.",
+ "어느 날, 깊은 산속에 정체를 알 수 없는 마굴이 나타났다.",
+ "그곳에서 흘러나온 기이한 기운은 주변의 생명들을 잠식하기 시작했고, 마침내 제국은 한 명의 화랑을 파견하였다.",
+ "그리하여 당신은 마굴의 입구에 다다랐다."
+];
+const DIFFICULTY_OPTIONS=[{id:"hard",label:"어려움"},{id:"veryHard",label:"매우 어려움"}];
+function chooseDifficulty(){
+ locked=false;
+ if(!DIFFICULTY_OPTIONS.some(d=>d.id===S.difficulty))S.difficulty="hard";
+ checkpoint("difficulty");
+ app.innerHTML='<section class="screen intro difficulty-screen"><header class="difficulty-title"><h1>마　굴</h1><span aria-hidden="true"></span></header><div class="difficulty-story" aria-label="도입 이야기" tabindex="0"><div class="difficulty-story-copy">'+OPENING_STORY.map(p=>'<p>'+esc(p)+'</p>').join("")+'</div></div><footer class="difficulty-controls"><div class="difficulty-label" id="difficultyLabel">난 이 도</div><div class="difficulty-picker" role="group" aria-labelledby="difficultyLabel"><button type="button" class="action difficulty-arrow" id="difficultyPrev" aria-label="이전 난이도">‹</button><div id="difficultyValue" class="difficulty-value" aria-live="polite"></div><button type="button" class="action difficulty-arrow" id="difficultyNext" aria-label="다음 난이도">›</button></div><div class="difficulty-dots" aria-hidden="true">'+DIFFICULTY_OPTIONS.map((_,i)=>'<i data-difficulty-dot="'+i+'"></i>').join("")+'</div><button type="button" class="action primary difficulty-start" id="difficultyContinue">나 아 간 다</button></footer></section>';
+ function updateDifficulty(){
+  const index=DIFFICULTY_OPTIONS.findIndex(d=>d.id===S.difficulty);
+  $("difficultyValue").textContent=DIFFICULTY_OPTIONS[index].label;
+  app.querySelectorAll("[data-difficulty-dot]").forEach(dot=>dot.classList.toggle("active",Number(dot.dataset.difficultyDot)===index));
+ }
+ function changeDifficulty(delta){
+  if(locked)return;
+  const index=DIFFICULTY_OPTIONS.findIndex(d=>d.id===S.difficulty);
+  S.difficulty=DIFFICULTY_OPTIONS[(index+delta+DIFFICULTY_OPTIONS.length)%DIFFICULTY_OPTIONS.length].id;
+  updateDifficulty();checkpoint("difficulty");
+ }
+ $("difficultyPrev").onclick=()=>changeDifficulty(-1);
+ $("difficultyNext").onclick=()=>changeDifficulty(1);
+ $("difficultyContinue").onclick=()=>{if(locked)return;locked=true;intro()};
+ updateDifficulty();
+}
 function intro(){if(S.stage===0)Object.assign(S,STARTING_TALISMANS);locked=false;checkpoint("intro");app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부 ×'+S.shield+'</span><span>'+labelArt("발화부")+'발화부 ×'+S.fire+'</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
 function startBattle(e){if(S.floorEnemies.includes(e.name))throw Error("Duplicate monster in current floor: "+e.name);S.floorEnemies.push(e.name);prepareBattleEffects();epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,background:chooseBattleBackground(e,S.route[S.slot]),max:e.hp,guard:0,statuses:[],ailment:enemyAilment(e)};S.guard=0;S.heavenlyAttackCount=0;S.heavenlyTalismanUsed=false;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];S.enemy.intent=planEnemyIntent(S.enemy);if(hasHeavenly("거문석")){S.guard+=20;queueBattleEffect("ward","player");add("철벽 · 보호막 +20","gold","보호막")}recordEnemyIntent();renderBattle()}
 function add(t,c="",icon=""){S.logs.push({t:integerEffectText(t),c,icon});}
