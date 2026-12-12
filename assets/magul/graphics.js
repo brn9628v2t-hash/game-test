@@ -341,7 +341,7 @@ const systemIcons = {
   "약화":"decrease", "회피":"evade", "반격":"counter", "회복":"heal",
   "정화":"cleanse", "부적 회복":"restore_talisman", "세트":"set", "잠금":"lock",
   "중독":"poison", "화상":"burn", "출혈":"bleed", "저주":"curse",
-  "쇠약":"weakness", "속박":"bind", "혼란":"confusion", "칠성석":"seven_stars",
+  "쇠약":"weakness", "혼란":"confusion", "칠성석":"seven_stars",
   "전투":"battle", "장비 정보":"inventory", "탐험":"explore", "이동":"move",
   "휴식":"rest", "승리":"victory", "패배":"defeat", "재도전":"retry"
 };
@@ -435,7 +435,6 @@ const battleStatusDetails = {
   "출혈":"행동 직전에 현재 스택에 비례한 피해를 입고 스택이 1 줄어듭니다.",
   "저주":"적의 공격을 받으면 받는 피해가 스택당 5% 증가합니다. 증가량의 상한은 75%입니다.",
   "쇠약":"공격 피해가 스택당 5% 감소합니다. 감소량의 상한은 75%입니다.",
-  "속박":"공격할 때 주령구의 강화 보너스가 적용되지 않습니다.",
   "혼란":"공격이 스택당 5% 확률로 실패합니다. 확률 상한은 75%입니다.",
   "보호막":"들어오는 공격 피해와 화상 피해를 먼저 흡수합니다. 흡수한 피해만큼 보호막이 줄어듭니다."
 };
@@ -449,7 +448,7 @@ function battleStatuses(target,owner) {
 function showBattleStatus(button) {
   const dialog=button.closest(".battle-screen").querySelector(".battle-status-dialog");
   const {battleStatus:name,stacks,owner}=button.dataset;
-  const enemyModifier=owner==="enemy" && ["저주","쇠약","속박","혼란"].includes(name);
+  const enemyModifier=owner==="enemy" && ["저주","쇠약","혼란"].includes(name);
   dialog.querySelector("h2").innerHTML=statIcon(name)+esc(name)+" · "+(name==="보호막"?stacks:stacks+"스택");
   dialog.querySelector("p").textContent=enemyModifier
     ?"몬스터에게 적용된 스택입니다. 이 상태의 공격·피격 보정은 플레이어에게 적용되며, 몬스터의 스택은 턴 진행에 따라 줄어듭니다."
