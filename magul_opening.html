@@ -371,6 +371,15 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .battle-screen .enemy-combat-stats span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .battle-screen .enemy-combat-stats .stat-icon{width:1.1em;height:1.1em;margin:0;object-fit:contain}
 @media(max-height:550px){.battle-screen .monster-art-slot .battle-enemy-info{bottom:33px}.battle-screen .monster-art-slot .monster-name{top:22px}}
+.reward-screen .reward-center .reward-deck .reward-card{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;justify-content:stretch;justify-items:center;text-align:center}
+.reward-screen .reward-center .reward-deck .reward-card>*{min-width:0;max-width:100%;width:100%;box-sizing:border-box;text-align:center}
+.reward-screen .reward-center .reward-deck .reward-card .reward-gem-mark{grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center}
+.reward-screen .reward-center .reward-deck .reward-card .reward-gem-art{display:block;margin:0 auto;object-fit:contain;object-position:center}
+.reward-screen .reward-center .reward-deck .reward-card .reward-gem-effect{display:grid;place-items:center;justify-self:stretch;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.15;font-size:clamp(10px,2.9vw,12px)}
+.reward-screen .reward-center .reward-deck .reward-card .reward-engravings{grid-template-columns:minmax(0,1fr);min-width:0;justify-items:center}
+.reward-screen .reward-center .reward-deck .reward-card .reward-engraving,.reward-screen .reward-center .reward-deck .reward-card .reward-engraving-label{width:100%;min-width:0;max-width:100%;text-align:center}
+.reward-screen .reward-center .reward-deck .reward-card .reward-engraving b,.reward-screen .reward-center .reward-deck .reward-card>strong,.reward-screen .reward-center .reward-deck .reward-card .reward-special{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+.reward-screen .reward-center .reward-deck .reward-card .no-engraving b{font-size:clamp(10px,2.9vw,12px);color:var(--muted)}
 </style>
 </head>
 <body><main id="app"></main>
@@ -611,7 +620,7 @@ function cardGemSummary(g,n){switch(g.name){case "탐랑석":return n?"최대 �
 const rewardGemLabels={"탐랑석":"최대 체력 강화","거문석":"피해 감소율 강화","녹존석":"혼백 획득 증가","문곡석":"부적 효과 강화","염정석":"상태이상 피해 증가","무곡석":"공격력 강화","파군석":"방어력 무시"};
 function rewardCardHTML(c,i){
  const color=gemColors[gemPool.indexOf(c.g)],rarity=c.rarity||rewardRarities[0],counts=cardCounts(c);
- const engravings=c.faces.length?c.faces.map(n=>'<span class="reward-engraving"><b>'+esc(n)+' +'+Math.min(counts.face,Math.ceil(faceCap(n)/faceRules[n][0])-S.up[n])+'</b></span>').join(""):'<span class="reward-engraving"><b>이번 보상에는 각인 강화 없음</b></span>';
+ const engravings=c.faces.length?c.faces.map(n=>'<span class="reward-engraving"><b>'+esc(n)+' +'+Math.min(counts.face,Math.ceil(faceCap(n)/faceRules[n][0])-S.up[n])+'</b></span>').join(""):'<span class="reward-engraving no-engraving"><b>강화 없음</b></span>';
  return '<button type="button" class="reward reward-card rarity-'+rarity.id+'" aria-haspopup="dialog" style="--gem-color:'+color+';--rarity-color:'+rarity.color+'" data-card="'+i+'"><span class="reward-rarity">'+rarity.name+'</span><strong>'+esc(c.g.name)+' +'+counts.gem+'</strong><span class="reward-gem-mark" aria-hidden="true">'+gemImage(c.g.name,"reward-gem-art")+'</span><span class="reward-gem-effect">'+esc(cardGemSummary(c.g,counts.gem))+'</span><span class="reward-engravings"><span class="reward-engraving-label">주령구 각인</span>'+engravings+'</span><span class="reward-special">'+(c.special?esc(c.special.name):'')+'</span></button>'
 }
 function rewardGemPreview(g,count=1){
@@ -632,7 +641,7 @@ function rewardFacePreview(n,count=1){
 }
 function rewardPreviewHTML(c){
  const counts=cardCounts(c),level=S.gems.filter(n=>n===c.g.name).length,rarity=c.rarity||rewardRarities[0];
- return '<div class="reward-preview-rarity" style="color:'+rarity.color+'">'+rarity.name+'</div><h2 id="rewardPreviewTitle" tabindex="-1" autofocus style="color:'+gemColors[gemPool.indexOf(c.g)]+'">'+esc(c.g.name)+'</h2><div class="reward-preview-gem">'+gemImage(c.g.name,"reward-preview-art")+'<div><span class="sub">강화 +'+level+' → +'+(level+counts.gem)+'</span><p class="good">'+esc(rewardGemPreview(c.g,counts.gem))+'</p></div></div><div class="reward-preview-heading">주령구 각인</div>'+ (c.faces.length?c.faces.map(n=>{const p=rewardFacePreview(n,counts.face);return '<div class="reward-preview-face"><b>'+esc(n)+' +'+S.up[n]+' → +'+Math.min(Math.ceil(faceCap(n)/faceRules[n][0]),S.up[n]+counts.face)+'</b><p class="good">'+esc(p.change)+'</p><p class="sub">'+esc(p.effect)+'</p></div>'}).join(""):'<p class="sub">이번 보상에는 각인 강화 없음</p>')+(c.special?'<div class="reward-preview-special"><b>천명 · '+esc(c.special.name)+'</b><p>'+esc(c.special.desc)+'</p><p class="sub">이번 도전 동안 유지 · 중복 획득 불가</p></div>':'')+(counts.mult===2?'<p class="sub">복제경 · 보석 및 각인 강화 횟수 2배 (천명 효과 제외)</p>':'')+'<div class="reward-preview-buttons"><button type="button" class="action" data-preview-cancel>취소</button><button type="button" class="action primary" data-preview-confirm>선택</button></div>';
+ return '<div class="reward-preview-rarity" style="color:'+rarity.color+'">'+rarity.name+'</div><h2 id="rewardPreviewTitle" tabindex="-1" autofocus style="color:'+gemColors[gemPool.indexOf(c.g)]+'">'+esc(c.g.name)+'</h2><div class="reward-preview-gem">'+gemImage(c.g.name,"reward-preview-art")+'<div><span class="sub">강화 +'+level+' → +'+(level+counts.gem)+'</span><p class="good">'+esc(rewardGemPreview(c.g,counts.gem))+'</p></div></div><div class="reward-preview-heading">주령구 각인</div>'+ (c.faces.length?c.faces.map(n=>{const p=rewardFacePreview(n,counts.face);return '<div class="reward-preview-face"><b>'+esc(n)+' +'+S.up[n]+' → +'+Math.min(Math.ceil(faceCap(n)/faceRules[n][0]),S.up[n]+counts.face)+'</b><p class="good">'+esc(p.change)+'</p><p class="sub">'+esc(p.effect)+'</p></div>'}).join(""):'<p class="sub">'+(availableFaces().length?'이번 보상에는 각인 강화 없음':'모든 각인 최대 강화')+'</p>')+(c.special?'<div class="reward-preview-special"><b>천명 · '+esc(c.special.name)+'</b><p>'+esc(c.special.desc)+'</p><p class="sub">이번 도전 동안 유지 · 중복 획득 불가</p></div>':'')+(counts.mult===2?'<p class="sub">복제경 · 보석 및 각인 강화 횟수 2배 (천명 효과 제외)</p>':'')+'<div class="reward-preview-buttons"><button type="button" class="action" data-preview-cancel>취소</button><button type="button" class="action primary" data-preview-confirm>선택</button></div>';
 }
 function openRewardPreview(c,button,buttons){
  if(locked||$("rewardPreview"))return;
