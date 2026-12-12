@@ -292,6 +292,36 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .battle-screen>.combatlog{background:rgba(10,8,6,.65)}
 .battle-screen .combat-stats{font-size:16px;line-height:1.2}
 @media(max-height:550px){.battle-screen .battle-health{height:24px}.battle-screen .battle-health span{font-size:15px}.battle-screen .monster-art-slot .battle-enemy-info{bottom:33px}.battle-screen .combat-stats{font-size:14px}}
+
+/* Compact reward cards and explicit confirmation before applying upgrades. */
+.reward-screen .reward-center{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.reward-screen .reward-intro{display:grid;gap:6px;flex:none;text-align:center}
+.reward-screen .reward-intro h1,.reward-screen .reward-intro p{margin:0}
+.reward-screen .reward-intro p{font-size:14px;line-height:1.35}
+.reward-screen .reward-center .reward-deck{flex:0 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);align-items:stretch}
+.reward-screen .reward-center .reward-deck .reward-card{height:clamp(150px,34dvh,245px);grid-template-rows:24px minmax(30px,1.2fr) 32px minmax(0,1fr);gap:4px;padding:8px 5px}
+.reward-screen .reward-center .reward-deck .reward-card .reward-gem-art{width:clamp(35px,8dvh,58px);height:clamp(35px,8dvh,58px);max-height:100%;object-fit:contain}
+.reward-screen .reward-center .reward-deck .reward-card .reward-engravings{grid-template-rows:auto repeat(2,minmax(0,1fr));padding-top:5px;gap:2px}
+.reward-screen .reward-center .reward-deck .reward-card .reward-engraving-label{display:block;font-size:11px}
+.reward-screen .reward-center .reward-deck .reward-card .reward-engraving b{font-size:clamp(13px,4vw,17px)}
+.reward-screen .reward-center .reward-deck.reward-four .reward-card{height:clamp(105px,22dvh,168px);grid-template-rows:20px minmax(16px,1fr) 22px minmax(0,1fr);padding:4px;gap:2px}
+.reward-screen .reward-center .reward-deck.reward-four .reward-gem-art{width:clamp(22px,5dvh,34px);height:clamp(22px,5dvh,34px)}
+.reward-screen .reward-center .reward-deck.reward-four .reward-engraving b{font-size:12px}
+.reward-preview-dialog{position:fixed;inset:0;margin:auto;width:min(calc(100% - 32px),350px);max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #8f7950;border-radius:6px;padding:16px;background:#1b1712;color:var(--ink);box-shadow:0 8px 30px #0009;font-size:13px;line-height:1.35}
+.reward-preview-dialog::backdrop{background:#070503bd}
+.reward-preview-dialog[open]{display:grid;gap:10px}
+.reward-preview-dialog h2{margin:0;text-align:center;font-size:21px}
+.reward-preview-dialog p{margin:2px 0 0}
+.reward-preview-gem{display:flex;align-items:center;gap:10px}
+.reward-preview-art{width:52px;height:52px;object-fit:contain;flex:none}
+.reward-preview-heading{border-top:1px solid var(--line);padding-top:7px;color:var(--muted);font-size:12px}
+.reward-preview-face{border-bottom:1px solid var(--line);padding-bottom:7px}
+.reward-preview-face b{color:var(--gold);font-weight:400}
+.reward-preview-dialog .sub{font-size:11px;line-height:1.35}
+.reward-preview-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.reward-preview-buttons .action{min-height:36px;padding:6px}
+@media(max-height:650px){.reward-screen .reward-center{gap:7px}.reward-screen .reward-intro{gap:3px}.reward-screen .reward-center .reward-deck .reward-card{height:clamp(135px,32dvh,210px);padding:5px 4px;grid-template-rows:20px minmax(24px,1fr) 28px minmax(0,1fr)}.reward-screen .reward-center .reward-deck.reward-four .reward-card{height:clamp(100px,21dvh,145px);grid-template-rows:17px minmax(12px,1fr) 18px minmax(0,1fr)}.reward-screen .reward-center .reward-deck.reward-four .reward-engraving-label{font-size:9px}.reward-screen .reward-center .reward-deck.reward-four .reward-engraving b{font-size:11px}}
+@media(max-height:500px){.reward-screen .reward-center .reward-deck.reward-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.reward-screen .reward-center .reward-deck.reward-four .reward-card{height:clamp(110px,36dvh,160px)}.reward-preview-dialog[open]{gap:5px;padding:9px;font-size:12px}.reward-preview-art{height:34px;width:34px}.reward-preview-face{padding-bottom:3px}.reward-preview-buttons .action{min-height:30px}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -453,12 +483,58 @@ function faceCurrentText(n){const r=faceRules[n],u=faceBonus(n),v=displayedFaceV
 
 function sample(a,n){let b=a.slice(),r=[];while(r.length<n)r.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return r}
 function makeRewardCards(){const pool=availableFaces();return sample(gemPool,S.mirror?4:3).map(g=>({g,faces:sample(pool,Math.min(2,pool.length))}))}
+
+const rewardGemLabels={"탐랑석":"최대 체력 강화","거문석":"방어력 강화","녹존석":"혼백 획득 증가","문곡석":"부적 효과 강화","염정석":"악령 피해 증가","무곡석":"공격력 강화","파군석":"방어력 무시"};
 function rewardCardHTML(c,i){
  const color=gemColors[gemPool.indexOf(c.g)];
- const engravings=c.faces.length?c.faces.map(n=>'<span class="reward-engraving"><b>'+esc(n)+'</b><span>'+esc(faceUpgradeText(n,S.duplicate?2:1))+'</span></span>').join(""):'<span class="reward-engraving"><span>모든 각인 최대 강화</span></span>';
- return '<button class="reward reward-card" style="--gem-color:'+color+'" data-card="'+i+'"><span class="reward-gem-mark" aria-hidden="true">'+gemImage(c.g.name,"reward-gem-art")+'</span><strong>'+esc(c.g.name)+'</strong><span class="reward-gem-effect">'+esc(gemUpgradeText(c.g,S.duplicate?2:1))+'</span><span class="reward-engravings"><span class="reward-engraving-label">주령구 각인</span>'+engravings+'</span></button>'
+ const engravings=c.faces.length?c.faces.map(n=>'<span class="reward-engraving"><b>'+esc(n)+'</b></span>').join(""):'<span class="reward-engraving"><b>모든 각인 최대 강화</b></span>';
+ return '<button type="button" class="reward reward-card" aria-haspopup="dialog" style="--gem-color:'+color+'" data-card="'+i+'"><strong>'+esc(c.g.name)+'</strong><span class="reward-gem-mark" aria-hidden="true">'+gemImage(c.g.name,"reward-gem-art")+'</span><span class="reward-gem-effect">'+esc(rewardGemLabels[c.g.name]||c.g.desc)+'</span><span class="reward-engravings"><span class="reward-engraving-label">주령구 각인</span>'+engravings+'</span></button>'
 }
-function victory(){locked=false;if(S.enemy.merchant&&!S.enemy.lootResolved){resolveMerchantLoot();return}let cards=makeRewardCards();app.innerHTML='<section class="screen reward-screen">'+playerHeader(floorLabel()+" 종료")+'<h1 style="color:var(--gold)">'+statIcon("승리")+'승 리</h1><p style="line-height:1.8">칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 '+cards.length+'장 중 하나를 선택하십시오.</div><div class="reward-deck '+(cards.length===4?'reward-four':'reward-three')+'" role="group" aria-label="강화 카드 선택">'+cards.map(rewardCardHTML).join("")+'</div><button class="action equipment-link" id="rewardEquipment">'+statIcon("장비 정보")+'장비 정보</button></section>';$("rewardEquipment").onclick=showEquipment;const buttons=Array.from(app.querySelectorAll("[data-card]"));buttons.forEach(b=>b.onclick=async()=>{if(locked)return;locked=true;const token=epoch,c=cards[Number(b.dataset.card)];b.classList.add("selected");buttons.forEach(other=>{other.setAttribute("aria-disabled","true");if(other!==b)other.classList.add("not-selected")});await wait(360);if(token!==epoch)return;const times=applyCard(c);showChosen(c,times)})}
+function rewardGemPreview(g,count=1){
+ const arrow=(label,a,b)=>label+" "+a+" → "+b;
+ switch(g.name){
+ case "탐랑석":return arrow("최대 체력",S.max,S.max+10*count)+" · "+arrow("현재 체력",S.hp,Math.min(S.max+10*count,S.hp+10*count));
+ case "거문석":return arrow("방어력",S.damageReduce,S.damageReduce+2*count);
+ case "녹존석":{const n=2*S.gems.filter(x=>x===g.name).length;return arrow("적 처치 시 추가 혼백",n,n+2*count)}
+ case "문곡석":case "파군석":return gemUpgradeText(g,count);
+ case "염정석":return arrow("악령 대상 추가 피해",S.spiritBonus,S.spiritBonus+3*count);
+ case "무곡석":return arrow("사인검 공격력",S.atk,S.atk+5*count);
+ default:return gemUpgradeText(g,count);
+ }
+}
+function rewardFacePreview(n,count=1){
+ const before=faceBonus(n),after=faceBonus(n,S.up[n]+count),r=faceRules[n];
+ const a=displayedFaceValue(n,before),b=displayedFaceValue(n,after);
+ const actual=u=>n==="강격"?10+u:n==="수호"?Math.round(15+u):u;
+ const v=a!==null?r[3]+" "+a+"% → "+b+"%":r[3]+" "+actual(before)+" → "+actual(after);
+ return {change:v+(after===faceCap(n)?" · 최대 강화":""),effect:faceEffectDescription(n,after)}
+}
+function rewardPreviewHTML(c){
+ const count=S.duplicate?2:1,level=S.gems.filter(n=>n===c.g.name).length;
+ return '<h2 id="rewardPreviewTitle" style="color:'+gemColors[gemPool.indexOf(c.g)]+'">'+esc(c.g.name)+'</h2><div class="reward-preview-gem">'+gemImage(c.g.name,"reward-preview-art")+'<div><span class="sub">강화 +'+level+' → +'+(level+count)+'</span><p class="good">'+esc(rewardGemPreview(c.g,count))+'</p></div></div><div class="reward-preview-heading">주령구 각인</div>'+ (c.faces.length?c.faces.map(n=>{const p=rewardFacePreview(n,count);return '<div class="reward-preview-face"><b>'+esc(n)+' +'+S.up[n]+' → +'+Math.min(Math.ceil(faceCap(n)/faceRules[n][0]),S.up[n]+count)+'</b><p class="good">'+esc(p.change)+'</p><p class="sub">'+esc(p.effect)+'</p></div>'}).join(""):'<p class="sub">모든 각인 최대 강화</p>')+(count===2?'<p class="sub">복제경 · 2회 강화 적용</p>':'')+'<div class="reward-preview-buttons"><button type="button" class="action" data-preview-cancel>취소</button><button type="button" class="action primary" data-preview-confirm>선택</button></div>';
+}
+function openRewardPreview(c,button,buttons){
+ if(locked||$("rewardPreview"))return;
+ const dialog=document.createElement("dialog");dialog.id="rewardPreview";dialog.className="reward-preview-dialog";dialog.setAttribute("aria-labelledby","rewardPreviewTitle");dialog.innerHTML=rewardPreviewHTML(c);app.appendChild(dialog);
+ let committed=false;
+ dialog.addEventListener("close",()=>{dialog.remove();if(!committed)button.focus()},{once:true});
+ dialog.querySelector("[data-preview-cancel]").onclick=()=>dialog.close();
+ dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
+ dialog.querySelector("[data-preview-confirm]").onclick=async()=>{
+  if(locked||committed)return;committed=true;locked=true;const token=epoch;dialog.close();
+  button.classList.add("selected");buttons.forEach(other=>{other.setAttribute("aria-disabled","true");if(other!==button)other.classList.add("not-selected")});
+  await wait(360);if(token!==epoch)return;const times=applyCard(c);showChosen(c,times);
+ };
+ dialog.showModal();
+}
+function victory(){
+ locked=false;if(S.enemy.merchant&&!S.enemy.lootResolved){resolveMerchantLoot();return}
+ const cards=makeRewardCards();
+ app.innerHTML='<section class="screen reward-screen">'+playerHeader(floorLabel()+" 종료")+'<div class="reward-center"><div class="reward-intro"><h1 style="color:var(--gold)">승 리</h1><p>칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 '+cards.length+'장 중 하나를 선택하십시오.</div></div><div class="reward-deck '+(cards.length===4?'reward-four':'reward-three')+'" role="group" aria-label="강화 카드 선택">'+cards.map(rewardCardHTML).join("")+'</div></div><button class="action equipment-link" id="rewardEquipment">'+statIcon("장비 정보")+'장비 정보</button></section>';
+ $("rewardEquipment").onclick=showEquipment;
+ const buttons=Array.from(app.querySelectorAll("[data-card]"));
+ buttons.forEach(b=>b.onclick=()=>openRewardPreview(cards[Number(b.dataset.card)],b,buttons));
+}
 function cumulativeGrowth(){
  const base=fresh();
  const count=n=>S.gems.filter(g=>g===n).length;
