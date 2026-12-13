@@ -5,9 +5,11 @@ const gemIds = ["tamrang","geomun","nokjon","mungok","yeomjeong","mugok","pagun"
 const faceIds = ["fortune","strike","flurry","pierce","guard","evade","recover","cleanse","spirit","calm","still","falter","jinx","omen"];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const gemColors = ["#91a978","#8ba0bc","#c8ac61","#739dc3","#c77d72","#c4c7cb","#a78aba"];
+const swordSocketRows = [203, 263, 323, 383, 447, 505, 568];
+const inkWashArt = new Set(["items/sword", "monsters/rat_scholar", "monsters/apostate"]);
 
 function artwork(file, className = "", eager = false) {
-  return file ? `<img class="${className}" src="${artRoot}${file}.webp" alt="" decoding="async"${eager ? "" : ' loading="lazy"'}>` : "";
+  return file ? `<img class="${className}" src="${artRoot}${file}.webp${inkWashArt.has(file) ? "?v=korean_ink" : ""}" alt="" decoding="async"${eager ? "" : ' loading="lazy"'}>` : "";
 }
 
 function gemImage(name, className = "item-art") {
@@ -20,10 +22,10 @@ function swordPanel() {
   const flash = [...pendingGemFlash];
   pendingGemFlash.clear();
   return `<details class="sword-panel"${flash.length ? " open" : ""}><summary>${statIcon("칠성석")}사인검 · 칠성석</summary>
-    <div class="sword-stage">${artwork("items/sword","sword-art")}${gemPool.map((g,i) => {
+    <div class="sword-stage"><div class="sword-layout">${artwork("items/sword","sword-art")}${gemPool.map((g,i) => {
       const level = S.gems.filter(n => n === g.name).length;
-      return `<button type="button" class="socket${level ? " active" : ""}${flash.includes(g.name) ? " gem-flash" : ""}" data-gem="${i}" style="--socket-color:${gemColors[i]};--slot-y:${[18.6,24.8,30.8,37.2,43.6,49.6,56][i]}%" aria-label="${g.name} +${level}">${gemImage(g.name)}</button>`;
-    }).join("")}</div><output class="asset-detail" aria-live="polite">보석을 선택하면 강화 단계와 효과가 표시됩니다.</output></details>`;
+      return `<button type="button" class="socket${level ? " active" : ""}${flash.includes(g.name) ? " gem-flash" : ""}" data-gem="${i}" style="--socket-color:${gemColors[i]};--slot-y:${swordSocketRows[i] / 1024 * 100}%" aria-label="${g.name} +${level}">${gemImage(g.name)}</button>`;
+    }).join("")}</div></div><output class="asset-detail" aria-live="polite">보석을 선택하면 강화 단계와 효과가 표시됩니다.</output></details>`;
 }
 
 const faceEffects = [

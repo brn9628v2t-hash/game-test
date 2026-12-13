@@ -6,7 +6,8 @@
 .reward-gem-art{width:44px;height:44px;object-fit:contain}
 .sword-panel,.die-manager{margin:.7rem 0;color:#e3d3bc}
 .sword-panel summary,.die-manager summary{cursor:pointer;padding:.45rem}
-.sword-stage{position:relative;height:350px;max-width:218px;margin:.4rem auto;background:radial-gradient(ellipse,#382b24,#141210 66%,transparent 72%)}
+.sword-stage{position:relative;container-type:size;height:350px;max-width:218px;margin:.4rem auto;background:radial-gradient(ellipse,#382b24,#141210 66%,transparent 72%)}
+.sword-layout{position:absolute;inset:0;margin:auto;width:min(100cqw,50cqh);height:min(100cqh,200cqw)}
 .sword-art{height:100%;width:100%;object-fit:contain}
 .socket{position:absolute;top:var(--slot-y);left:50%;transform:translate(-50%,-50%);width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:transparent}
 .socket .item-art{width:24px;height:24px;margin:0;opacity:.43;filter:saturate(.35)}
