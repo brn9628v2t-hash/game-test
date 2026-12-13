@@ -669,9 +669,12 @@ body{position:fixed;inset:0}
 #app>.battle-screen:not(.rabbit-encounter) .combatlog>div{padding-block:4px;border-bottom:1px solid #b49b7330}
 #app>.battle-screen:not(.rabbit-encounter) .combatlog>div:last-child{border-bottom:0}
 @media(max-height:600px){#app>.battle-screen .monster-art-slot{--portrait-header:46px}}
-/* Compact charge buttons share the player's health row; normal rolls are implicit. */
-.battle-screen .battle-resource-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;min-width:0;width:100%}
-.battle-screen .battle-resource-line>.hero-hp{height:clamp(30px,5.4dvh,44px);width:100%}
+/* Charge buttons occupy the right side of the status row above the full-width health bar. */
+.battle-screen .battle-resource-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end;min-width:0;width:100%}
+.battle-screen .battle-resource-top>.fate-charge-modes{grid-column:2;justify-self:end}
+.battle-screen .battle-resource-top>.battle-status-row{grid-column:1;grid-row:1;min-width:0;max-width:100%;align-self:end}
+.battle-screen .battle-resource-top>.fate-charge-modes{grid-row:1}
+.battle-screen:not(.rabbit-encounter) .battle-player-info>.hero-hp{height:27px;width:100%}
 .battle-screen .fate-charge-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:auto;min-width:0}
 .battle-screen .fate-charge{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:auto auto;place-content:center;gap:1px;width:clamp(49px,15vw,70px);height:clamp(30px,5.4dvh,44px);min-height:0;padding:2px 4px;background:#201b15;border:1px solid #69543d;color:#c5b79e;line-height:1.1;font-size:12px}
 .battle-screen .fate-charge:disabled{opacity:1;cursor:default}
@@ -683,7 +686,7 @@ body{position:fixed;inset:0}
 .battle-screen .fate-charge.charged .fate-charge-fill{opacity:.85}
 .battle-screen .fate-charge[aria-pressed="true"]{border-color:#ffe4a5;box-shadow:inset 0 0 0 1px #ffe4a5;color:#fff4d7;background:#44321e}
 .battle-screen .fate-charge[aria-pressed="true"]::after{content:"";position:absolute;inset:2px;border:1px solid #f5d28d80;pointer-events:none}
-@media(max-height:600px){.battle-screen .battle-resource-line>.hero-hp,.battle-screen .fate-charge{height:30px}.battle-screen .fate-charge{font-size:11px;gap:0}.battle-screen .fate-charge small{font-size:9px}}
+@media(max-height:600px){.battle-screen:not(.rabbit-encounter) .battle-player-info>.hero-hp{height:20px}.battle-screen .fate-charge{height:30px}.battle-screen .fate-charge{font-size:11px;gap:0}.battle-screen .fate-charge small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.battle-screen .fate-charge-fill{transition:none}}
 </style>
 </head>
@@ -1011,8 +1014,8 @@ function renderBattle(showEffects=true){
    </div>
   </div>
   <div class="battle-player-info">
-   ${battleStatuses(S,"player")}
-   <div class="battle-resource-line">${battleHealth(S.hp,S.max,"hero-hp")}${fateModeHTML()}</div>
+   <div class="battle-resource-top">${battleStatuses(S,"player")}${fateModeHTML()}</div>
+   ${battleHealth(S.hp,S.max,"hero-hp")}
   </div>
   <div class="buttons combat-actions">
    ${actions.map(([id,label])=>`<button type="button" class="action${id==="attack"?" primary":""}" data-act="${id}" aria-label="${esc(label)}${id==="attack"?" "+S.atk:id==="defend"?" 기본 방어력 "+S.damageReduce+" · 피해 감소 "+S.damageReducePct+"%":id in talismanNames?" "+combatTalismanCount(id):""}" title="${esc(label)}"${locked || (id in talismanNames&&!S[id])?" disabled":""}>
