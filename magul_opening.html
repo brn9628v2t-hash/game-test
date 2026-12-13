@@ -50,7 +50,7 @@ html:has(.battle-screen),body:has(.battle-screen){overflow:hidden;overscroll-beh
 }
 .battle-screen .battle-turn{position:absolute;top:7px;right:25px;z-index:5;color:#e8ddca;line-height:1.2;letter-spacing:.04em;font-size:clamp(10px,3vw,13px);font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000,0 0 8px #000;white-space:nowrap;pointer-events:none}
 .battle-screen .monster-art-slot{position:relative;display:grid;align-items:end;justify-items:center;min-width:0;min-height:0;overflow:hidden;border:1px solid #504030;background:radial-gradient(ellipse at 50% 70%,#74605017,#1713103b 78%)}
-.battle-screen .monster-art-slot .monster-art{display:block;position:absolute;left:0;bottom:0;width:100%;height:var(--monster-scale);object-fit:contain;object-position:center bottom;margin:0;border:0;background:none;aspect-ratio:auto;filter:drop-shadow(0 3px 7px #050403b3);transform:translate(var(--monster-x),var(--monster-y))}
+.battle-screen .monster-art-slot .monster-art{--portrait-footroom:clamp(48px,16%,64px);display:block;position:absolute;left:0;bottom:var(--portrait-footroom);width:100%;height:calc((100% - var(--portrait-footroom) - 20px) * var(--monster-scale));object-fit:contain;object-position:center bottom;margin:0;border:0;background:none;aspect-ratio:auto;filter:drop-shadow(0 3px 7px #050403b3);transform:translate(var(--monster-x),var(--monster-y))}
 .battle-screen .monster-art-slot.elite-stage{border-color:#79648b}
 .battle-screen .fx-aura{object-fit:contain}
 .battle-enemy-info,.battle-player-info{display:grid;gap:4px;min-width:0}
@@ -262,7 +262,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .battle-screen .monster-art-slot .monster-name{position:absolute;top:7px;left:9px;z-index:3;margin:0;text-align:left;font-size:clamp(16px,5vw,23px);line-height:1.2;letter-spacing:0;color:#e8ddca;text-shadow:0 1px 4px #000,0 0 8px #000;pointer-events:none}
 .battle-screen .monster-name small{font-size:.53em;color:#d7b8e9}
 .battle-screen .monster-art-slot .enemy-hp{position:absolute;bottom:5px;left:6px;right:6px;z-index:3;margin:0;pointer-events:none}
-.battle-screen .monster-art-slot .monster-art{bottom:22px;max-height:calc(100% - 22px)}
 .battle-screen .hero-hp i{background:#a34f4a}
 .battle-screen .combat-stats{justify-content:flex-start}
 .battle-screen .combat-actions .action{position:relative;display:grid;grid-template-rows:minmax(0,1fr);padding:3px;gap:0;overflow:hidden}
@@ -281,19 +280,16 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .battle-screen .battle-player-info{align-content:end;gap:3px}
 .battle-screen .battle-player-info .battle-status-row{justify-content:flex-start}
 
-/* Enemy statuses sit above the right end of the HP bar; portrait zoom keeps the top visible. */
+/* Enemy statuses sit above the right end of the HP bar. */
 .battle-screen .monster-art-slot .battle-enemy-info{position:absolute;bottom:27px;left:6px;right:6px;z-index:4;display:block;pointer-events:none}
 .battle-screen .monster-art-slot .battle-status-row{justify-content:flex-end;gap:4px}
 .battle-screen .monster-art-slot .battle-status-badge{pointer-events:auto;width:min(32px,calc((100% - 28px)/8))}
 .battle-screen .monster-art-slot .battle-status-badge .stat-icon{max-width:100%}
-.battle-screen .monster-art-slot .monster-art{top:0;bottom:auto;height:calc(var(--monster-scale) * 1.35);max-height:none;object-position:center top;transform:translate(var(--monster-x),max(0%,var(--monster-y)))}
 
 /* Full-bleed battle portrait with inset name, turn and health overlays. */
 #app>.battle-screen .monster-art-slot{margin-inline:-16px;width:calc(100% + 32px);border:0;overflow:hidden;isolation:isolate}
 .battle-screen .monster-art-slot .monster-name{left:25px}
 .battle-screen .monster-art-slot .enemy-hp,.battle-screen .monster-art-slot .battle-enemy-info{left:22px;right:22px}
-.battle-screen .monster-art-slot .monster-art{left:50%;top:0;bottom:auto;width:180%;max-width:none;height:calc(var(--monster-scale) * 1.55);max-height:none;object-fit:contain;object-position:center top;transform:translate(calc(-50% + var(--monster-x)),max(0%,var(--monster-y)))}
-.battle-screen .monster-art-slot[data-monster="rat_scholar"] .monster-art{width:190%;height:calc(var(--monster-scale) * 1.95);transform:translate(calc(-50% - 3%),-7%)}
 
 /* Larger battle health bars and stats, translucent combat log. */
 .battle-screen .battle-health{height:27px}
@@ -640,7 +636,7 @@ function renderBattle(showEffects=true){
  const visual=monsterVisual(art);
  const actions=[["attack","공격"],["defend","방어"],...Object.entries(talismanNames)];
  app.innerHTML=`<section class="screen battle-screen" style="--battle-art:url('${artRoot}backgrounds/battle/bg_${enemy.background}.webp')">
-  <div class="monster-art-slot${enemy.elite?" elite-stage":""}" data-monster="${esc(art.split("/").at(-1))}" style="--monster-scale:${visual.scale}%;--monster-x:${visual.x}%;--monster-y:${visual.y}%">
+  <div class="monster-art-slot${enemy.elite?" elite-stage":""}" data-monster="${esc(art.split("/").at(-1))}" style="--monster-scale:${visual.scale / 100};--monster-x:${visual.x}%;--monster-y:${visual.y}%">
    ${artwork(art,"monster-art",true)}
    ${enemy.elite?artwork("effects/elite_aura","fx-aura",true):""}
    <div class="battle-effects" aria-hidden="true"></div>
@@ -1430,4 +1426,4 @@ async function battleEnded(token){
 
 
 document.addEventListener("DOMContentLoaded",boot,{once:true});
-</script><script src="assets/magul/graphics.js?v=korean_ink"></script></body></html>
+</script><script src="assets/magul/graphics.js?v=monster_bestiary"></script></body></html>

@@ -6,10 +6,10 @@ const faceIds = ["fortune","strike","flurry","pierce","guard","evade","recover",
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const gemColors = ["#91a978","#8ba0bc","#c8ac61","#739dc3","#c77d72","#c4c7cb","#a78aba"];
 const swordSocketRows = [203, 263, 323, 383, 447, 505, 568];
-const inkWashArt = new Set(["items/sword", "monsters/rat_scholar", "monsters/apostate"]);
 
 function artwork(file, className = "", eager = false) {
-  return file ? `<img class="${className}" src="${artRoot}${file}.webp${inkWashArt.has(file) ? "?v=korean_ink" : ""}" alt="" decoding="async"${eager ? "" : ' loading="lazy"'}>` : "";
+  const revision = file?.startsWith("monsters/") ? "?v=monster_bestiary" : file === "items/sword" ? "?v=korean_ink" : "";
+  return file ? `<img class="${className}" src="${artRoot}${file}.webp${revision}" alt="" decoding="async"${eager ? "" : ' loading="lazy"'}>` : "";
 }
 
 function gemImage(name, className = "item-art") {
@@ -280,6 +280,7 @@ const monsterIds = new Map([
   ["아수라", "asura"],
   ["이무기", "imugi"],
   ["토생원", "rabbit_merchant"],
+  ["마굴의 요괴", "cave_yokai"],
 ]);
 
 const sceneIds = new Map([
