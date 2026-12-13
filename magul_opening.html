@@ -624,6 +624,9 @@ body{position:fixed;inset:0}
 .game-settings-dialog .legacy-record-rows{margin-top:0}
 .game-settings-dialog .legacy-record-rows>div{font-size:12px}
 @media(max-height:520px){.game-settings-dialog[open]{gap:5px;padding:8px;font-size:12px}.game-settings-dialog h2{font-size:17px}.game-settings-dialog .game-audio-settings label{min-height:22px}.game-settings-dialog .game-audio-settings .audio-credit{font-size:10px}}
+/* Enlarge only the rabbit merchant portrait; preserve its original asset and the fixed viewport. */
+#app>.merchant-screen.rabbit-merchant-focus .village-hero{overflow:hidden}
+#app>.merchant-screen.rabbit-merchant-focus .village-hero .scene-art{object-fit:contain;object-position:center top;transform:scale(1.65);transform-origin:center 5%;pointer-events:none}
 </style>
 </head>
 <body><main id="app"></main>
@@ -1555,10 +1558,11 @@ function renderVillageScreen(title,body,choices,saved){
  const storyPages=pageChunks(body,viewportHeight()<550?55:viewportHeight()<680?85:125);let villageStoryPage=0;
  const art=artwork(sceneArt(title),"scene-art",true);
  const hero=title==="잊혀진 마을"||merchantMode;
+ const rabbitMerchantFocus=["뜻밖의 상인","토생원","토생원의 보따리"].includes(title);
  const tileHTML=c=>'<button type="button" class="action village-tile'+(c.disabled?' unavailable':'')+'" data-choice="'+c.index+'" aria-label="'+esc(c.label+(c.disabled?" · 현재 이용 불가":""))+'" title="'+esc(c.label)+'">'+(merchantMode?merchantTileIcon(c):villageTileIcon(c))+'<span>'+esc(merchantMode?merchantTileName(c):villageTileName(c))+'</span></button>';
  const normalHTML=c=>'<button type="button" class="action village-navigation" data-choice="'+c.index+'" '+(c.disabled?"disabled":"")+'>'+ (labelArt(c.label)||statIcon("이동"))+esc(c.label)+'</button>';
  checkpoint("event",{title,body,firstChoice:choices[0]?.label||"",storyPage:0,choicePage:0,resume:null});
- app.innerHTML='<section class="screen event-screen village-screen '+(hero?"village-main":"village-interior")+(merchantMode?" merchant-screen"+(merchantTarget?" merchant-target":"")+(merchantTalk?" merchant-talk":""):"")+'" style="--tile-cols:'+cols+';--tile-rows:'+rows+'">'+playerHeader(floorLabel())+(hero&&art?'<div class="event-art village-hero">'+art+'<h1 class="village-hero-title">'+esc(title)+'</h1></div>':'<h1>'+esc(title)+'</h1>'+(art?'<div class="event-art">'+art+'</div>':""))+'<div class="village-story"><p id="villageStoryText">'+esc(storyPages[0])+'</p><div id="villageStoryNav">'+pageNav("village-story",0,storyPages.length)+'</div></div><div class="village-choice-area"><div class="village-grid">'+tiles.map(tileHTML).join("")+'</div>'+help.map(normalHTML).join("")+navigation.map(normalHTML).join("")+'</div>'+(merchantMode?"":'<button type="button" class="action equipment-link" id="eventEquipment">'+statIcon("장비 정보")+'장비 정보</button>')+'</section>';
+ app.innerHTML='<section class="screen event-screen village-screen '+(hero?"village-main":"village-interior")+(merchantMode?" merchant-screen"+(merchantTarget?" merchant-target":"")+(merchantTalk?" merchant-talk":""):"")+(rabbitMerchantFocus?" rabbit-merchant-focus":"")+'" style="--tile-cols:'+cols+';--tile-rows:'+rows+'">'+playerHeader(floorLabel())+(hero&&art?'<div class="event-art village-hero">'+art+'<h1 class="village-hero-title">'+esc(title)+'</h1></div>':'<h1>'+esc(title)+'</h1>'+(art?'<div class="event-art">'+art+'</div>':""))+'<div class="village-story"><p id="villageStoryText">'+esc(storyPages[0])+'</p><div id="villageStoryNav">'+pageNav("village-story",0,storyPages.length)+'</div></div><div class="village-choice-area"><div class="village-grid">'+tiles.map(tileHTML).join("")+'</div>'+help.map(normalHTML).join("")+navigation.map(normalHTML).join("")+'</div>'+(merchantMode?"":'<button type="button" class="action equipment-link" id="eventEquipment">'+statIcon("장비 정보")+'장비 정보</button>')+'</section>';
  app.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{
   if(locked||$("villageActionDialog"))return;
   const c=choices[Number(b.dataset.choice)];if(!c)return;
