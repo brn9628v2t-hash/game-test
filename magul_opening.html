@@ -498,12 +498,13 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 
 /* Match status badges and enemy stat badges: icon and number only. */
 .battle-screen{--combat-badge-size:32px;--combat-badge-icon:22px;--combat-badge-font:clamp(13px,3.8vw,17px)}
-.battle-screen .monster-art-slot .enemy-combat-stats{gap:5px;font-size:var(--combat-badge-font)}
+.battle-screen .monster-art-slot .enemy-combat-stats{gap:9px;font-size:var(--combat-badge-font);height:var(--combat-badge-size);padding:2px 5px;box-sizing:border-box;background:#100d0de8;border:1px solid #8d7658;border-radius:3px;align-items:center}
 .battle-screen .monster-art-slot .enemy-combat-stats span,.battle-screen .battle-status-row .battle-status-badge{height:var(--combat-badge-size);min-width:44px;width:auto;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:2px 4px;box-sizing:border-box;background:#100d0de8;border:1px solid #8d7658;border-radius:3px;color:#fff1d9;font-size:var(--combat-badge-font);font-weight:700;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
 .battle-screen .monster-art-slot .enemy-combat-stats .stat-icon,.battle-screen .battle-status-row .battle-status-badge .stat-icon{width:var(--combat-badge-icon);height:var(--combat-badge-icon);max-width:none;margin:0;flex:none;object-fit:contain}
+.battle-screen .monster-art-slot .enemy-combat-stats>span{height:auto;min-width:0;padding:0;background:none;border:0;border-radius:0}
 .battle-screen .battle-status-row .battle-status-badge b{position:static;background:none;padding:0;font:inherit;color:inherit}
 .battle-screen .battle-player-info .battle-status-row{height:auto;min-height:var(--combat-badge-size);flex-wrap:wrap;gap:3px}
-@media(max-height:550px){.battle-screen{--combat-badge-size:28px;--combat-badge-icon:18px;--combat-badge-font:12px}.battle-screen .monster-art-slot .enemy-combat-stats span,.battle-screen .battle-status-row .battle-status-badge{min-width:38px}}
+@media(max-height:550px){.battle-screen{--combat-badge-size:28px;--combat-badge-icon:18px;--combat-badge-font:12px}.battle-screen .battle-status-row .battle-status-badge{min-width:38px}}
 
 .game-settings-dialog{overflow-y:auto;overscroll-behavior:contain}
 .legacy-record{border:1px solid #625039;border-radius:4px;padding:8px;font-size:12px;line-height:1.4}
