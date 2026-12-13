@@ -380,6 +380,76 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .reward-screen .reward-center .reward-deck .reward-card .reward-engraving,.reward-screen .reward-center .reward-deck .reward-card .reward-engraving-label{width:100%;min-width:0;max-width:100%;text-align:center}
 .reward-screen .reward-center .reward-deck .reward-card .reward-engraving b,.reward-screen .reward-center .reward-deck .reward-card>strong,.reward-screen .reward-center .reward-deck .reward-card .reward-special{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .reward-screen .reward-center .reward-deck .reward-card .no-engraving b{font-size:clamp(10px,2.9vw,12px);color:var(--muted)}
+.battle-screen .monster-art-slot .battle-enemy-info{bottom:32px;display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;pointer-events:none}
+.battle-screen .monster-art-slot .enemy-combat-stats{flex:0 0 auto;gap:8px;max-width:100%;font-size:clamp(13px,3.8vw,17px);font-weight:700;line-height:1.15;color:#fff1d9;text-shadow:0 1px 2px #000,0 0 4px #000}
+.battle-screen .monster-art-slot .enemy-combat-stats span{padding:3px 5px;background:#100d0de8;border:1px solid #8d7658;border-radius:3px}
+.battle-screen .monster-art-slot .battle-status-row{height:auto;min-height:0;flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;gap:3px;max-width:100%}
+.battle-screen .monster-art-slot .battle-status-badge{width:26px;height:26px;flex:none}
+.battle-screen .monster-art-slot .battle-status-badge .stat-icon{width:21px;height:21px}
+@media(max-height:550px){.battle-screen .monster-art-slot .battle-enemy-info{bottom:29px}.battle-screen .monster-art-slot .enemy-combat-stats{font-size:12px}}
+#app>.difficulty-screen{display:flex;flex-direction:column;justify-content:flex-start;height:100%;min-height:0;gap:clamp(12px,2.8dvh,24px);padding:max(22px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0,#15120e,#090807 42%,#080807);border:1px solid #53452f}
+#app>.difficulty-screen .difficulty-title{flex:none;display:grid;justify-items:center;gap:12px;padding:clamp(8px,3dvh,26px) 0 0}
+#app>.difficulty-screen .difficulty-title h1{font-size:clamp(28px,8vw,40px);line-height:1.25;letter-spacing:.12em;color:var(--gold)}
+.difficulty-title>span{height:1px;width:100px;background:#66543b}
+.difficulty-story{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;padding:5px 3px}
+.difficulty-story-copy{margin:auto 0;display:grid;gap:clamp(12px,2.6dvh,24px)}
+#app>.difficulty-screen .difficulty-story p{font-size:clamp(14px,4.15vw,18px);line-height:1.85;color:#c5beb0;white-space:pre-line;overflow-wrap:anywhere;word-break:keep-all;margin:0}
+.difficulty-controls{flex:none;display:grid;gap:10px;width:100%}
+.difficulty-label{color:var(--muted);font-size:13px;text-align:center;letter-spacing:.1em}
+.difficulty-picker{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center}
+.difficulty-picker .difficulty-arrow{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;line-height:1;font-size:30px;font-weight:400;color:var(--gold);background:#1b1711;border-color:#756343;touch-action:manipulation}
+.difficulty-value{display:grid;place-items:center;height:44px;min-width:0;font-size:clamp(17px,4.6vw,21px);color:#d4bf94;border:1px solid #756343;border-radius:3px;background:#171410}
+.difficulty-dots{display:flex;justify-content:center;align-items:center;gap:8px;height:8px}
+.difficulty-dots i{width:5px;height:5px;border-radius:50%;background:#453d30}
+.difficulty-dots i.active{background:#d4bf94}
+.difficulty-controls .difficulty-start{width:100%;min-height:48px;background:#292116;color:#ddc79b;border-color:#947b4c;letter-spacing:.08em;touch-action:manipulation}
+@media(max-height:550px){#app>.difficulty-screen{gap:8px;padding: max(8px,env(safe-area-inset-top)) 16px max(8px,env(safe-area-inset-bottom))}#app>.difficulty-screen .difficulty-title{padding-top:0;gap:5px}#app>.difficulty-screen .difficulty-title h1{font-size:26px}.difficulty-controls{gap:5px}.difficulty-picker .difficulty-arrow,.difficulty-value{height:40px;min-height:40px}.difficulty-controls .difficulty-start{min-height:40px;padding:6px}.difficulty-story-copy{gap:10px}}
+/* Village and its facilities: full-width illustration, one-page square actions. */
+#app>.village-screen{gap:clamp(4px,1.1dvh,10px);padding-left:12px;padding-right:12px}
+#app>.village-screen>h1{text-align:center;color:var(--gold);flex:none}
+#app>.village-screen .event-art{flex:1 1 0;min-height:0;width:100%;align-items:stretch;border-radius:3px}
+#app>.village-screen .event-art .scene-art{display:block;width:100%;height:100%;max-height:none;max-width:none;object-fit:cover;object-position:center;margin:0;border-radius:3px}
+#app>.village-screen .village-story{flex:0 1 auto;min-height:0;max-height:clamp(30px,12dvh,96px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 2px}
+#app>.village-screen .village-story p{font-size:clamp(12px,3.6vw,15px);line-height:1.42;white-space:pre-line;overflow-wrap:anywhere;word-break:keep-all}
+#app>.village-screen .village-choice-area{flex:none;display:grid;gap:5px;min-width:0}
+#app>.village-screen .village-grid{--tile-max:clamp(38px,calc(32dvh / var(--tile-rows)),100px);display:grid;grid-template-columns:repeat(var(--tile-cols),minmax(0,var(--tile-max)));justify-content:center;gap:5px;width:100%;min-width:0}
+#app>.village-screen .village-tile{aspect-ratio:1;min-width:0;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px;background:linear-gradient(160deg,#292116,#15120e);border-color:#7c6948;border-radius:5px;color:#e0caa0;touch-action:manipulation;overflow:hidden}
+#app>.village-screen .village-tile>img,#app>.village-screen .village-tile>svg{display:block;width:51%;height:51%;max-width:44px;max-height:44px;object-fit:contain;margin:0;flex:0 1 51%}
+#app>.village-screen .village-tile>span{display:block;width:100%;text-align:center;font-size:clamp(10px,3vw,13px);line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
+#app>.village-screen .village-tile.unavailable{opacity:.48}
+#app>.village-screen .village-navigation,#app>.village-screen>.equipment-link{min-height:34px;padding:5px 7px;font-size:clamp(11px,3.5vw,14px);flex:none}
+.village-action-dialog h2 .item-art,.village-action-dialog h2 .stat-icon{width:1.5em;height:1.5em;object-fit:contain;vertical-align:middle}
+.village-action-dialog p{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-height:550px){#app>.village-screen{gap:4px;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom))}#app>.village-screen .village-grid{--tile-max:clamp(34px,calc(30dvh / var(--tile-rows)),75px);gap:3px}#app>.village-screen .village-tile{gap:1px;padding:2px}#app>.village-screen .village-tile>span{font-size:10px}#app>.village-screen .village-story{max-height:36px}#app>.village-screen .village-navigation,#app>.village-screen>.equipment-link{min-height:27px;padding:3px}}
+/* Place the village title over the enlarged scene, not in its own row. */
+#app>.village-main .village-hero{position:relative;isolation:isolate}
+#app>.village-main .village-hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to bottom,rgba(0,0,0,.65),rgba(0,0,0,.2) 18%,transparent 38%);pointer-events:none}
+#app>.village-main .village-hero .village-hero-title{position:absolute;top:12px;left:12px;right:12px;z-index:2;margin:0;color:#f1dbb2;font-size:clamp(18px,5.6vw,25px);line-height:1.25;letter-spacing:.06em;text-align:left;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}
+/* Only remove the programmatic focus ring from modal headings; keyboard buttons retain focus visibility. */
+.village-action-dialog #villageActionTitle:focus{outline:none;box-shadow:none}
+.engraving-action-dialog{width:min(calc(100% - 20px),440px);max-height:calc(100dvh - 24px);padding:clamp(14px,4vw,22px);font-size:clamp(13px,3.7vw,16px);line-height:1.45;overscroll-behavior:contain}
+.engraving-action-dialog[open]{gap:12px}
+.engraving-dialog-header{display:flex;flex-direction:column;align-items:center;gap:5px}
+.engraving-dialog-art{width:clamp(66px,23vw,104px);aspect-ratio:1;display:grid;place-items:center}
+.engraving-dialog-art img,.engraving-dialog-art svg{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;margin:0}
+.engraving-action-dialog #villageActionTitle{font-size:clamp(21px,6vw,28px);color:var(--gold);line-height:1.2}
+.engraving-action-dialog #villageActionTitle small{font-size:.75em;color:var(--muted)}
+.engraving-effect-list{display:grid;gap:9px}
+.engraving-effect{border-top:1px solid #514635;padding-top:8px;min-width:0}
+.engraving-effect-label{display:block;font-size:12px;letter-spacing:.02em;color:#c5b59a;margin-bottom:4px}
+.engraving-effect p{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:6px;margin:3px 0;font-size:clamp(13px,3.7vw,15px);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.engraving-effect p b{font-weight:400;color:var(--muted)}
+.engraving-effect.next-effect{color:var(--green)}
+.engraving-effect.next-effect .engraving-effect-label{color:var(--green)}
+.engraving-cost{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 0;border-block:1px solid #514635}
+.engraving-cost>div{display:grid;justify-items:center;gap:4px}
+.engraving-cost>div+div{border-left:1px solid #514635}
+.engraving-cost span{color:var(--muted);font-size:12px}
+.engraving-cost strong{color:var(--gold);font-size:18px;font-weight:500}
+.engraving-cost strong img{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle;margin-right:4px}
+.engraving-action-dialog .engraving-unavailable{color:var(--red);font-size:12px;text-align:center}
+.engraving-action-dialog .reward-preview-buttons .action{min-height:44px;font-size:15px}
+@media(max-height:550px){.engraving-action-dialog[open]{gap:6px}.engraving-dialog-art{width:60px}.engraving-effect-list{gap:5px}.engraving-effect{padding-top:5px}.engraving-effect p{font-size:12px}.engraving-cost{padding:5px 0}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -389,24 +459,138 @@ const app=document.getElementById("app");
 const faceNames=["천운","강격","연격","파갑","수호","회피","회생","정화","영응","평운","무운","실기","액운","흉조"];
 const encounters=[{name:"서생원",kind:"쥐요괴",hp:85,atk:12,intro:"어둠 속에서 검은 털과 네 개의 눈을 가진 쥐 요괴가 모습을 드러냅니다. 낡은 선비의 도포를 입고 있습니다."},{name:"마굴의 요괴",kind:"두 번째 적 · 임시",hp:90,atk:16,intro:"더 깊은 곳에서 또 다른 요괴가 길을 가로막습니다."}];
 let S,epoch=0,locked=false;
+const SAVE_KEY="magul.run.v1",SAVE_VERSION=1;
+let pendingActionSave=null,rerollReplayIndex=0,resumingEvent=null,saveWarningShown=false;
+function gameRandom(){
+ S.randomState=(Math.imul(S.randomState,1664525)+1013904223)>>>0;
+ return S.randomState/4294967296
+}
+function storageWarning(){
+ if(saveWarningShown)return;saveWarningShown=true;
+ try{window.alert("자동 저장에 접근할 수 없습니다. 브라우저 저장소를 허용해 주세요. 이번 진행은 새로고침 시 사라질 수 있습니다.")}catch{}
+}
+function writeSave(record){
+ try{window.localStorage.setItem(SAVE_KEY,JSON.stringify(record));return true}catch(e){storageWarning();return false}
+}
+function clearSave(){pendingActionSave=null;try{window.localStorage.removeItem(SAVE_KEY)}catch(e){storageWarning()}}
+function checkpoint(screen,data={}){
+ pendingActionSave=null;
+ return writeSave({version:SAVE_VERSION,screen,data,state:S})
+}
+function cardToSave(c){return {gem:c.g.name,rarity:c.rarity.id,faces:c.faces.slice(),special:!!c.special}}
+function cardFromSave(c){
+ const g=gemPool.find(x=>x.name===c.gem),rarity=rewardRarities.find(x=>x.id===c.rarity);
+ if(!g||!rarity||!Array.isArray(c.faces)||c.faces.some(n=>!faceNames.includes(n)))throw Error("Invalid saved card");
+ return {g,rarity,faces:c.faces.slice(),special:c.special?heavenlyEffects[g.name]:null}
+}
+function beginSavedAction(type,resume){
+ pendingActionSave={version:SAVE_VERSION,screen:"battle",state:JSON.parse(JSON.stringify(S)),data:{action:type,rerolls:resume?.rerolls?.slice()||[]}};
+ rerollReplayIndex=0;writeSave(pendingActionSave)
+}
+async function savedRerollChoice(){
+ const p=pendingActionSave;if(!p)return rerollChoice();
+ const a=p.data.rerolls;
+ if(rerollReplayIndex<a.length)return a[rerollReplayIndex++];
+ const answer=await rerollChoice();a.push(!!answer);rerollReplayIndex++;writeSave(p);return answer
+}
+function restoreEvent(data){
+ resumingEvent=data;
+ const title=data.title;
+ if(title==="마굴")onward(data.body);
+ else if(title==="영천")healing();
+ else if(title==="사당")shrine();
+ else if(title==="잊혀진 마을")village();
+ else if(title==="객잔")inn();
+ else if(title==="부적방")talismanShop();
+ else if(title==="대장간")smithy();
+ else if(title==="각인방")engraving();
+ else if(title==="희미한 빛")randomEvent();
+ else if(title==="잊힌 보따리")treasure();
+ else if(title==="뜻밖의 상인")merchant();
+ else if(title==="토생원")merchantDialogue(data.firstChoice==="공격한다");
+ else if(title==="토생원의 보따리"){
+  if(S.enemy?.merchant&&S.enemy.hp<=0&&S.enemy.merchantReward)resolveMerchantLoot();else merchantShop()
+ }else if(title==="위치 교환 확인"&&data.resume){const x=data.resume;confirmSwap(x.source,x.a,x.b)}
+ else{
+  const g=rareGoods.find(x=>x.name===title&&x.choice);
+  if(!g)throw Error("Unknown saved event "+title);
+  if(S.enemy?.merchant&&S.enemy.hp<=0&&!S.enemy.lootResolved)resolveMerchantLoot();else selectPurchase(g)
+ }
+ if(resumingEvent)throw Error("Saved event not restored: "+title)
+}
+function restoreSavedGame(record){
+ if(record.version!==SAVE_VERSION||!record.state||!record.data)throw Error("Unsupported save");
+ const state=record.state;
+ if(!Number.isInteger(state.floor)||state.floor<1||state.floor>49||!Number.isInteger(state.slot)||!Array.isArray(state.route)||!Array.isArray(state.logs)||!Number.isFinite(state.hp)||!Number.isFinite(state.max)||!Number.isInteger(state.randomState))throw Error("Invalid save state");
+ S=state;epoch++;locked=false;pendingActionSave=null;pendingGemFlash.clear();
+ const items=S.enemy?.merchantReward?.items;
+ if(items){S.enemy.merchantReward.items=items.map(x=>{const g=rareGoods.find(y=>y.id===x.id);if(!g)throw Error("Unknown saved item");return g})}
+ const d=record.data;
+ switch(record.screen){
+ case "difficulty":chooseDifficulty();break;
+ case "intro":intro();break;
+ case "battle":
+  if(!S.enemy||S.hp<=0||S.enemy.hp<=0)throw Error("Invalid saved battle");
+  if(d.action){if(!["attack","defend","shield","fire","poison"].includes(d.action))throw Error("Invalid saved action");act(d.action,d).catch(()=>storageWarning())}
+  else renderBattle(false);break;
+ case "reward":renderRewardCards(d.cards.map(cardFromSave));break;
+ case "chosen":showChosen(cardFromSave(d.card),d.times);break;
+ case "event":restoreEvent(d);break;
+ case "swap":swapScreen(d.source);break;
+ case "result":finish(!!d.win);break;
+ default:throw Error("Unknown save screen")
+ }
+}
+function boot(){
+ let raw;try{raw=window.localStorage.getItem(SAVE_KEY)}catch(e){storageWarning()}
+ if(raw){try{restoreSavedGame(JSON.parse(raw));return}catch(e){resumingEvent=null;try{window.alert("저장된 진행 정보를 불러오지 못했습니다. 새 게임으로 시작합니다.")}catch{}}}
+ opening()
+}
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const pick=a=>a[Math.floor(Math.random()*a.length)];
+const pick=a=>a[Math.floor(gameRandom()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STARTING_TALISMANS=Object.freeze({shield:3,fire:3,poison:0,usedShield:0,usedFire:0,usedPoison:0});
-function fresh(){return{difficulty:"hard",layout:initialLayout.slice(),shrineSwapUsed:false,hp:150,max:150,atk:16,...STARTING_TALISMANS,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:3,damageReducePct:0,talismanBonus:0,statusDamageBonus:0,armorIgnore:0,statuses:[],gems:[],heavenly:[],heavenlyAttackCount:0,heavenlyTalismanUsed:false,up:Object.fromEntries(faceNames.map(n=>[n,0])),normalRewardCount:0,stage:0,floor:1,slot:0,route:[],floorEnemies:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
-function opening(){pendingGemFlash.clear();epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="assets/magul/entrance_loop.webp?v=korean_ink"><img src="assets/magul/entrance_still.webp?v=korean_ink" width="720" height="1560" fetchpriority="high" alt=""></picture><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)chooseDifficulty()}}
-function chooseDifficulty(){app.innerHTML='<section class="screen intro"><h1>'+statIcon("설정")+'난이도 선택</h1><p class="sub">주령구 최대 강화 한계 (회생은 최대 100% 회복)</p><button class="action primary" id="hard">어려움 (기본) · 75%</button><button class="action" id="veryHard">매우 어려움 · 50%</button></section>';locked=false;for(const n of ["hard","veryHard"])$(n).onclick=()=>{if(locked)return;locked=true;S.difficulty=n;intro()}}
-function intro(){if(S.stage===0)Object.assign(S,STARTING_TALISMANS);locked=false;app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부 ×'+S.shield+'</span><span>'+labelArt("발화부")+'발화부 ×'+S.fire+'</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
-function startBattle(e){if(S.floorEnemies.includes(e.name))throw Error("Duplicate monster in current floor: "+e.name);S.floorEnemies.push(e.name);prepareBattleEffects();epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,background:chooseBattleBackground(e,S.route[S.slot]),max:e.hp,guard:0,statuses:[],ailment:enemyAilment(e)};S.guard=0;S.heavenlyAttackCount=0;S.heavenlyTalismanUsed=false;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];S.enemy.intent=planEnemyIntent(S.enemy);if(hasHeavenly("거문석")){S.guard+=20;queueBattleEffect("ward","player");add("철벽 · 보호막 +20","gold","보호막")}renderBattle()}
-function add(t,c="",icon=""){S.logs.push({t:integerEffectText(t),c,icon});if(S.logs.length>35)S.logs.shift()}
+function fresh(){return{randomState:Math.floor(Math.random()*4294967296)>>>0,difficulty:"hard",layout:initialLayout.slice(),shrineSwapUsed:false,hp:150,max:150,atk:16,...STARTING_TALISMANS,guard:0,purchased:[],villageVisits:0,villageGemUp:0,villageFaceUp:0,merchantDefeated:false,revive:0,rerolls:0,wardBonus:0,soulBonus:0,duplicate:0,mirror:false,souls:0,damageReduce:3,damageReducePct:0,talismanBonus:0,statusStackBonus:0,armorIgnore:0,statuses:[],gems:[],heavenly:[],heavenlyAttackCount:0,heavenlyTalismanUsed:false,up:Object.fromEntries(faceNames.map(n=>[n,0])),normalRewardCount:0,stage:0,floor:1,slot:0,route:[],floorEnemies:[],turn:1,enemy:null,logs:[],lastFace:"—",lastDetail:"공격하면 주령구를 굴립니다."}}
+function opening(){clearSave();pendingGemFlash.clear();epoch++;locked=false;S=fresh();app.innerHTML='<section id="opening"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="assets/magul/entrance_loop.webp?v=korean_ink"><img src="assets/magul/entrance_still.webp?v=korean_ink" width="720" height="1560" fetchpriority="high" alt=""></picture><button id="enter" aria-label="발을 들이다">발 을   들 이 다</button></section>';$("enter").onclick=async()=>{if(locked)return;locked=true;const token=epoch;$("opening").classList.add("leaving");await wait(1200);if(token===epoch)chooseDifficulty()}}
+const OPENING_STORY=[
+ "시라 제국의 어느 변방 마을.",
+ "어느 날, 깊은 산속에 정체를 알 수 없는 마굴이 나타났다.",
+ "그곳에서 흘러나온 기이한 기운은 주변의 생명들을 잠식하기 시작했고, 마침내 제국은 한 명의 화랑을 파견하였다.",
+ "그리하여 당신은 마굴의 입구에 다다랐다."
+];
+const DIFFICULTY_OPTIONS=[{id:"hard",label:"어려움"},{id:"veryHard",label:"매우 어려움"}];
+function chooseDifficulty(){
+ locked=false;
+ if(!DIFFICULTY_OPTIONS.some(d=>d.id===S.difficulty))S.difficulty="hard";
+ checkpoint("difficulty");
+ app.innerHTML='<section class="screen intro difficulty-screen"><header class="difficulty-title"><h1>마　굴</h1><span aria-hidden="true"></span></header><div class="difficulty-story" aria-label="도입 이야기" tabindex="0"><div class="difficulty-story-copy">'+OPENING_STORY.map(p=>'<p>'+esc(p)+'</p>').join("")+'</div></div><footer class="difficulty-controls"><div class="difficulty-label" id="difficultyLabel">난 이 도</div><div class="difficulty-picker" role="group" aria-labelledby="difficultyLabel"><button type="button" class="action difficulty-arrow" id="difficultyPrev" aria-label="이전 난이도">‹</button><div id="difficultyValue" class="difficulty-value" aria-live="polite"></div><button type="button" class="action difficulty-arrow" id="difficultyNext" aria-label="다음 난이도">›</button></div><div class="difficulty-dots" aria-hidden="true">'+DIFFICULTY_OPTIONS.map((_,i)=>'<i data-difficulty-dot="'+i+'"></i>').join("")+'</div><button type="button" class="action primary difficulty-start" id="difficultyContinue">나 아 간 다</button></footer></section>';
+ function updateDifficulty(){
+  const index=DIFFICULTY_OPTIONS.findIndex(d=>d.id===S.difficulty);
+  $("difficultyValue").textContent=DIFFICULTY_OPTIONS[index].label;
+  app.querySelectorAll("[data-difficulty-dot]").forEach(dot=>dot.classList.toggle("active",Number(dot.dataset.difficultyDot)===index));
+ }
+ function changeDifficulty(delta){
+  if(locked)return;
+  const index=DIFFICULTY_OPTIONS.findIndex(d=>d.id===S.difficulty);
+  S.difficulty=DIFFICULTY_OPTIONS[(index+delta+DIFFICULTY_OPTIONS.length)%DIFFICULTY_OPTIONS.length].id;
+  updateDifficulty();checkpoint("difficulty");
+ }
+ $("difficultyPrev").onclick=()=>changeDifficulty(-1);
+ $("difficultyNext").onclick=()=>changeDifficulty(1);
+ $("difficultyContinue").onclick=()=>{if(locked)return;locked=true;intro()};
+ updateDifficulty();
+}
+function intro(){if(S.stage===0)Object.assign(S,STARTING_TALISMANS);locked=false;checkpoint("intro");app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부 ×'+S.shield+'</span><span>'+labelArt("발화부")+'발화부 ×'+S.fire+'</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
+function startBattle(e){if(S.floorEnemies.includes(e.name))throw Error("Duplicate monster in current floor: "+e.name);S.floorEnemies.push(e.name);prepareBattleEffects();epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,background:chooseBattleBackground(e,S.route[S.slot]),max:e.hp,guard:0,statuses:[],ailment:enemyAilment(e)};S.guard=0;S.heavenlyAttackCount=0;S.heavenlyTalismanUsed=false;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];S.enemy.intent=planEnemyIntent(S.enemy);if(hasHeavenly("거문석")){S.guard+=20;queueBattleEffect("ward","player");add("철벽 · 보호막 +20","gold","보호막")}recordEnemyIntent();renderBattle()}
+function add(t,c="",icon=""){S.logs.push({t:integerEffectText(t),c,icon});}
 function meter(cur,max){return Math.max(0,Math.min(100,100*cur/max))}
 function gear(compact=false){return (compact?"기본 방어력 "+S.damageReduce+" · 피해 감소 "+S.damageReducePct+"%":(S.difficulty==="veryHard"?"매우 어려움":"어려움")+" · 사인검 공격력 "+S.atk+" · 기본 방어력 "+S.damageReduce+" · 피해 감소 "+S.damageReducePct+"%"+" · 주령구 14면")+" · 호신부 "+S.shield+" · 발화부 "+S.fire+" · 독무부 "+S.poison+(compact?"":" · 혼백 "+S.souls)+(S.gems.length?"<br>칠성석: "+gemPool.filter(g=>S.gems.includes(g.name)).map(g=>g.name+" +"+S.gems.filter(n=>n===g.name).length).join(" · "):"")+rareStatus()+statusHTML(S)+swordPanel()+dicePanel()}
 function fireDamage(){return Math.round(40*(1+S.talismanBonus/100))}
 function statusCount(t,n){return t.statuses.find(v=>v.name===n)?.stacks||0}
 function attackDamage(n,ignore=S.armorIgnore){n*=1-Math.min(.75,statusCount(S,"쇠약")*.05);const armor=Math.max(0,S.enemy.armor||0);return Math.max(0,Math.round((n*(1+setValue("attack")/100)-armor*(1-Math.min(100,ignore)/100))*(S.enemy.intent?.type==="defend"?.5:1)))}
 function restoreTalisman(){const available=Object.keys(talismanNames).filter(k=>S[usedKey(k)]>0);if(!available.length)return false;const k=pick(available);S[k]++;S[usedKey(k)]--;add(talismanNames[k]+" +1","good","부적 회복");return true}
-function grantSouls(){if(hasHeavenly("녹존석")){const n=heal(Math.round(S.max*.05));if(n){queueBattleEffect("heal","player");add("흡혼 · 체력 +"+n,"good","회복")}}if(S.enemy.merchant){prepareMerchantReward();return}const base=S.enemy.souls??(8+Math.floor(Math.random()*5));const n=bonusSouls(base+2*S.gems.filter(x=>x==="녹존석").length);S.souls+=n;queueBattleEffect("soul_absorb");add("화랑패에 혼백이 깃듭니다. · 혼백 +"+n,"good")}
+function grantSouls(){if(hasHeavenly("녹존석")){const n=heal(Math.round(S.max*.05));if(n){queueBattleEffect("heal","player");add("흡혼 · 체력 +"+n,"good","회복")}}if(S.enemy.merchant){prepareMerchantReward();return}const base=S.enemy.souls??(8+Math.floor(gameRandom()*5));const n=bonusSouls(base+2*S.gems.filter(x=>x==="녹존석").length);S.souls+=n;queueBattleEffect("soul_absorb");add("화랑패에 혼백이 깃듭니다. · 혼백 +"+n,"good")}
 function playerHeader(label,right=""){return '<header class="head player-head"><div class="head-line"><span>'+esc(label)+'</span>'+(right?'<span>'+esc(right)+'</span>':"")+'</div><div class="player-resources"><div class="player-health"><div class="meter player-hp"><i style="width:'+meter(S.hp,S.max)+'%"></i><span><b class="health-label">'+statIcon("체력")+'체력 '+S.hp+' / '+S.max+'</b></span></div></div><span class="player-souls">'+artwork("items/soul","item-art soul-art")+'혼백 '+S.souls+'</span></div>'+(S.guard&&S.enemy?.hp>0?'<div class="status">'+statIcon("보호막")+'수호 · 보호막 '+S.guard+'</div>':"")+'</header>'}
 function combatTalismanCount(k){return "("+S[k]+"/"+(S[k]+S[usedKey(k)])+")"}
 function battleHealth(hp,max,kind){
@@ -414,6 +598,7 @@ function battleHealth(hp,max,kind){
   <span>${hp} / ${max}</span></div>`;
 }
 function renderBattle(showEffects=true){
+ if(!locked)checkpoint("battle");
  const enemy=S.enemy;
  const art=monsterArt(enemy.name);
  const visual=monsterVisual(art);
@@ -426,13 +611,12 @@ function renderBattle(showEffects=true){
    <span class="battle-room">${S.floor}층 · ${S.slot+1}번째 방</span>
    <h1 class="monster-name">${esc(enemy.name)}${enemy.elite?' <small>강화 개체</small>':""}</h1>
    <span class="battle-turn">TURN ${S.turn}</span>
-   <div class="battle-enemy-info">${enemy.statuses.length||enemy.guard>0?battleStatuses(enemy,"enemy"):""}<div class="combat-stats enemy-combat-stats"><span>${statIcon("공격력")}공격력 ${enemyAttackPower(enemy)}</span><span>${statIcon("방어력")}방어력 ${enemy.armor||0}</span></div></div>
+   <div class="battle-enemy-info"><div class="combat-stats enemy-combat-stats"><span>${statIcon("공격력")}공격력 ${enemyAttackPower(enemy)}</span><span>${statIcon("방어력")}방어력 ${enemy.armor||0}</span></div>${enemy.statuses.length||enemy.guard>0?battleStatuses(enemy,"enemy"):""}</div>
    ${battleHealth(enemy.hp,enemy.max,"enemy-hp")}
   </div>
   <div class="battle-log-frame">
    <div class="combatlog" id="log" role="log" aria-label="전투 기록" aria-live="polite">
-    ${S.logs.map(entry=>`<div class="${entry.c}">${statIcon(entry.icon)|| (entry.t.includes("혼백 +")?statIcon("혼백"):"")}${esc(entry.t)}</div>`).join("")}
-    ${locked?"":enemyIntentHTML(enemy)}
+    ${S.logs.map(entry=>entry.intent?enemyIntentHTML(entry.intent,entry.turn):`<div class="${entry.c}">${statIcon(entry.icon)|| (entry.t.includes("혼백 +")?statIcon("혼백"):"")}${esc(entry.t)}</div>`).join("")}
    </div>
   </div>
   <div class="battle-player-info">
@@ -485,13 +669,13 @@ function defensePlan(face,u){
 }
 function defenseRecoveryAmount(damage,rate){if(!rate||damage<=0)return 0;const n=Math.round(damage*rate/100*(1+setValue("heal")/100));return Math.min(damage,Math.max(0,Math.round(n*(1-(S.enemy?.hp>0?(S.enemy.healCut||0):0)))))}
 function defenseHealthAfter(hp,damage,rate){const recovered=defenseRecoveryAmount(damage,rate);return {hp:Math.max(0,hp-damage+recovered),recovered}}
-async function act(type){if(locked||!S.enemy||S.enemy.hp<=0||S.hp<=0||type==="shield"&&!S.shield||type==="fire"&&!S.fire||type==="poison"&&!S.poison)return;locked=true;const token=epoch;let evade=false,defend=false,ward=false,vulnerability=0,counter=0,defenseRecovery=0,defenseCounter=null,blockSource="호신부";
+async function act(type,resume=null){if(locked||!S.enemy||S.enemy.hp<=0||S.hp<=0||type==="shield"&&!S.shield||type==="fire"&&!S.fire||type==="poison"&&!S.poison)return;beginSavedAction(type,resume);locked=true;const token=epoch;let evade=false,defend=false,ward=false,vulnerability=0,counter=0,defenseRecovery=0,defenseCounter=null,blockSource="호신부";
 tickStatus(S,"action");if(await battleEnded(token))return;
 if(type==="attack"||type==="defend"){renderBattle(false);const overlay=$("rollDiceOverlay"),die=$("die"),result=$("diceDetail");
 overlay.hidden=false;drawBattleDie();die.classList.add("rolling");result.textContent="주령구를 굴리는 중…";
 async function animateRoll(){if(reducedMotion.matches){await wait(150);return token===epoch}for(let i=0;i<14;i++){const t=i/13,angle=14*(1-Math.pow(1-t,1.4));drawBattleDie(null,[Math.cos(angle),.42+.40*Math.sin(angle*.7),Math.sin(angle)]);await wait(35+Math.round(t*t*45));if(token!==epoch)return false}return true}
 if(!await animateRoll())return;
-let face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face);while(S.rerolls>0){result.textContent="결과: "+face+" · 역천부 "+S.rerolls+"회 남음";if(!await rerollChoice())break;if(token!==epoch)return;S.rerolls--;result.textContent="주령구를 다시 굴리는 중…";die.classList.add("rolling");if(!await animateRoll())return;face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face)}
+let face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face);while(S.rerolls>0){result.textContent="결과: "+face+" · 역천부 "+S.rerolls+"회 남음";if(!await savedRerollChoice())break;if(token!==epoch)return;S.rerolls--;result.textContent="주령구를 다시 굴리는 중…";die.classList.add("rolling");if(!await animateRoll())return;face=pick(faceNames);die.classList.remove("rolling");drawBattleDie(face)}
 const u=faceBonus(face),plan=type==="defend"?defensePlan(face,u):null;
 result.innerHTML=faceIcon(face)+esc(face)+'<div class="roll-action-effect">'+esc(plan?plan.detail:attackFaceDescription(face,u))+'</div>';
 await wait(800);if(token!==epoch)return;overlay.hidden=true;
@@ -513,7 +697,7 @@ case "실기":dmg*=1-(50-u)/100;detail="공격 피해 "+(50-u)+"% 감소";break;
 case "액운":vulnerability=(50-u)/100;detail="다음에 받는 피해 "+(50-u)+"% 증가";break;
 case "흉조":dmg*=u/100;miss=u===0;detail=miss?"공격 실패":"기본 공격 피해 "+u+"%";break;
 }
-if(statusCount(S,"혼란")&&Math.random()<Math.min(.75,statusCount(S,"혼란")*.05)){miss=true;extra=0;detail+=" · 혼란으로 공격 실패"}
+if(statusCount(S,"혼란")&&gameRandom()<Math.min(.75,statusCount(S,"혼란")*.05)){miss=true;extra=0;detail+=" · 혼란으로 공격 실패"}
 const thirdStrike=++S.heavenlyAttackCount%3===0&&hasHeavenly("무곡석");
  detail=integerEffectText(detail);S.lastFace=face;S.lastDetail=detail;add("주령구 · "+face+" — "+detail,"gold",resultIcons[face]?.[0]);
 if(miss)add("사인검 공격에 실패했습니다.","bad");else {
@@ -534,7 +718,7 @@ if(cleanse&&S.statuses.length){queueBattleEffect("cleanse","player");add("정화
 if(face==="수호")queueBattleEffect("ward","player");
 if(recovery>0){const healed=heal(Math.round(recovery*(1+setValue("heal")/100)));if(healed>0)queueBattleEffect("heal","player");add("체력 +"+healed,"good","회복")}
 if(["실기","액운","흉조"].includes(face)&&setValue("badGuard")){S.guard+=setValue("badGuard");queueBattleEffect("ward","player");add("액막이 · 보호막 +"+setValue("badGuard"),"gold")}
-if(restore){if(!restoreTalisman())add("회복할 부적이 없습니다.");else {queueBattleEffect("talisman_seal","player");if(Math.random()<u/100)restoreTalisman()}}
+if(restore){if(!restoreTalisman())add("회복할 부적이 없습니다.");else {queueBattleEffect("talisman_seal","player");if(gameRandom()<u/100)restoreTalisman()}}
 }
 else if(type==="shield"){spendTalisman("shield");queueBattleEffect("talisman_seal","player");ward=true;add("호신부 · 이번 적의 공격을 막습니다.","gold")}
 else if(type==="fire"){spendTalisman("fire");queueBattleEffect("talisman_seal","player");queueBattleEffect("flame");add("발화부 · 불길이 요괴를 덮칩니다.","gold");add(hit(fireDamage())+" 피해를 입혔습니다.","good");if(S.enemy.hp>0)applyStatus(S.enemy,"화상",talismanStacks())}
@@ -546,13 +730,13 @@ tickStatus(S.enemy,"action");if(await battleEnded(token))return;
 resolveEnemyAction({evade,ward,defend,vulnerability,counter,defenseRecovery,defenseCounter,blockSource});
 if(await battleEnded(token))return;
 tickStatus(S.enemy,"end");if(await battleEnded(token))return;
-S.turn++;S.enemy.intent=planEnemyIntent(S.enemy);locked=false;renderBattle()}
+S.turn++;S.enemy.intent=planEnemyIntent(S.enemy);recordEnemyIntent();locked=false;renderBattle()}
 const gemPool=[
 {name:"탐랑석",desc:"최대·현재 체력 +10 (보석 강화로 최대 체력 300)",apply:()=>{const n=Math.max(0,Math.min(10,300-S.max));S.max+=n;heal(n)}},
 {name:"거문석",desc:"받는 직접 피해 감소율 +2%p (최대 50%)",apply:()=>S.damageReducePct=Math.min(50,S.damageReducePct+2)},
 {name:"녹존석",desc:"적 처치 시 추가 혼백 +2 (최대 +30)",apply:()=>{}},
 {name:"문곡석",desc:"부적 효과 +10%p (최대 300%)",apply:()=>S.talismanBonus=Math.min(200,S.talismanBonus+10)},
-{name:"염정석",desc:"화상·중독·출혈 피해 +10%p (최대 300%)",apply:()=>S.statusDamageBonus=Math.min(200,S.statusDamageBonus+10)},
+{name:"염정석",desc:"화상·중독·출혈 부여량 +1스택 (최대 +5스택)",apply:()=>S.statusStackBonus=Math.min(5,S.statusStackBonus+1)},
 {name:"무곡석",desc:"사인검 공격력 +3",apply:()=>S.atk+=3},
 {name:"파군석",desc:"방어력 무시 10% 추가 (최대 75%)",apply:()=>S.armorIgnore=Math.min(75,S.armorIgnore+10)}
 ];
@@ -567,9 +751,9 @@ function faceAvailable(n){return faceNames.includes(n)&&faceBonus(n)<faceCap(n)}
 function availableFaces(){return faceNames.filter(faceAvailable)}
 function upgradeFace(n,count=1){if(!faceAvailable(n))return 0;const before=faceBonus(n);S.up[n]=Math.min(Math.ceil(faceCap(n)/faceRules[n][0]),S.up[n]+count);return faceBonus(n)-before}
 function displayedFaceValue(n,u){switch(n){case "천운":return 200+u;case "연격":return 50+u;case "회생":return 50+u;case "영응":case "흉조":return u;case "실기":case "액운":return 50-u;default:return null}}
-function gemUpgradeCount(g,count=1){const room=g.name==="탐랑석"?Math.ceil((300-S.max)/10):g.name==="파군석"?Math.ceil((75-S.armorIgnore)/10):g.name==="거문석"?Math.ceil((50-S.damageReducePct)/2):g.name==="녹존석"?15-S.gems.filter(n=>n==="녹존석").length:g.name==="문곡석"?Math.ceil((200-S.talismanBonus)/10):g.name==="염정석"?Math.ceil((200-S.statusDamageBonus)/10):count;return Math.max(0,Math.min(count,room))}
+function gemUpgradeCount(g,count=1){const room=g.name==="탐랑석"?Math.ceil((300-S.max)/10):g.name==="파군석"?Math.ceil((75-S.armorIgnore)/10):g.name==="거문석"?Math.ceil((50-S.damageReducePct)/2):g.name==="녹존석"?15-S.gems.filter(n=>n==="녹존석").length:g.name==="문곡석"?Math.ceil((200-S.talismanBonus)/10):g.name==="염정석"?5-S.statusStackBonus:count;return Math.max(0,Math.min(count,room))}
 function gemAvailable(g){return gemPool.includes(g)&&gemUpgradeCount(g)>0}
-function gemUpgradeText(g,count=1){if(g.name==="거문석"){const after=Math.min(50,S.damageReducePct+2*count);return after===S.damageReducePct?"피해 감소 50% · 최대 강화":"피해 감소 "+S.damageReducePct+"% → "+after+"%"}if(g.name==="탐랑석"){const after=S.max+Math.max(0,Math.min(300-S.max,10*count));return after===S.max?"최대 체력 강화 한계 도달":"최대 체력 "+S.max+" → "+after}if(g.name==="문곡석"){const after=Math.min(200,S.talismanBonus+10*count);return after===S.talismanBonus?"부적 효과 300% · 최대 강화":"부적 효과 "+(100+S.talismanBonus)+"% → "+(100+after)+"%"}if(g.name==="염정석"){const after=Math.min(200,S.statusDamageBonus+10*count);return after===S.statusDamageBonus?"상태이상 피해 300% · 최대 강화":"상태이상 피해 "+(100+S.statusDamageBonus)+"% → "+(100+after)+"%"}if(g.name==="녹존석"){const before=2*S.gems.filter(n=>n==="녹존석").length,after=Math.min(30,before+2*count);return before===after?"추가 혼백 +30 · 최대 강화":"적 처치 시 추가 혼백 "+before+" → "+after}if(g.name==="무곡석")return "사인검 공격력 "+S.atk+" → "+(S.atk+3*count);if(g.name==="파군석"){const before=S.armorIgnore,after=Math.min(75,before+10*count);return before===after?"방어력 무시 75% · 최대 강화":"방어력 무시 "+before+"% → "+after+"%"}return g.desc}
+function gemUpgradeText(g,count=1){if(g.name==="거문석"){const after=Math.min(50,S.damageReducePct+2*count);return after===S.damageReducePct?"피해 감소 50% · 최대 강화":"피해 감소 "+S.damageReducePct+"% → "+after+"%"}if(g.name==="탐랑석"){const after=S.max+Math.max(0,Math.min(300-S.max,10*count));return after===S.max?"최대 체력 강화 한계 도달":"최대 체력 "+S.max+" → "+after}if(g.name==="문곡석"){const after=Math.min(200,S.talismanBonus+10*count);return after===S.talismanBonus?"부적 효과 300% · 최대 강화":"부적 효과 "+(100+S.talismanBonus)+"% → "+(100+after)+"%"}if(g.name==="염정석"){const after=Math.min(5,S.statusStackBonus+count);return after===S.statusStackBonus?"상태이상 +5스택 · 최대 강화":"상태이상 +"+S.statusStackBonus+" → +"+after+"스택"}if(g.name==="녹존석"){const before=2*S.gems.filter(n=>n==="녹존석").length,after=Math.min(30,before+2*count);return before===after?"추가 혼백 +30 · 최대 강화":"적 처치 시 추가 혼백 "+before+" → "+after}if(g.name==="무곡석")return "사인검 공격력 "+S.atk+" → "+(S.atk+3*count);if(g.name==="파군석"){const before=S.armorIgnore,after=Math.min(75,before+10*count);return before===after?"방어력 무시 75% · 최대 강화":"방어력 무시 "+before+"% → "+after+"%"}return g.desc}
 function faceGrowthText(n,u){return integerEffectText(rawFaceGrowthText(n,u))}
 function rawFaceGrowthText(n,u){const r=faceRules[n],v=displayedFaceValue(n,u);return v===null?r[3]+" +"+u:r[3]+" "+displayedFaceValue(n,0)+"% → "+v+"%"}
 function faceUpgradeText(n,count=1){return integerEffectText(rawFaceUpgradeText(n,count))}
@@ -577,7 +761,7 @@ function rawFaceUpgradeText(n,count=1){const r=faceRules[n],before=faceBonus(n),
 function faceCurrentText(n){return integerEffectText(rawFaceCurrentText(n))}
 function rawFaceCurrentText(n){const r=faceRules[n],u=faceBonus(n),v=displayedFaceValue(n,u);return v===null?r[3]+" +"+u+r[2]+" / "+faceCap(n)+r[2]:r[3]+" "+v+"% · "+(u===faceCap(n)?"최대 강화":"강화 "+S.up[n]+"회")}
 
-function sample(a,n){let b=a.slice(),r=[];while(r.length<n)r.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return r}
+function sample(a,n){let b=a.slice(),r=[];while(r.length<n)r.push(b.splice(Math.floor(gameRandom()*b.length),1)[0]);return r}
 const rewardRarities=[
  {id:"common",name:"일반",color:"#99958b",gem:1,face:1},
  {id:"rare",name:"희귀",color:"#649ad9",gem:2,face:1},
@@ -590,7 +774,7 @@ const heavenlyEffects={
  "거문석":{name:"철벽",desc:"전투 시작 시 보호막 20 획득"},
  "녹존석":{name:"흡혼",desc:"적 처치 시 최대 체력의 5% 회복"},
  "문곡석":{name:"영부",desc:"전투마다 첫 부적 사용 시 50% 확률로 소모하지 않음"},
- "염정석":{name:"화인",desc:"사인검 공격 명중 시 화상 2스택 부여 (화상 면역 적용)"},
+ "염정석":{name:"화인",desc:"사인검 공격 명중 시 기본 화상 2스택 부여 (염정석 추가 스택 및 화상 면역 적용)"},
  "무곡석":{name:"파군일격",desc:"전투마다 매 3번째 사인검 공격 명중 시 실제 기본 피해의 30% 추가 피해"},
  "파군석":{name:"분쇄",desc:"사인검 공격 명중 시 적 방어력 1 감소 (최소 0)"}
 };
@@ -601,7 +785,7 @@ function applyHeavenlyOnHit(){
  if(hasHeavenly("파군석")&&(S.enemy.armor||0)>0){S.enemy.armor=Math.max(0,S.enemy.armor-1);add("분쇄 · 적 방어력 −1","gold","방어 무시")}
 }
 function rewardKind(){const k=S.route[S.slot];return k==="boss"||k==="guardian"?k:S.enemy?.elite?"elite":"battle"}
-function rollRewardRarity(kind=rewardKind(),rng=Math.random){
+function rollRewardRarity(kind=rewardKind(),rng=gameRandom){
  let n=rng()*100;const odds=rewardOdds[kind]||rewardOdds.battle;
  for(let i=0;i<odds.length;i++){n-=odds[i];if(n<0)return rewardRarities[i]}
  return rewardRarities[3]
@@ -620,10 +804,10 @@ function makeRewardCards(){
  return cards
 }
 function cardCounts(c){const mult=S.duplicate?2:1;return {gem:gemUpgradeCount(c.g,(c.rarity?.gem||1)*mult),face:(c.faces.length?1:0)*mult,mult}}
-function cardGemSummary(g,n){switch(g.name){case "탐랑석":return n?"최대 체력 +"+Math.max(0,Math.min(300-S.max,10*n)):"최대 강화";case "거문석":return n?"피해 감소 +"+Math.min(50-S.damageReducePct,2*n)+"%p":"최대 강화";case "녹존석":return n?"혼백 획득 +"+2*n:"최대 강화";case "문곡석":return n?"부적 효과 +"+Math.min(200-S.talismanBonus,10*n)+"%p":"최대 강화";case "염정석":return n?"상태이상 피해 +"+Math.min(200-S.statusDamageBonus,10*n)+"%p":"최대 강화";case "무곡석":return "공격력 +"+3*n;case "파군석":return n?"방어 무시 +"+Math.max(0,Math.min(10*n,75-S.armorIgnore))+"%p":"최대 강화";default:return g.desc}}
+function cardGemSummary(g,n){switch(g.name){case "탐랑석":return n?"최대 체력 +"+Math.max(0,Math.min(300-S.max,10*n)):"최대 강화";case "거문석":return n?"피해 감소 +"+Math.min(50-S.damageReducePct,2*n)+"%p":"최대 강화";case "녹존석":return n?"혼백 획득 +"+2*n:"최대 강화";case "문곡석":return n?"부적 효과 +"+Math.min(200-S.talismanBonus,10*n)+"%p":"최대 강화";case "염정석":return n?"상태이상 +"+Math.min(5-S.statusStackBonus,n):"최대 강화";case "무곡석":return "공격력 +"+3*n;case "파군석":return n?"방어 무시 +"+Math.max(0,Math.min(10*n,75-S.armorIgnore))+"%p":"최대 강화";default:return g.desc}}
 
 
-const rewardGemLabels={"탐랑석":"최대 체력 강화","거문석":"피해 감소율 강화","녹존석":"혼백 획득 증가","문곡석":"부적 효과 강화","염정석":"상태이상 피해 증가","무곡석":"공격력 강화","파군석":"방어력 무시"};
+const rewardGemLabels={"탐랑석":"최대 체력 강화","거문석":"피해 감소율 강화","녹존석":"혼백 획득 증가","문곡석":"부적 효과 강화","염정석":"상태이상 증가","무곡석":"공격력 강화","파군석":"방어력 무시"};
 function rewardCardHTML(c,i){
  const color=gemColors[gemPool.indexOf(c.g)],rarity=c.rarity||rewardRarities[0],counts=cardCounts(c);
  const engravings=c.faces.length?c.faces.map(n=>'<span class="reward-engraving"><b>'+esc(n)+' +'+Math.min(counts.face,Math.ceil(faceCap(n)/faceRules[n][0])-S.up[n])+'</b></span>').join(""):'<span class="reward-engraving no-engraving"><b>강화 없음</b></span>';
@@ -674,14 +858,17 @@ function openRewardPreview(c,button,buttons){
   if(closed||!dialog.open||locked||committed||!ready()||!intentional)return;
   committed=true;locked=true;const token=epoch;dismiss(false);
   button.classList.add("selected");buttons.forEach(other=>{other.setAttribute("aria-disabled","true");if(other!==button)other.classList.add("not-selected")});
-  await wait(360);if(token!==epoch)return;const times=applyCard(c);showChosen(c,times);
+  const times=applyCard(c);checkpoint("chosen",{card:cardToSave(c),times});await wait(360);if(token!==epoch)return;showChosen(c,times);
  };
  dialog.showModal();
  dialog.querySelector("#rewardPreviewTitle").focus({preventScroll:true});
 }
 function victory(){
  locked=false;if(S.enemy.merchant&&!S.enemy.lootResolved){resolveMerchantLoot();return}
- const cards=makeRewardCards();
+ renderRewardCards(makeRewardCards())
+}
+function renderRewardCards(cards){
+ locked=false;checkpoint("reward",{cards:cards.map(cardToSave)});
  app.innerHTML='<section class="screen reward-screen">'+playerHeader(floorLabel()+" 종료")+'<div class="reward-center"><div class="reward-intro"><h1 style="color:var(--gold)">승 리</h1><p>칠성석에 기운이 깃듭니다.</p><div class="sub">강화 카드 '+cards.length+'장 중 하나를 선택하십시오.</div></div><div class="reward-deck '+(cards.length===4?'reward-four':'reward-three')+(cards.some(c=>c.special)?' has-heavenly':'')+'" role="group" aria-label="강화 카드 선택">'+cards.map(rewardCardHTML).join("")+'</div></div></section>';
  const buttons=Array.from(app.querySelectorAll("[data-card]"));
  buttons.forEach(b=>b.onclick=()=>openRewardPreview(cards[Number(b.dataset.card)],b,buttons));
@@ -696,7 +883,7 @@ function cumulativeGrowth(){
   {name:"최대 체력",value:S.max+" ("+signed(S.max-base.max)+")",bonus:S.max-base.max},
   {name:"혼백 획득",value:signed(count("녹존석")*2),bonus:count("녹존석")*2},
   {name:"부적 효과",value:(100+S.talismanBonus)+"%",bonus:S.talismanBonus},
-  {name:"상태이상 피해",value:(100+S.statusDamageBonus)+"%",bonus:S.statusDamageBonus},
+  {name:"상태이상",icon:"화상",value:"+"+S.statusStackBonus+"스택",bonus:S.statusStackBonus},
   {name:"방어 무시",value:S.armorIgnore+"%",bonus:S.armorIgnore}
  ]
 }
@@ -704,9 +891,9 @@ function attackFaceDescription(n,u=0){return integerEffectText(rawAttackFaceDesc
 function rawAttackFaceDescription(n,u=0){
  switch(n){
  case "천운":return "기본 공격 피해 "+(200+u)+"% · 필중 효과";
- case "강격":return "기본 공격에 추가 피해 "+(10+u)+" · 명중 시 출혈 2스택";
- case "연격":return "기본 공격 후 공격력의 "+(50+u)+"%로 추가 공격 · 명중 시 출혈 1스택";
- case "파갑":return "적 방어력 100% 무시 · 추가 피해 "+u+" · 명중 시 출혈 3스택";
+ case "강격":return "기본 공격에 추가 피해 "+(10+u)+" · 명중 시 기본 출혈 2스택 (염정석 보너스 별도)";
+ case "연격":return "기본 공격 후 공격력의 "+(50+u)+"%로 추가 공격 · 명중 시 기본 출혈 1스택 (염정석 보너스 별도)";
+ case "파갑":return "적 방어력 100% 무시 · 추가 피해 "+u+" · 명중 시 기본 출혈 3스택 (염정석 보너스 별도)";
  case "수호":return "기본 공격 및 보호막 "+Math.round(15+u)+" 획득";
  case "회피":return "기본 공격 · 다음 적 공격 1회 회피 · 반격 피해 "+u;
  case "회생":return "기본 공격 · 입힌 피해의 "+(50+u)+"% 회복";
@@ -737,18 +924,19 @@ function cumulativeFaceHTML(){
  return faceNames.map(n=>{const level=S.up[n],bonus=faceBonus(n),unit=faceRules[n][2];return '<button type="button" class="growth-face '+(bonus>0?'grown':'ungrown')+'" data-growth-face="'+esc(n)+'" aria-haspopup="dialog" aria-label="'+esc(integerEffectText(n+" 강화 "+level+"회 · "+(displayedFaceValue(n,bonus)===null?faceRules[n][3]+" +"+bonus+unit:faceRules[n][3]+" "+displayedFaceValue(n,bonus)+"%")+" · 효과 보기"))+'"><span>'+faceIcon(n)+esc(n)+' <b>+'+level+'</b></span></button>'}).join("")
 }
 function showChosen(c,times=1){
- app.innerHTML='<section class="screen reward-chosen">'+playerHeader(floorLabel()+" 종료",c.special?"천명 · "+c.special.name:"")+'<div class="chosen-layout cumulative-layout horizontal-growth"><div class="chosen-sword">'+swordPanel()+'</div><div class="chosen-info cumulative-info"><div class="growth-section growth-stats"><h2>능력치</h2><div class="growth-stat-list">'+cumulativeGrowth().map(r=>'<div class="growth-stat '+(r.bonus>0?'grown':'ungrown')+'"><span>'+statIcon(r.name)+esc(r.name)+'</span><b>'+esc(r.value)+'</b></div>').join("")+'</div></div><div class="growth-section growth-engravings"><h2>주령구 각인</h2><div class="growth-face-grid">'+cumulativeFaceHTML()+'</div></div><div class="growth-switch"><button class="action" id="growthStats">능력치</button><button class="action" id="growthFaces">주령구</button></div></div></div><button class="action primary" id="next">'+statIcon("이동")+advanceLabel()+'</button></section>';
+ locked=false;checkpoint("chosen",{card:cardToSave(c),times});
+ app.innerHTML='<section class="screen reward-chosen">'+playerHeader(floorLabel()+" 종료",c.special?"천명 · "+c.special.name:"")+'<div class="chosen-layout cumulative-layout horizontal-growth"><div class="chosen-sword">'+swordPanel()+'</div><div class="chosen-info cumulative-info"><div class="growth-section growth-stats"><h2>능력치</h2><div class="growth-stat-list">'+cumulativeGrowth().map(r=>'<div class="growth-stat '+(r.bonus>0?'grown':'ungrown')+'"><span>'+statIcon(r.icon||r.name)+esc(r.name)+'</span><b>'+esc(r.value)+'</b></div>').join("")+'</div></div><div class="growth-section growth-engravings"><h2>주령구 각인</h2><div class="growth-face-grid">'+cumulativeFaceHTML()+'</div></div><div class="growth-switch"><button class="action" id="growthStats">능력치</button><button class="action" id="growthFaces">주령구</button></div></div></div><button class="action primary" id="next">'+statIcon("이동")+advanceLabel()+'</button></section>';
  const panel=app.querySelector(".chosen-sword .sword-panel");panel.open=true;
  const info=app.querySelector(".cumulative-info");info.dataset.tab="stats";
  $("growthStats").onclick=()=>info.dataset.tab="stats";$("growthFaces").onclick=()=>info.dataset.tab="faces";app.querySelectorAll("[data-growth-face]").forEach(b=>b.onclick=()=>growthFacePopup(b.dataset.growthFace,b));
- $("next").onclick=()=>advance();
+ $("next").onclick=()=>{if(locked)return;locked=true;advance()};
 }
-function finish(win){locked=false;if(!win)S.souls=0;app.innerHTML='<section class="screen result"><h1>'+statIcon(win?"승리":"패배")+ (win?"승 리":"쓰러졌습니다")+'</h1><p>'+ (win?"마굴 49층의 마지막 보스를 쓰러뜨렸습니다.":"마굴 속에서 의식을 잃습니다.<br>화랑패에 깃들었던 혼백이 모두 흩어집니다.")+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><button class="action equipment-link" id="finalEquipment">'+statIcon("장비 정보")+'장비 정보</button><button class="action primary" id="restart">'+statIcon("재도전")+'처음부터</button></section>';$("restart").onclick=opening;$("finalEquipment").onclick=showEquipment}
+function finish(win){locked=false;if(!win)S.souls=0;checkpoint("result",{win});app.innerHTML='<section class="screen result"><h1>'+statIcon(win?"승리":"패배")+ (win?"승 리":"쓰러졌습니다")+'</h1><p>'+ (win?"마굴 49층의 마지막 보스를 쓰러뜨렸습니다.":"마굴 속에서 의식을 잃습니다.<br>화랑패에 깃들었던 혼백이 모두 흩어집니다.")+'</p><div class="sub">체력 '+S.hp+' / '+S.max+'</div><button class="action equipment-link" id="finalEquipment">'+statIcon("장비 정보")+'장비 정보</button><button class="action primary" id="restart">'+statIcon("재도전")+'처음부터</button></section>';$("restart").onclick=opening;$("finalEquipment").onclick=showEquipment}
 
 const weights=[["battle",65],["elite",15],["event",7],["treasure",5],["place",6],["merchant",2]];
 function floorStepCount(f){return 7+Math.round((f-1)*7/48)}
 function randomCount(f){return floorStepCount(f)-(f%7===0?2:1)}
-function floorRoute(f,rng=Math.random,allowMerchant=true){
+function floorRoute(f,rng=gameRandom,allowMerchant=true){
  const route=[],count=randomCount(f),minimum=Math.ceil(count*.75);
  for(let i=0;i<count;i++){
   if(f===1&&i===0){route.push("battle");continue}
@@ -764,7 +952,7 @@ function floorRoute(f,rng=Math.random,allowMerchant=true){
 }
 const labels={battle:"일반 전투",elite:"강화 개체 전투",event:"랜덤 사건",treasure:"보물 발견",shrine:"사당",village:"마을",merchant:"토생원 상인",heal:"치유",guardian:"수문장",boss:"액트 보스"};
 function floorLabel(){const total=S.route.length||floorStepCount(S.floor);return "제"+Math.ceil(S.floor/7)+"막 · "+S.floor+"층 · "+(S.slot<randomCount(S.floor)?"탐험":labels[S.route[S.slot]]||"탐험")+" "+(S.slot+1)+"/"+total}
-function enterFloor(){S.slot=0;S.floorEnemies=[];S.route=floorRoute(S.floor,Math.random,!S.merchantDefeated&&S.purchased.length<rareGoods.length);beginEncounter()}
+function enterFloor(){S.slot=0;S.floorEnemies=[];S.route=floorRoute(S.floor,gameRandom,!S.merchantDefeated&&S.purchased.length<rareGoods.length);beginEncounter()}
 function advanceLabel(){return S.slot+1<S.route.length?"나아간다":S.floor===49?"마굴 탐험을 마친다":"더 깊은 곳으로"}
 function advance(){if(S.slot+1<S.route.length){S.slot++;beginEncounter()}else if(S.floor===49)finish(true);else{S.floor++;enterFloor()}}
 function needsEarlyRecovery(){return S.floor>=1&&S.floor<=2&&S.hp>0&&S.hp*5<S.max}
@@ -778,7 +966,7 @@ function beginEncounter(){epoch++;locked=false;ensureEarlyRecovery();const k=S.r
 const mobs=[{"name":"광인","kind":"인간","minAct":1,"lo":5,"hi":8,"hpScale":0.85,"atkScale":1.1,"armorAdd":0,"intro":"농기구를 움켜쥔 백성이 광기에 찬 눈으로 달려듭니다.","ailments":[],"immune":[]},{"name":"도깨비불","kind":"귀물","minAct":1,"lo":5,"hi":9,"hpScale":0.65,"atkScale":0.65,"armorAdd":0,"intro":"푸른 불꽃이 허공에서 흔들립니다.","ailments":[["화상",1,3]],"immune":["화상"]},{"name":"귀태","kind":"악령","minAct":1,"lo":6,"hi":9,"hpScale":0.75,"atkScale":0.9,"armorAdd":0,"intro":"어둠 속에서 어린아이의 울음소리가 들립니다. 아기 형상의 귀신이 떠오릅니다.","ailments":[],"immune":[]},{"name":"아귀","kind":"악귀","minAct":1,"lo":7,"hi":10,"hpScale":0.8,"atkScale":1,"armorAdd":0,"intro":"입만 기괴하게 크고 몸은 비쩍 마른 작은 요괴가 다가옵니다.","ailments":[],"immune":[]},{"name":"서생원","kind":"요수","minAct":1,"lo":8,"hi":12,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"검은 털과 네 개의 눈을 지닌 쥐 요괴가 선비의 도포를 펄럭입니다.","ailments":[["출혈",0.2,2]],"immune":[]},{"name":"성성이","kind":"요수","minAct":1,"lo":9,"hi":13,"hpScale":0.85,"atkScale":1.25,"armorAdd":0,"intro":"흰 귀와 긴 팔을 가진 원숭이 요괴가 사람처럼 달려듭니다.","ailments":[],"immune":[]},{"name":"달걀귀신","kind":"악령","minAct":2,"lo":10,"hi":14,"hpScale":0.9,"atkScale":0.9,"armorAdd":0,"intro":"얼굴이 매끈한 귀신이 소리 없이 다가옵니다.","ailments":[["혼란",0.2,2]],"immune":[]},{"name":"육손이","kind":"귀물","minAct":2,"lo":10,"hi":15,"hpScale":1.2,"atkScale":1,"armorAdd":0,"intro":"여섯 손가락이 달린 거대한 손이 기어옵니다. 손등에는 눈과 입이 달려 있습니다.","ailments":[],"immune":[]},{"name":"파계승","kind":"인간","minAct":1,"lo":11,"hi":15,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"해진 승복을 입은 승려가 검은 염주를 움켜쥡니다.","ailments":[],"immune":[],"drain":0.2},{"name":"처녀귀신","kind":"악령","minAct":2,"lo":12,"hi":16,"hpScale":0.9,"atkScale":1,"armorAdd":0,"intro":"흰 소복을 입은 귀신이 길을 막습니다.","ailments":[],"immune":[]},{"name":"지네 요괴","kind":"요수","minAct":2,"lo":12,"hi":18,"hpScale":1.4,"atkScale":0.7,"armorAdd":0,"intro":"거대한 지네가 몸을 뒤틀며 다가옵니다.","ailments":[["중독",0.65,2]],"immune":["중독"]},{"name":"원귀","kind":"악령","minAct":2,"lo":13,"hi":18,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"슬퍼하는 여러 얼굴이 뭉쳐진 원귀가 떠오릅니다.","ailments":[["쇠약",0.3,2]],"immune":[]},{"name":"타락한 무당","kind":"인간","minAct":1,"lo":14,"hi":19,"hpScale":0.9,"atkScale":0.9,"armorAdd":0,"intro":"낡은 무복을 입은 무당이 검은 부적과 방울을 흔듭니다.","ailments":[["저주",0.25,2]],"immune":[]},{"name":"괴목","kind":"귀물","minAct":2,"lo":15,"hi":20,"hpScale":1.5,"atkScale":0.8,"armorAdd":2,"intro":"뒤틀린 나무줄기에 얼굴이 떠오릅니다.","ailments":[],"immune":[],"burnWeak":true},{"name":"삼시충","kind":"악귀","minAct":3,"lo":15,"hi":20,"hpScale":1,"atkScale":0.9,"armorAdd":0,"intro":"기괴한 벌레 요괴가 몸을 꿈틀거립니다.","ailments":[["중독",0.35,2],["쇠약",0.2,2]],"immune":["중독"]},{"name":"목매","kind":"악령","minAct":3,"lo":16,"hi":22,"hpScale":1.1,"atkScale":1,"armorAdd":0,"intro":"나무에 깃든 귀물이 뿌리를 뻗습니다.","ailments":[],"immune":[],"drain":0.2,"burnWeak":true},{"name":"인면조","kind":"요수","minAct":3,"lo":17,"hi":23,"hpScale":0.9,"atkScale":1.2,"armorAdd":0,"intro":"사람의 얼굴을 한 거대한 새가 날개를 펼칩니다.","ailments":[],"immune":[]},{"name":"역귀","kind":"악령","minAct":3,"lo":18,"hi":24,"hpScale":1.2,"atkScale":1,"armorAdd":0,"intro":"썩어 문드러지는 살덩이가 통로를 가로막습니다.","ailments":[["중독",0.4,2],["쇠약",0.25,2]],"immune":["중독"]},{"name":"어둑시니","kind":"귀물","minAct":2,"lo":18,"hi":25,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"두 눈만 빛나는 검은 그림자가 몸집을 불립니다.","ailments":[["저주",0.25,2]],"immune":[],"growth":0.05},{"name":"불여우","kind":"요수","minAct":4,"lo":20,"hi":27,"hpScale":0.9,"atkScale":1.3,"armorAdd":0,"intro":"불길에 휩싸인 여우가 달려듭니다.","ailments":[["화상",0.5,3]],"immune":["화상"]},{"name":"독각귀","kind":"악귀","minAct":3,"lo":22,"hi":30,"hpScale":1.1,"atkScale":1.3,"armorAdd":0,"intro":"뿔 하나가 솟은 거대한 악귀가 길을 막습니다.","ailments":[],"immune":[]},{"name":"불가사리","kind":"귀물","minAct":4,"lo":24,"hi":32,"hpScale":1.3,"atkScale":1,"armorAdd":5,"intro":"쇠붙이를 삼킨 거대한 요괴가 육중한 발걸음을 옮깁니다.","ailments":[],"immune":[],"burnWeak":true},{"name":"타락한 화랑","kind":"인간","minAct":4,"lo":25,"hi":35,"hpScale":1.1,"atkScale":1.3,"armorAdd":2,"intro":"사인검을 든 화랑이 검을 겨눕니다.","ailments":[["출혈",0.4,2]],"immune":[]},{"name":"구미호","kind":"요수","minAct":5,"lo":28,"hi":38,"hpScale":1,"atkScale":1.2,"armorAdd":0,"intro":"아홉 꼬리를 펼친 여우가 기묘한 미소를 짓습니다.","ailments":[["혼란",0.35,2],["저주",0.3,2]],"immune":[],"drain":0.2},{"name":"강철이","kind":"용종","minAct":5,"lo":30,"hi":40,"hpScale":1.4,"atkScale":1.2,"armorAdd":3,"intro":"뜨거운 열기를 내뿜는 거대한 용종이 몸을 일으킵니다.","ailments":[["화상",0.6,3]],"immune":["화상"],"healCut":0.25},{"name":"묘두사","kind":"요수","minAct":6,"lo":32,"hi":45,"hpScale":1.4,"atkScale":1.3,"armorAdd":2,"intro":"호랑이 머리를 한 거대한 뱀이 몸을 감아 올립니다.","ailments":[["중독",0.4,3],["저주",0.25,2],["쇠약",0.25,2]],"immune":[]},{"name":"나찰","kind":"악귀","minAct":6,"lo":35,"hi":50,"hpScale":1.3,"atkScale":1.4,"armorAdd":2,"intro":"날카로운 송곳니를 드러낸 나찰이 여러 팔을 펼칩니다.","ailments":[["출혈",0.5,3]],"immune":[],"drain":0.15}];
 const guardians=[{"name":"두억시니","kind":"악귀","minAct":1,"lo":40,"hi":55,"hpScale":1,"atkScale":1.2,"armorAdd":0,"intro":"거대한 두억시니가 길을 가로막습니다.","ailments":[["출혈",0.3,2]],"immune":[]},{"name":"구반다","kind":"악귀","minAct":2,"lo":45,"hi":60,"hpScale":1.1,"atkScale":1,"armorAdd":0,"intro":"구반다가 생기를 탐하며 다가옵니다.","ailments":[["쇠약",0.3,2]],"immune":[],"drain":0.25},{"name":"야차","kind":"악귀","minAct":3,"lo":50,"hi":70,"hpScale":1,"atkScale":1.25,"armorAdd":3,"intro":"무장한 야차가 무기를 들어 올립니다.","ailments":[["출혈",0.5,3]],"immune":[]},{"name":"부단나","kind":"악귀","minAct":4,"lo":55,"hi":75,"hpScale":1.2,"atkScale":1,"armorAdd":0,"intro":"부패한 기운을 내뿜는 부단나가 나타납니다.","ailments":[["중독",0.5,3],["쇠약",0.35,2]],"immune":["중독"]},{"name":"독룡","kind":"용종","minAct":5,"lo":65,"hi":90,"hpScale":1.3,"atkScale":1.15,"armorAdd":2,"intro":"독기를 뿜는 거대한 독룡이 몸을 일으킵니다.","ailments":[["중독",0.7,4]],"immune":["중독"]}];
 const bosses=[{"name":"길달","kind":"귀물","minAct":1,"lo":80,"hi":100,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"길달이 변화하는 형상으로 앞을 가로막습니다.","ailments":[["혼란",0.4,2]],"immune":[]},{"name":"지귀","kind":"악령","minAct":2,"lo":100,"hi":130,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"지귀의 몸에서 불길이 솟구칩니다.","ailments":[["화상",0.65,4]],"immune":["화상"]},{"name":"귀왕","kind":"악령","minAct":3,"lo":120,"hi":150,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"귀왕이 수많은 혼령을 거느리고 나타납니다.","ailments":[["저주",0.45,3],["쇠약",0.3,2]],"immune":[]},{"name":"백골장군","kind":"악령","minAct":4,"lo":140,"hi":180,"hpScale":1,"atkScale":1,"armorAdd":4,"intro":"백골장군이 녹슨 무기를 치켜듭니다.","ailments":[["출혈",0.5,4]],"immune":["출혈","중독"]},{"name":"라후","kind":"악귀","minAct":5,"lo":160,"hi":210,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"라후의 거대한 그림자가 길을 덮습니다.","ailments":[["저주",0.5,3]],"immune":[]},{"name":"아수라","kind":"악귀","minAct":6,"lo":200,"hi":250,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"여러 얼굴과 팔을 가진 아수라가 무기를 들어 올립니다.","ailments":[["출혈",0.6,4]],"immune":[],"rage":true},{"name":"이무기","kind":"용종","minAct":7,"lo":300,"hi":400,"hpScale":1,"atkScale":1,"armorAdd":0,"intro":"마굴의 심연에서 거대한 이무기가 눈을 뜹니다.","ailments":[["중독",0.5,4],["저주",0.4,3]],"immune":[],"rage":true}];
-function rollSouls(m,act=1,elite=false,fixed=false,rng=Math.random){const base=m.lo+Math.floor(rng()*(m.hi-m.lo+1));return Math.round(base*(fixed?1:1+(act-1)/10)*(elite?1.5:1))}
+function rollSouls(m,act=1,elite=false,fixed=false,rng=gameRandom){const base=m.lo+Math.floor(rng()*(m.hi-m.lo+1));return Math.round(base*(fixed?1:1+(act-1)/10)*(elite?1.5:1))}
 const earlyStats={"광인":[55,70,8],"도깨비불":[40,50,5],"귀태":[45,60,6],"아귀":[55,70,8],"서생원":[70,85,12],"성성이":[60,75,13],"파계승":[75,90,10],"타락한 무당":[65,80,9]};
 function enemyGrowthCurve(f,k,difficulty){
  const a=Math.ceil(f/7),t=(f-1)%7/7,boss=k==="boss",guardian=k==="guardian";
@@ -788,27 +976,104 @@ function enemyGrowthCurve(f,k,difficulty){
  const atk=(f<=3?(guardian?.8:1):lerp(atkByAct))*(difficulty==="veryHard"&&f>3?1.12:1);
  return {hp,atk,armor:1+Math.max(0,f-7)*.025}
 }
-function makeEnemy(k,rng=Math.random){const f=S.floor,a=Math.ceil(f/7),elite=k==="elite";
+function rawEnemyCombatStats(m,f,k,difficulty){
+ const boss=k==="boss",guardian=k==="guardian",elite=k==="elite",early=!boss&&!guardian?earlyStats[m.name]:null;
+ const baseAtk=boss?10+Math.floor(f*1.6):guardian?12.5+Math.floor((f-1)*1.15):early?early[2]/m.atkScale+Math.floor((f-1)*.8):8+Math.floor(f*.8);
+ const armor=(boss?Math.floor(f*.3):guardian?Math.floor(f*.2):Math.floor(f*.12))+m.armorAdd;
+ const growth=enemyGrowthCurve(f,k,difficulty);
+ return {atk:Math.max(1,Math.round(Math.round(baseAtk*m.atkScale)*(elite?1.3:1)*growth.atk)),armor:Math.round(armor*(elite?1.25:1)*growth.armor)}
+}
+function enemyCombatStats(m,f,k,difficulty){
+ const start=k==="boss"?f:(m.minAct-1)*7+1;let prev=null;
+ for(let floor=start;floor<=f;floor++){
+  const raw=rawEnemyCombatStats(m,floor,k,difficulty);
+  prev=prev?{atk:Math.max(raw.atk,prev.atk+1),armor:Math.max(raw.armor,prev.armor+1)}:raw
+ }
+ return prev
+}
+function makeEnemy(k,rng=gameRandom){const f=S.floor,a=Math.ceil(f/7),elite=k==="elite";
  if(f===1&&S.slot===0&&k==="battle"){const m=mobs.find(m=>m.name==="서생원");return {...m,...encounters[0],souls:rollSouls(m,a,false,false,rng),armor:0,elite:false}}
  const choose=arr=>{const unseen=arr.filter(m=>m.minAct<=a&&!S.floorEnemies.includes(m.name));if(!unseen.length)throw Error("No unused monster for floor "+f+" / "+k);return unseen[Math.floor(rng()*unseen.length)]};
  const boss=k==="boss",guardian=k==="guardian";
  const m=boss?bosses[a-1]:guardian?choose(guardians):choose(mobs);
  const early=!boss&&!guardian?earlyStats[m.name]:null;
  const baseHp=boss?155+f*9:guardian?120+(f-1)*5:early?(early[0]+Math.floor(rng()*(early[1]-early[0]+1)))/m.hpScale+(f-1)*3:60+f*3+Math.floor(rng()*10);
- const baseAtk=boss?10+Math.floor(f*1.6):guardian?12.5+Math.floor((f-1)*1.15):early?early[2]/m.atkScale+Math.floor((f-1)*.8):8+Math.floor(f*.8);
- const armor=(boss?Math.floor(f*.3):guardian?Math.floor(f*.2):Math.floor(f*.12))+m.armorAdd;
- const growth=enemyGrowthCurve(f,k,S.difficulty);
- return {...m,kind:m.kind+(boss?" · 제"+a+"막 보스":guardian?" · 수문장":""),elite,hp:Math.max(1,Math.round(Math.round(baseHp*m.hpScale)*(elite?1.5:1)*growth.hp)),atk:Math.max(1,Math.round(Math.round(baseAtk*m.atkScale)*(elite?1.3:1)*growth.atk)),armor:Math.round(armor*(elite?1.25:1)*growth.armor),souls:rollSouls(m,a,elite,boss,rng)}
+ const combat=enemyCombatStats(m,f,k,S.difficulty),growth=enemyGrowthCurve(f,k,S.difficulty);
+ return {...m,kind:m.kind+(boss?" · 제"+a+"막 보스":guardian?" · 수문장":""),elite,hp:Math.max(1,Math.round(Math.round(baseHp*m.hpScale)*(elite?1.5:1)*growth.hp)),atk:combat.atk,armor:combat.armor,souls:rollSouls(m,a,elite,boss,rng)}
 }
 function pageChunks(text,size){const chars=Array.from(String(text));const pages=[];while(chars.length){let n=Math.min(size,chars.length);if(n<chars.length){for(let i=n-1;i>=Math.floor(n*.65);i--)if(/\s/.test(chars[i])){n=i+1;break}}pages.push(chars.splice(0,n).join("").trim())}return pages.length?pages:[""]}
 function choicePages(choices,count){const pages=[];for(let i=0;i<choices.length;i+=count)pages.push(choices.slice(i,i+count).map((c,j)=>({...c,index:i+j})));return pages.length?pages:[[]]}
 function viewportHeight(){return Math.max(300,window.visualViewport?.height||window.innerHeight||700)}
 function pageNav(id,i,n){return n>1?'<div class="page-nav"><button class="action" data-page="'+id+'-prev" '+(!i?'disabled':'')+'>이전</button><span>'+(i+1)+' / '+n+'</span><button class="action" data-page="'+id+'-next" '+(i===n-1?'disabled':'')+'>다음</button></div>':""}
 function bindPageNav(root,id,change){root.querySelectorAll('[data-page^="'+id+'-"]').forEach(b=>b.onclick=()=>change(b.dataset.page.endsWith("-next")?1:-1))}
+const VILLAGE_SCREENS=new Set(["잊혀진 마을","객잔","부적방","대장간","각인방"]);
+function villageTileName(c){return c.label.split(/ · |\n/)[0].replace(/ \+\d+.*$/,"")}
+function villageTileIcon(c){
+ const name=villageTileName(c);
+ if(name==="각인방")return statIcon("주령구");
+ if(name==="상태이상 치료")return statIcon("정화");
+ if(name==="식사")return statIcon("회복");
+ if(name==="숙박")return statIcon("휴식");
+ if(faceNames.includes(name))return faceIcon(name);
+ return labelArt(c.label)||statIcon("강화");
+}
+function engravingDialogHTML(n,c){
+ const level=S.up[n],before=faceBonus(n),after=faceBonus(n,level+1),maxed=!faceAvailable(n),price=villageFacePrice();
+ const nextLevel=maxed?level:Math.min(level+1,Math.ceil(faceCap(n)/faceRules[n][0]));
+ const effect=(label,u,cls="")=>'<div class="engraving-effect '+cls+'"><span class="engraving-effect-label">'+label+'</span><p><b>공격</b><span>'+esc(attackFaceDescription(n,u))+'</span></p><p><b>방어</b><span>'+esc(defensePlan(n,u).detail)+'</span></p></div>';
+ return '<div class="engraving-dialog-header"><div class="engraving-dialog-art">'+faceIcon(n)+'</div><h2 id="villageActionTitle" tabindex="-1">'+esc(n)+' <small>+'+level+'</small></h2></div><div class="engraving-effect-list">'+effect("기본 효과",0)+effect("현재 효과",before)+effect("강화 후 효과",after,"next-effect")+'</div><div class="engraving-cost"><div><span>강화 단계</span><strong>+'+level+' → +'+nextLevel+'</strong></div><div><span>필요 혼백</span><strong>'+statIcon("혼백")+price+'</strong></div></div>'+(maxed?'<p class="engraving-unavailable">최대 강화에 도달했습니다.</p>':S.souls<price?'<p class="engraving-unavailable">혼백이 부족합니다.</p>':"")+'<div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>강화</button></div>';
+}
+function villageActionDialog(c){
+ if(locked||$("villageActionDialog"))return;
+ const dialog=document.createElement("dialog");dialog.id="villageActionDialog";dialog.className="reward-preview-dialog village-action-dialog";
+ dialog.setAttribute("aria-labelledby","villageActionTitle");
+ const name=villageTileName(c),isEngraving=faceNames.includes(name)&&c.label.startsWith(name+" ·");
+ if(isEngraving)dialog.className+=" engraving-action-dialog";
+ dialog.innerHTML=isEngraving?engravingDialogHTML(name,c):'<h2 id="villageActionTitle" tabindex="-1">'+villageTileIcon(c)+esc(name)+'</h2><p>'+esc(c.label)+'</p><p class="sub">'+(c.disabled?"현재 이용할 수 없습니다.":"혼백 및 강화 효과를 확인해 주세요.")+'</p><div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>확인</button></div>';
+ app.appendChild(dialog);
+ let committed=false,closed=false,armed=false,pointer=null;const opened=Date.now();
+ const close=()=>{if(closed)return;closed=true;if(dialog.open)dialog.close();dialog.remove()};
+ dialog.addEventListener("close",close,{once:true});
+ dialog.addEventListener("cancel",e=>{e.preventDefault();close()});
+ dialog.querySelector("[data-village-cancel]").onclick=close;
+ const confirm=dialog.querySelector("[data-village-confirm]");
+ confirm.addEventListener("pointerdown",e=>{armed=false;pointer=e.isPrimary&&e.button===0&&Date.now()-opened>=300?e.pointerId:null});
+ confirm.addEventListener("pointerup",e=>{armed=pointer!==null&&pointer===e.pointerId;pointer=null});
+ confirm.addEventListener("pointercancel",()=>{armed=false;pointer=null});
+ confirm.onclick=e=>{
+  const intentional=armed||(e.detail===0&&document.activeElement===confirm);armed=false;pointer=null;
+  if(closed||committed||locked||c.disabled||!intentional||Date.now()-opened<300)return;
+  committed=true;locked=true;close();c.run();
+ };
+ dialog.showModal();dialog.querySelector("#villageActionTitle").focus({preventScroll:true});
+}
+function renderVillageScreen(title,body,choices,saved){
+ const indexed=choices.map((c,index)=>({...c,index}));
+ const navigation=indexed.filter(c=>/^마을(?:을 떠난다|로 돌아간다)$/.test(c.label));
+ const help=indexed.filter(c=>c.label.startsWith("주민의 도움을 받는다"));
+ const tiles=indexed.filter(c=>!navigation.includes(c)&&!help.includes(c));
+ const cols=title==="각인방"?5:title==="부적방"?3:4;
+ const rows=Math.max(1,Math.ceil(tiles.length/cols));
+ const art=artwork(sceneArt(title),"scene-art",true);
+ const tileHTML=c=>'<button type="button" class="action village-tile'+(c.disabled?' unavailable':'')+'" data-choice="'+c.index+'" aria-label="'+esc(c.label+(c.disabled?" · 현재 이용 불가":""))+'" title="'+esc(c.label)+'">'+villageTileIcon(c)+'<span>'+esc(villageTileName(c))+'</span></button>';
+ const normalHTML=c=>'<button type="button" class="action village-navigation" data-choice="'+c.index+'" '+(c.disabled?"disabled":"")+'>'+ (labelArt(c.label)||statIcon("이동"))+esc(c.label)+'</button>';
+ checkpoint("event",{title,body,firstChoice:choices[0]?.label||"",storyPage:0,choicePage:0,resume:null});
+ app.innerHTML='<section class="screen event-screen village-screen '+(title==="잊혀진 마을"?"village-main":"village-interior")+'" style="--tile-cols:'+cols+';--tile-rows:'+rows+'">'+playerHeader(floorLabel())+(title==="잊혀진 마을"&&art?'<div class="event-art village-hero">'+art+'<h1 class="village-hero-title">'+esc(title)+'</h1></div>':'<h1>'+esc(title)+'</h1>'+(art?'<div class="event-art">'+art+'</div>':""))+'<div class="village-story" tabindex="0"><p>'+esc(body)+'</p></div><div class="village-choice-area"><div class="village-grid">'+tiles.map(tileHTML).join("")+'</div>'+help.map(normalHTML).join("")+navigation.map(normalHTML).join("")+'</div><button type="button" class="action equipment-link" id="eventEquipment">'+statIcon("장비 정보")+'장비 정보</button></section>';
+ app.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{
+  if(locked||$("villageActionDialog"))return;
+  const c=choices[Number(b.dataset.choice)];if(!c)return;
+  if(title==="잊혀진 마을"||/^마을로 돌아간다$/.test(c.label)||c.label.startsWith("주령구 각인 위치 교환")){if(c.disabled)return;locked=true;c.run()}
+  else villageActionDialog(c)
+ });
+ $("eventEquipment").onclick=showEquipment;
+}
 function eventScreen(title,body,choices,opts={}){
- locked=false;const h=viewportHeight(),tiny=h<560;const narrative=pageChunks(body,tiny?78:h<680?115:150);
- const groups=choicePages(choices,tiny?2:h<730?3:4);let storyPage=0,choicePage=0;
+ locked=false;const saved=resumingEvent?.title===title?resumingEvent:null;if(saved){resumingEvent=null;body=saved.body}
+ if(VILLAGE_SCREENS.has(title)){renderVillageScreen(title,body,choices,saved);return}
+ const h=viewportHeight(),tiny=h<560;const narrative=pageChunks(body,tiny?78:h<680?115:150);
+ const groups=choicePages(choices,tiny?2:h<730?3:4);let storyPage=Math.max(0,Math.min(narrative.length-1,saved?.storyPage||0)),choicePage=Math.max(0,Math.min(groups.length-1,saved?.choicePage||0));
  function render(){
+ checkpoint("event",{title,body,firstChoice:choices[0]?.label||"",storyPage,choicePage,resume:opts.resume||null});
  const art=opts.preview?dieSVG("교환 후 주령구 배치","swapPreview"):artwork(sceneArt(title),"scene-art",true);
  app.innerHTML='<section class="screen event-screen">'+playerHeader(floorLabel())+'<h1>'+(title==="마굴"?statIcon("탐험"):title==="사당"?statIcon("봉인"):"")+esc(title)+'</h1>'+(art?'<div class="event-art">'+art+'</div>':"")+'<div class="event-story"><p>'+esc(narrative[storyPage])+'</p>'+pageNav("story",storyPage,narrative.length)+'</div><div class="event-choice-area"><div class="cards">'+groups[choicePage].map(c=>'<button class="action '+(c.index===0?"primary":"")+'" data-choice="'+c.index+'" '+(c.disabled?"disabled":"")+'>'+(c.disabled?statIcon("잠금"):labelArt(c.label))+esc(c.label)+'</button>').join("")+'</div>'+pageNav("choices",choicePage,groups.length)+'</div><button class="action equipment-link" id="eventEquipment">'+statIcon("장비 정보")+'장비 정보</button></section>';
  app.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{if(locked)return;const c=choices[Number(b.dataset.choice)];if(c.disabled)return;locked=true;c.run()});
@@ -857,7 +1122,7 @@ function talismanShop(message=""){
 }
 
 function randomEvent(){eventScreen("희미한 빛","바위틈에 작은 혼백이 떠다닙니다.",[{label:"화랑패에 담는다",run:()=>{const n=bonusSouls(10);S.souls+=n;onward("혼백 +"+n)}},{label:"지나친다",run:advance}])}
-function treasure(){eventScreen("잊힌 보따리","통로 한쪽에 작은 보따리가 놓여 있습니다.",[{label:"살펴본다",run:()=>{if(Math.random()<.5){S.fire++;onward("발화부 +1")}else onward("체력 +"+heal(20))}},{label:"지나친다",run:advance}])}
+function treasure(){eventScreen("잊힌 보따리","통로 한쪽에 작은 보따리가 놓여 있습니다.",[{label:"살펴본다",run:()=>{if(gameRandom()<.5){S.fire++;onward("발화부 +1")}else onward("체력 +"+heal(20))}},{label:"지나친다",run:advance}])}
 
 function bonusSouls(n){return Math.round(n*(1+S.soulBonus/100+setValue("souls")/100))}
 function upgradeGem(g){if(!gemAvailable(g))return false;S.gems.push(g.name);g.apply();pendingGemFlash.add(g.name);return true}
@@ -884,13 +1149,14 @@ function availableGoods(){return rareGoods.filter(g=>!S.purchased.includes(g.id)
 function canAcquire(g){return availableGoods().includes(g)&&(g.id!=="guide"||canGuide())&&(g.choice!=="face"||availableFaces().length>0)&&(g.choice!=="gem"||gemPool.some(gemAvailable))}
 function acquireGood(g,arg,free=false){if(!canAcquire(g)||(!free&&S.souls<g.price))return false;if((g.choice==="gem"&&!gemAvailable(arg))||(g.choice==="face"&&!faceAvailable(arg)))return false;if(!free)S.souls-=g.price;S.purchased.push(g.id);g.run(arg);return true}
 function buyGood(g,arg){return acquireGood(g,arg,false)}
-function merchant(){if(S.merchantDefeated||!availableGoods().length){randomEvent();return}eventScreen("뜻밖의 상인","좁은 통로 너머에서 흰 도포를 입은 토끼 요괴가 걸어옵니다. 붉은 눈으로 당신을 바라보던 녀석은 사인검이 뽑히자 커다란 보따리를 내려놓고 두 손을 들어 올립니다.\n\n“자, 잠깐! 기다리시오! 나는 다른 녀석들처럼 정신을 지배당한 것이 아니오!”\n\n“나는 토생원이라 하오. 화랑 나리, 쓸 만한 희귀한 물건들이 있소. 한번 살펴보시겠소?”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"정신을 지배당한다는 것이 무슨 뜻인지 묻는다",run:()=>eventScreen("토생원","“아래쪽에서 이상한 기운이 올라오기 시작했소. 그 기운에 잠식된 녀석들은 이성을 잃고 모든 것을 공격하지. 나야 아직 멀쩡하지만 말이오.”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"떠난다",run:advance}])},{label:"사인검을 거두지 않는다",run:()=>eventScreen("토생원","토생원이 뒷걸음질 칩니다. “정녕 싸우려는 것이오? 나를 얕보지 마시오.”",[{label:"공격한다",run:()=>startBattle(merchantEnemy())},{label:"검을 거두고 거래한다",run:merchantShop},{label:"지나친다",run:advance}])},{label:"지나친다",run:advance}])}
+function merchant(){if(S.merchantDefeated||!availableGoods().length){randomEvent();return}eventScreen("뜻밖의 상인","좁은 통로 너머에서 흰 도포를 입은 토끼 요괴가 걸어옵니다. 붉은 눈으로 당신을 바라보던 녀석은 사인검이 뽑히자 커다란 보따리를 내려놓고 두 손을 들어 올립니다.\n\n“자, 잠깐! 기다리시오! 나는 다른 녀석들처럼 정신을 지배당한 것이 아니오!”\n\n“나는 토생원이라 하오. 화랑 나리, 쓸 만한 희귀한 물건들이 있소. 한번 살펴보시겠소?”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"정신을 지배당한다는 것이 무슨 뜻인지 묻는다",run:()=>merchantDialogue(false)},{label:"사인검을 거두지 않는다",run:()=>merchantDialogue(true)},{label:"지나친다",run:advance}])}
+function merchantDialogue(hostile){if(hostile)eventScreen("토생원","토생원이 뒷걸음질 칩니다. “정녕 싸우려는 것이오? 나를 얕보지 마시오.”",[{label:"공격한다",run:()=>startBattle(merchantEnemy())},{label:"검을 거두고 거래한다",run:merchantShop},{label:"지나친다",run:advance}]);else eventScreen("토생원","“아래쪽에서 이상한 기운이 올라오기 시작했소. 그 기운에 잠식된 녀석들은 이성을 잃고 모든 것을 공격하지. 나야 아직 멀쩡하지만 말이오.”",[{label:"보따리를 살펴본다",run:merchantShop},{label:"떠난다",run:advance}])}
 function merchantShop(message=""){const goods=availableGoods();eventScreen("토생원의 보따리",(message?message+"\n\n":"")+(goods.length?"“어디서 구했는지는 묻지 마시오. 혼백만 충분하다면 나리의 것이오.”":"“나리 덕에 보따리가 텅 비었구려.”"),goods.map(g=>({label:g.name+" · "+g.price+" 혼백\n"+g.desc+(g.id==="guide"&&!canGuide()?"\n현재 층에 남은 랜덤 인카운터가 없습니다.":""),disabled:S.souls<g.price||!canAcquire(g),run:()=>selectPurchase(g)})).concat([{label:"거래를 마친다",run:advance}]))}
 function selectPurchase(g){if(g.choice){const opts=g.choice==="gem"?gemPool.filter(gemAvailable):availableFaces();eventScreen(g.name,"강화할 대상을 선택하십시오. · "+g.price+" 혼백",opts.map(x=>({label:(typeof x==="string"?x+" · "+faceUpgradeText(x,5):x.name+" · "+gemUpgradeCount(x,5)+"회 강화"+(gemPool.includes(x)?"\n"+gemUpgradeText(x,5):"")),run:()=>completePurchase(g,x)})).concat([{label:"취소",run:merchantShop}]));return}completePurchase(g)}
 function completePurchase(g,arg){if(buyGood(g,arg))merchantShop(g.name+" 획득 · 혼백 −"+g.price+(g.id==="guide"?" / 다음 인카운터가 마을로 변경되었습니다.":""));else merchantShop("구매할 수 없습니다.")}
 
 function merchantEnemy(){return {name:"토생원",kind:"토끼 요괴 · 떠돌이 상인 · 강적",hp:1000,atk:80,armor:15,merchant:true,intro:"토생원의 붉은 눈이 섬뜩하게 빛납니다. 흰 도포 자락이 흔들리며 숨겨져 있던 압도적인 기운이 쏟아져 나옵니다."}}
-function prepareMerchantReward(rng=Math.random){
+function prepareMerchantReward(rng=gameRandom){
  if(S.enemy.merchantReward)return S.enemy.merchantReward;
  S.merchantDefeated=true;
  const pool=availableGoods().filter(canAcquire);
@@ -956,7 +1222,7 @@ const SET_EFFECTS_ENABLED=false;
 function setTier(def,layout=S.layout){return SET_EFFECTS_ENABLED&&def&&connectedSet(def,layout)?(def.faces.every(n=>!faceAvailable(n))?2:1):0}
 function setValue(key){const def=setDefs.find(d=>d.key===key),t=setTier(def);return t?def.values[t-1]:0}
 function setText(def,t){return t?def.desc+def.values[t-1]+def.unit:"비활성"}
-function spendTalisman(k,rng=Math.random){if(hasHeavenly("문곡석")&&!S.heavenlyTalismanUsed){S.heavenlyTalismanUsed=true;if(rng()<.5){add("영부 · 부적을 소모하지 않았습니다.","gold");return false}}if(rng()<setValue("preserve")/100){add("신령강림 · 부적을 소모하지 않았습니다.","gold");return false}S[k]--;S[usedKey(k)]++;add(talismanNames[k]+" −1","gold");return true}
+function spendTalisman(k,rng=gameRandom){if(hasHeavenly("문곡석")&&!S.heavenlyTalismanUsed){S.heavenlyTalismanUsed=true;if(rng()<.5){add("영부 · 부적을 소모하지 않았습니다.","gold");return false}}if(rng()<setValue("preserve")/100){add("신령강림 · 부적을 소모하지 않았습니다.","gold");return false}S[k]--;S[usedKey(k)]++;add(talismanNames[k]+" −1","gold");return true}
 function canSwap(source){return SET_EFFECTS_ENABLED&&(source==="shrine"?S.route[S.slot]==="shrine"&&!S.shrineSwapUsed:source==="village"&&S.route[S.slot]==="village"&&S.souls>=30)}
 function swappedLayout(a,b){const l=S.layout.slice();[l[a],l[b]]=[l[b],l[a]];return l}
 function exchangeFaces(source,a,b){
@@ -980,7 +1246,7 @@ function showEquipment(){
  let content="";
  if(tab===0){
   const rows=[
-   ...cumulativeGrowth().map(r=>({label:r.name+" "+r.value, icon:statIcon(r.name)})),
+   ...cumulativeGrowth().map(r=>({label:r.name+" "+r.value, icon:statIcon(r.icon||r.name)})),
    ...Object.keys(talismanNames).map(k=>({label:talismanNames[k]+" "+combatTalismanCount(k),icon:labelArt(talismanNames[k])})),
    {label:"난이도 "+(S.difficulty==="veryHard"?"매우 어려움":"어려움"),icon:statIcon("설정")},
    ...gemPool.filter(g=>S.gems.includes(g.name)).map(g=>({label:g.name+" +"+S.gems.filter(n=>n===g.name).length,icon:gemImage(g.name)})),
@@ -1013,13 +1279,13 @@ function swapScreen(source){
  const back=()=>source==="shrine"?shrine():engraving();
  if(!canSwap(source)){back();return}
  const cost=source==="shrine"?"무료 · 방문당 1회":"30 혼백";
- locked=false;app.innerHTML='<section class="screen swap-screen">'+playerHeader(floorLabel())+'<h1>주령구 위치 교환</h1><p class="sub">두 면을 선택하거나 면 목록에서 드래그 · '+cost+'</p>'+compactDieHTML(source)+'<button class="action" id="swapBack">돌아간다</button></section>';
+ locked=false;checkpoint("swap",{source});app.innerHTML='<section class="screen swap-screen">'+playerHeader(floorLabel())+'<h1>주령구 위치 교환</h1><p class="sub">두 면을 선택하거나 면 목록에서 드래그 · '+cost+'</p>'+compactDieHTML(source)+'<button class="action" id="swapBack">돌아간다</button></section>';
  mountCompactDie(app.querySelector(".compact-die"),source);$("swapBack").onclick=back
 }
 function confirmSwap(source,a,b){
  const next=swappedLayout(a,b),old=S.layout[a],other=S.layout[b],changes=setDefs.map(d=>({d,from:setTier(d),to:setTier(d,next)})).filter(x=>x.from!==x.to);
  const msg=old+" ↔ "+other+"\n"+(changes.length?changes.map(x=>x.d.name+" · "+["비활성","공명","각성"][x.from]+" → "+["비활성","공명","각성"][x.to]).join("\n"):"세트 효과 변화 없음");
- eventScreen("위치 교환 확인",msg,[{label:"교환한다 · "+(source==="shrine"?"무료":"30 혼백"),disabled:!canSwap(source),run:()=>{if(!exchangeFaces(source,a,b)){swapScreen(source);return}if(source==="shrine")onward("주령구의 "+old+"과(와) "+other+" 위치가 바뀌었습니다.");else engraving(old+" ↔ "+other+" · 위치 교환 완료 · 혼백 −30")}},{label:"다시 선택",run:()=>swapScreen(source,a)},{label:"취소",run:()=>source==="shrine"?shrine():engraving()}],{preview:{layout:next,slot:b}});
+ eventScreen("위치 교환 확인",msg,[{label:"교환한다 · "+(source==="shrine"?"무료":"30 혼백"),disabled:!canSwap(source),run:()=>{if(!exchangeFaces(source,a,b)){swapScreen(source);return}if(source==="shrine")onward("주령구의 "+old+"과(와) "+other+" 위치가 바뀌었습니다.");else engraving(old+" ↔ "+other+" · 위치 교환 완료 · 혼백 −30")}},{label:"다시 선택",run:()=>swapScreen(source,a)},{label:"취소",run:()=>source==="shrine"?shrine():engraving()}],{preview:{layout:next,slot:b},resume:{source,a,b}});
 }
 
 const talismanNames={shield:"호신부",fire:"발화부",poison:"독무부"};
@@ -1028,13 +1294,14 @@ const statusTypes=["중독","화상","출혈","저주","쇠약","혼란"];
 const statusColors={"중독":"#a2b86c","화상":"#e29966","출혈":"#d48a83","저주":"#bd90db","쇠약":"#afabb8","혼란":"#d4b274"};
 function talismanStacks(){return Math.max(1,Math.round(5*(1+S.talismanBonus/100)))}
 function statusHTML(t){return t.statuses.length?'<div class="ailments">'+t.statuses.map(v=>'<span style="color:'+statusColors[v.name]+'">'+statIcon(v.name)+v.name+' '+v.stacks+'</span>').join("")+'</div>':""}
-function applyStatus(t,name,n){if(!statusTypes.includes(name)||t.hp<=0||n<=0)return 0;if(t.immune?.includes(name)){add(t.name+" · "+name+" 면역","gold");return 0}n=Math.floor(n);const cur=t.statuses.find(v=>v.name===name);if(cur)cur.stacks+=n;else t.statuses.push({name,stacks:n});queueBattleEffect(ailmentEffects[name],t===S?"player":"enemy");add((t===S?"화랑":t.name)+" · "+name+" +"+n+"스택",t===S?"bad":"good",name);return n}
+function inflictedStatusStacks(t,name,n){return Math.floor(n)+(t===S.enemy&&["화상","중독","출혈"].includes(name)?S.statusStackBonus:0)}
+function applyStatus(t,name,n){if(!statusTypes.includes(name)||t.hp<=0||n<=0)return 0;if(t.immune?.includes(name)){add(t.name+" · "+name+" 면역","gold");return 0}n=inflictedStatusStacks(t,name,n);const cur=t.statuses.find(v=>v.name===name);if(cur)cur.stacks+=n;else t.statuses.push({name,stacks:n});queueBattleEffect(ailmentEffects[name],t===S?"player":"enemy");add((t===S?"화랑":t.name)+" · "+name+" +"+n+"스택",t===S?"bad":"good",name);return n}
 function tickStatus(t,phase,dotOnly=false){
  for(const v of t.statuses){
   if(t.hp<=0)break;
   if((v.name==="출혈")!==(phase==="action"))continue;
   if(!["중독","화상","출혈"].includes(v.name)){if(!dotOnly)v.stacks--;continue}
-  let damage=Math.round(v.stacks*(v.name==="화상"&&t.burnWeak?1.5:1)*(t===S?heavenlyDamageFactor():1+S.statusDamageBonus/100));
+  let damage=Math.round(v.stacks*(v.name==="화상"&&t.burnWeak?1.5:1)*(t===S?heavenlyDamageFactor():1));
   if(v.name==="화상"){const absorb=Math.min(t.guard||0,damage);t.guard=(t.guard||0)-absorb;damage-=absorb;if(absorb)add("화상 · 보호막 "+absorb+" 흡수","gold")}
   const actual=Math.min(t.hp,damage);t.hp-=actual;v.stacks--;
   if(actual>0){const side=t===S?"player":"enemy";queueBattleEffect(ailmentEffects[v.name],side);queueImpact(side)}
@@ -1066,7 +1333,7 @@ const enemyActionProfiles={
 const enemyActionTypes=["normal","heavy","multi","ability","defend"];
 const enemyActionLabels={normal:"일반 공격",heavy:"강공",multi:"연공",ability:"능력",defend:"방어"};
 function enemyAttackPower(e){return Math.round(e.atk*(1+(e.growth||0)*(S.turn-1))*(e.rage&&e.hp<=e.max*.5?1.3:1))}
-function planEnemyIntent(e,rng=Math.random){
+function planEnemyIntent(e,rng=gameRandom){
  const weights=(enemyActionProfiles[e.name]||[60,20,20,0,0]).slice();
  if(e.lastAction==="heavy"||e.lastAction==="ability")weights[enemyActionTypes.indexOf(e.lastAction)]=0;
  let r=rng()*weights.reduce((a,b)=>a+b,0),type="normal";
@@ -1082,13 +1349,18 @@ function planEnemyIntent(e,rng=Math.random){
  }else intent.ailments=list.filter(a=>rng()<a.chance);
  return intent
 }
-function enemyIntentHTML(e){
- if(!e.intent||e.hp<=0||S.hp<=0)return "";
- const i=e.intent,icon=i.type==="defend"||i.guard?"방어력":i.type==="ability"?"강화":"공격력";
- const detail=i.type==="defend"?" · 사인검 피해 50% 감소":i.guard?" · 보호막 "+i.guard:" "+i.attack+(i.hits>1?" ×"+i.hits:"");
- return '<div class="enemy-intent" data-intent="'+i.type+'" aria-label="다음 적 행동"><span>'+statIcon(icon)+esc("다음 행동 · "+i.label+detail)+'</span>'+i.ailments.map(a=>'<span class="intent-ailment">'+statIcon(a.name)+esc(a.name)+' '+a.stacks+'</span>').join("")+(i.drain&&i.hits?'<span class="intent-ailment">흡수 '+Math.round(i.drain*100)+'%</span>':"")+'</div>'
+function recordEnemyIntent(){
+ const e=S.enemy;if(!e?.intent||e.hp<=0||S.hp<=0||S.logs.some(entry=>entry.intent&&entry.turn===S.turn))return;
+ const i=e.intent;
+ S.logs.push({turn:S.turn,intent:{...i,ailments:i.ailments.map(a=>({...a}))}})
 }
-function enemyInflict(rng=Math.random,damage=1){const list=S.enemy.intent?.ailments??S.enemy.ailment.filter(a=>rng()<a.chance);for(const a of list)if(damage>0||(S.enemy.name==="도깨비불"&&a.name==="화상"))applyStatus(S,a.name,a.stacks)}
+function enemyIntentHTML(i,turn){
+ if(!i)return "";
+ const icon=i.type==="defend"||i.guard?"방어력":i.type==="ability"?"강화":"공격력";
+ const detail=i.type==="defend"?" · 사인검 피해 50% 감소":i.guard?" · 보호막 "+i.guard:" "+i.attack+(i.hits>1?" ×"+i.hits:"");
+ return '<div class="enemy-intent" data-intent="'+i.type+'" aria-label="다음 적 행동"><span>'+statIcon(icon)+esc("턴 "+turn+" · 다음 행동 · "+i.label+detail)+'</span>'+i.ailments.map(a=>'<span class="intent-ailment">'+statIcon(a.name)+esc(a.name)+' '+a.stacks+'</span>').join("")+(i.drain&&i.hits?'<span class="intent-ailment">흡수 '+Math.round(i.drain*100)+'%</span>':"")+'</div>'
+}
+function enemyInflict(rng=gameRandom,damage=1){const list=S.enemy.intent?.ailments??S.enemy.ailment.filter(a=>rng()<a.chance);for(const a of list)if(damage>0||(S.enemy.name==="도깨비불"&&a.name==="화상"))applyStatus(S,a.name,a.stacks)}
 function resolveEnemyAction({evade=false,ward=false,defend=false,vulnerability=0,counter=0,defenseRecovery=0,defenseCounter=null,blockSource="호신부"}={}){
  const e=S.enemy,i=e.intent||planEnemyIntent(e);e.lastAction=i.type;
  if(i.type==="defend"){queueBattleEffect("ward");add(e.name+" · 방어 자세를 취했습니다.","gold","방어력");return}
@@ -1107,7 +1379,7 @@ function resolveEnemyAction({evade=false,ward=false,defend=false,vulnerability=0
    if(resolved.recovered>0){queueBattleEffect("heal","player");add("회생 · 체력 +"+resolved.recovered,"good","회복")}
    if(dmg>0&&S.hp>0&&i.drain){const n=Math.min(e.max-e.hp,Math.round(dmg*i.drain));e.hp+=n;if(n){queueBattleEffect("heal");add(e.name+" · 체력 흡수 +"+n,"bad")}}
   }
-  if(S.hp>0){enemyInflict(Math.random,totalDamage);if(defenseCounter&&totalDamage>0&&e.hp>0){for(let j=0;j<defenseCounter.hits&&e.hp>0;j++){const dealt=hit(attackDamage(totalDamage*defenseCounter.rate+defenseCounter.extra,defenseCounter.ignore??S.armorIgnore));if(dealt>0)queueBattleEffect("counter");add(S.lastFace+" 반격 · "+dealt+" 피해","good","반격")}}}
+  if(S.hp>0){enemyInflict(gameRandom,totalDamage);if(defenseCounter&&totalDamage>0&&e.hp>0){for(let j=0;j<defenseCounter.hits&&e.hp>0;j++){const dealt=hit(attackDamage(totalDamage*defenseCounter.rate+defenseCounter.extra,defenseCounter.ignore??S.armorIgnore));if(dealt>0)queueBattleEffect("counter");add(S.lastFace+" 반격 · "+dealt+" 피해","good","반격")}}}
  }
  const curse=S.statuses.find(v=>v.name==="저주");if(curse){curse.stacks--;S.statuses=S.statuses.filter(v=>v.stacks>0)}
 }
@@ -1120,5 +1392,5 @@ async function battleEnded(token){
 }
 
 
-document.addEventListener("DOMContentLoaded",opening,{once:true});
+document.addEventListener("DOMContentLoaded",boot,{once:true});
 </script><script src="assets/magul/graphics.js?v=korean_ink"></script></body></html>
