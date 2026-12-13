@@ -1038,7 +1038,7 @@ function compactGemHTML(g,count){
   return m?'<div class="compact-gem-row"><span class="compact-effect-label">'+esc(m[1]+m[4])+'</span><span class="compact-effect-values">'+esc(m[2])+' <span class="compact-arrow">→</span> <strong class="good">'+esc(m[3])+'</strong></span></div>':'<p>'+esc(line)+'</p>'
  }).join("");
 }
-const compactHeavenlyDescriptions={"불굴":"체력 30% 이하일 때 받는 피해 20% 감소","철벽":"전투 시작 시 보호막 20 획득","흡혼":"적 처치 시 최대 체력의 5% 회복","영부":"전투마다 첫 부적 사용 시 50% 확률로 소모하지 않음","화인":"사인검 명중 시 화상 2스택 부여","파군일격":"매 전투 3번째 사인검 명중마다 기본 피해의 30% 추가","분쇄":"사인검 명중 시 적 방어력 1 감소 (최소 0)"};
+const compactHeavenlyDescriptions={"불굴":"체력 30% 이하일 때 받는 피해 20% 감소","철벽":"전투 시작 시 보호막 20 획득","흡혼":"적 처치 시 최대 체력의 5% 회복","영부":"전투마다 첫 부적 사용 시 50% 확률로 소모하지 않음","화인":"사인검 명중 시 기본 화상 2스택 부여","파군일격":"전투마다 매 3번째 사인검 명중 시 기본 피해의 30% 추가","분쇄":"사인검 명중 시 적 방어력 1 감소 (최소 0)"};
 function rewardPreviewHTML(c){
  const counts=cardCounts(c),rarity=c.rarity||rewardRarities[0];
  return '<div class="reward-preview-rarity" style="color:'+rarity.color+'">'+rarity.name+'</div><h2 id="rewardPreviewTitle" tabindex="-1" autofocus style="color:'+gemColors[gemPool.indexOf(c.g)]+'">'+esc(c.g.name)+'</h2><div class="reward-preview-gem">'+gemImage(c.g.name,"reward-preview-art")+'<div class="compact-gem-details">'+compactGemHTML(c.g,counts.gem)+'</div></div><div class="reward-preview-heading">주령구 각인</div>'+ (c.faces.length?c.faces.map(n=>'<div class="reward-preview-face"><b>'+esc(n)+'</b>'+compactEffectHTML(n,counts.face)+'</div>').join(""):'<p class="sub">'+(availableFaces().length?'이번 보상에는 각인 강화 없음':'모든 각인 최대 강화')+'</p>')+(c.special?'<div class="reward-preview-special"><b>천명 · '+esc(c.special.name)+'</b><p>'+esc(compactHeavenlyDescriptions[c.special.name]||c.special.desc)+'</p><p class="sub">이번 도전 동안 유지 · 중복 획득 불가</p></div>':'')+(counts.mult===2?'<p class="sub">복제경 · 보석 및 각인 강화 횟수 2배 (천명 효과 제외)</p>':'')+'<div class="reward-preview-buttons"><button type="button" class="action" data-preview-cancel>취소</button><button type="button" class="action primary" data-preview-confirm>선택</button></div>';
@@ -1614,4 +1614,4 @@ async function battleEnded(token){
 
 
 document.addEventListener("DOMContentLoaded",boot,{once:true});
-</script><script src="assets/magul/graphics.js?v=20261213-engraving"></script></body></html>
+</script><script src="assets/magul/graphics.js?v=20261213-compact"></script></body></html>
