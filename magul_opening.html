@@ -654,6 +654,9 @@ body{position:fixed;inset:0}
 .rabbit-nav{min-height:32px;padding:4px 8px;font-size:12px}
 .rabbit-actions .page-nav{margin:0}
 @media(max-height:600px){.rabbit-choices .rabbit-choice{height:clamp(36px,9dvh,52px);font-size:10px;padding:2px}.rabbit-choice>img,.rabbit-choice>svg{max-height:24px;max-width:24px}.rabbit-nav{min-height:27px;padding:3px}.rabbit-actions .page-nav .action,.rabbit-dialogue .page-nav .action{min-height:24px;padding:2px}.rabbit-resources{gap:4px}}
+/* Only the battle log and rabbit merchant dialogue may scroll vertically. */
+.battle-screen>.battle-log-frame{grid-template-rows:minmax(0,1fr)}
+.battle-screen>.battle-log-frame>.combatlog{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#806e4c transparent}
 </style>
 </head>
 <body><main id="app"></main>
@@ -942,30 +945,10 @@ async function chooseFateFace(faces){
  const index=await new Promise(resolve=>{const buttons=Array.from($("fateDiceTray").querySelectorAll("[data-fate-choice]"));let chosen=false;buttons.forEach(b=>{b.disabled=false;b.onclick=()=>{if(chosen)return;chosen=true;buttons.forEach(x=>x.disabled=true);b.classList.add("chosen");resolve(Number(b.dataset.fateChoice))}})});
  if(data){data.faceIndex=index;writeSave(pendingActionSave)}return index
 }
-function paginateBattleLog(){
- const log=$("log"),nav=$("battleLogPages");if(!log||!nav)return;
- const entries=Array.from(log.children);let pages=[],current=[],page=0;
- // Measure actual rendered line wrapping; never leave a partial line at a page edge.
- function measure(preferred=-1){
-  if(!log.isConnected)return;nav.hidden=false;log.replaceChildren();pages=[];current=[];
-  for(const entry of entries){
-   log.appendChild(entry);
-   if(current.length&&log.scrollHeight>log.clientHeight+1){entry.remove();pages.push(current);current=[];log.replaceChildren(entry)}
-   current.push(entry)
-  }
-  if(current.length)pages.push(current);if(!pages.length)pages=[[]];
-  page=preferred<0?pages.length-1:Math.min(preferred,pages.length-1);draw()
- }
- function draw(){
-  log.replaceChildren(...pages[page]);nav.hidden=pages.length<=1;
-  nav.innerHTML='<button type="button" class="action" data-log-prev '+(page===0?"disabled":"")+' aria-label="이전 전투 기록">‹</button><span>전투 기록 '+(page+1)+' / '+pages.length+'</span><button type="button" class="action" data-log-next '+(page===pages.length-1?"disabled":"")+' aria-label="다음 전투 기록">›</button>';
-  nav.querySelector("[data-log-prev]").onclick=()=>{if(page>0){page--;draw()}};
-  nav.querySelector("[data-log-next]").onclick=()=>{if(page<pages.length-1){page++;draw()}};
- }
- measure();
- // Reflow after font loading and viewport changes, preserving the latest page.
- if(typeof ResizeObserver!=="undefined"){let w=log.parentElement.clientWidth,h=log.parentElement.clientHeight;const observer=new ResizeObserver(()=>{if(!log.isConnected){observer.disconnect();return}const nw=log.parentElement.clientWidth,nh=log.parentElement.clientHeight;if(nw!==w||nh!==h){w=nw;h=nh;measure(page===pages.length-1?-1:page)}});observer.observe(log.parentElement);if(typeof MutationObserver!=="undefined"){const cleanup=new MutationObserver(()=>{if(!log.isConnected){observer.disconnect();cleanup.disconnect()}});cleanup.observe(app,{childList:true})}}
- if(document.fonts?.ready)document.fonts.ready.then(()=>{if(log.isConnected)measure(page===pages.length-1?-1:page)})
+function scrollBattleLogToLatest(){
+ const log=$("log");if(!log)return;
+ const scroll=()=>{if(log.isConnected)log.scrollTop=log.scrollHeight};
+ scroll();requestAnimationFrame(scroll);
 }
 // Coordinates are measured from each original square monster asset.
 // [face or visual focal point X%, Y%, zoom relative to portrait width].
@@ -993,10 +976,9 @@ function renderBattle(showEffects=true){
    ${battleHealth(enemy.hp,enemy.max,"enemy-hp")}
   </div>
   <div class="battle-log-frame">
-   <div class="combatlog" id="log" role="log" aria-label="전투 기록" aria-live="polite">
+   <div class="combatlog" id="log" tabindex="0" role="log" aria-label="전투 기록" aria-live="polite">
     ${S.logs.map(entry=>entry.intent?enemyIntentHTML(entry.intent,entry.turn):`<div class="${entry.c}">${statIcon(entry.icon)|| (entry.t.includes("혼백 +")?statIcon("혼백"):"")}${esc(entry.t)}</div>`).join("")}
    </div>
-   <nav id="battleLogPages" class="battle-log-pages" aria-label="전투 기록 페이지"></nav>
   </div>
   <div class="battle-player-info">
    ${battleStatuses(S,"player")}
@@ -1019,7 +1001,7 @@ function renderBattle(showEffects=true){
  bindFateModes();
   app.querySelectorAll("[data-act]").forEach(button=>button.onclick=()=>act(button.dataset.act));
  app.querySelectorAll("[data-battle-status]").forEach(button=>button.onclick=()=>showBattleStatus(button));
- paginateBattleLog();
+ scrollBattleLogToLatest();
  if(showEffects)renderBattleEffects();
 }
 function hit(n){let damage=Math.max(0,Math.round(n));const absorbed=Math.min(S.enemy.guard||0,damage);if(absorbed){S.enemy.guard-=absorbed;damage-=absorbed;queueBattleEffect("ward");add(S.enemy.name+" · 보호막 "+absorbed+" 흡수","bad","보호막")}const amount=Math.min(S.enemy.hp,damage);S.enemy.hp-=amount;if(amount>0)queueImpact("enemy");return amount}
@@ -1587,15 +1569,15 @@ function renderRabbitMerchant(title,body,choices,saved){
  const navigation=indexed.filter(c=>/^(지나친다|떠난다|거래를 마친다|취소|강화 카드 선택)$/.test(c.label));
  const tiles=indexed.filter(c=>!navigation.includes(c));
  const h=viewportHeight(),compact=h<600,per=talk?3:compact?4:6;
- const story=pageChunks(body,h<500?65:h<650?100:155),pages=[];
+ const pages=[];
  for(let i=0;i<tiles.length;i+=per)pages.push(tiles.slice(i,i+per));if(!pages.length)pages.push([]);
- let storyPage=Math.max(0,Math.min(story.length-1,saved?.storyPage||0)),choicePage=Math.max(0,Math.min(pages.length-1,saved?.choicePage||0));
+ let choicePage=Math.max(0,Math.min(pages.length-1,saved?.choicePage||0));let dialogueScroll=0;
  function draw(){
-  checkpoint("event",{title,body,firstChoice:choices[0]?.label||"",storyPage,choicePage,resume:null});
+  checkpoint("event",{title,body,firstChoice:choices[0]?.label||"",storyPage:0,choicePage,resume:null});
   const tile=c=>'<button type="button" class="action rabbit-choice'+(c.disabled?' unavailable':'')+'" data-rabbit-choice="'+c.index+'" aria-label="'+esc(c.label)+'">'+merchantTileIcon(c)+'<span>'+esc(merchantTileName(c))+'</span></button>';
   const nav=c=>'<button type="button" class="action rabbit-nav" data-rabbit-choice="'+c.index+'" '+(c.disabled?'disabled':'')+'>'+esc(c.label)+'</button>';
-  app.innerHTML='<section class="screen battle-screen rabbit-encounter" style="--battle-art:url('+artRoot+'backgrounds/battle/bg_'+bg+'.webp)"><div class="monster-art-slot" data-monster="rabbit_merchant" style="'+monsterFaceFocus(art)+'">'+artwork(art,"monster-art",true)+'<span class="battle-room">'+esc((TEST_MODE?"TEST · ":"")+S.floor+"층 · "+(S.slot+1)+"번째 방")+'</span><h1 class="monster-name">토생원'+(title==="토생원"?"":" <small>"+esc(title)+"</small>")+'</h1><span class="battle-turn">상인</span>'+settingsButton()+'</div><div class="battle-log-frame rabbit-dialogue"><div class="combatlog rabbit-dialogue-copy" aria-label="토생원 대화"><p>'+esc(story[storyPage])+'</p></div>'+pageNav("rabbit-story",storyPage,story.length)+'</div><div class="battle-player-info">'+battleStatuses(S,"player")+'<div class="rabbit-resources">'+battleHealth(S.hp,S.max,"hero-hp")+'<span class="player-souls">'+artwork("items/soul","item-art soul-art")+'혼백 '+S.souls+'</span></div></div><div class="rabbit-actions"><div class="rabbit-choices" style="--rabbit-cols:'+(talk?3:compact?4:3)+'">'+pages[choicePage].map(tile).join("")+'</div>'+pageNav("rabbit-choices",choicePage,pages.length)+navigation.map(nav).join("")+'</div><dialog class="battle-status-dialog" aria-labelledby="battleStatusTitle"><form method="dialog"><h2 id="battleStatusTitle"></h2><p></p><button class="action" autofocus>닫기</button></form></dialog></section>';
-  bindPageNav(app,"rabbit-story",d=>{storyPage+=d;draw()});bindPageNav(app,"rabbit-choices",d=>{choicePage+=d;draw()});
+  app.innerHTML='<section class="screen battle-screen rabbit-encounter" style="--battle-art:url('+artRoot+'backgrounds/battle/bg_'+bg+'.webp)"><div class="monster-art-slot" data-monster="rabbit_merchant" style="'+monsterFaceFocus(art)+'">'+artwork(art,"monster-art",true)+'<span class="battle-room">'+esc((TEST_MODE?"TEST · ":"")+S.floor+"층 · "+(S.slot+1)+"번째 방")+'</span><h1 class="monster-name">토생원'+(title==="토생원"?"":" <small>"+esc(title)+"</small>")+'</h1><span class="battle-turn">상인</span>'+settingsButton()+'</div><div class="battle-log-frame rabbit-dialogue"><div class="combatlog rabbit-dialogue-copy" aria-label="토생원 대화" tabindex="0"><p>'+esc(body)+'</p></div></div><div class="battle-player-info">'+battleStatuses(S,"player")+'<div class="rabbit-resources">'+battleHealth(S.hp,S.max,"hero-hp")+'<span class="player-souls">'+artwork("items/soul","item-art soul-art")+'혼백 '+S.souls+'</span></div></div><div class="rabbit-actions"><div class="rabbit-choices" style="--rabbit-cols:'+(talk?3:compact?4:3)+'">'+pages[choicePage].map(tile).join("")+'</div>'+pageNav("rabbit-choices",choicePage,pages.length)+navigation.map(nav).join("")+'</div><dialog class="battle-status-dialog" aria-labelledby="battleStatusTitle"><form method="dialog"><h2 id="battleStatusTitle"></h2><p></p><button class="action" autofocus>닫기</button></form></dialog></section>';
+  const dialogue=app.querySelector(".rabbit-dialogue-copy");if(dialogue)dialogue.scrollTop=dialogueScroll;bindPageNav(app,"rabbit-choices",d=>{dialogueScroll=dialogue?.scrollTop||0;choicePage+=d;draw()});
   app.querySelectorAll("[data-battle-status]").forEach(b=>b.onclick=()=>showBattleStatus(b));
   app.querySelectorAll("[data-rabbit-choice]").forEach(b=>b.onclick=()=>{
    if(locked||$("villageActionDialog"))return;const c=choices[Number(b.dataset.rabbitChoice)];if(!c)return;
