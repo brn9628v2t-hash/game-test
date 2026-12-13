@@ -911,7 +911,7 @@ function rawFaceGrowthText(n,u){const r=faceRules[n],v=displayedFaceValue(n,u);r
 function faceUpgradeText(n,count=1){return integerEffectText(rawFaceUpgradeText(n,count))}
 function rawFaceUpgradeText(n,count=1){const r=faceRules[n],before=faceBonus(n),after=faceBonus(n,S.up[n]+count),d=after-before;if(d<=0)return "최대 강화";const a=displayedFaceValue(n,before),b=displayedFaceValue(n,after);return (a===null?r[3]+" +"+d+r[2]:r[3]+" "+a+"% → "+b+"%")+(after===faceCap(n)?" · 최대 도달":"")}
 function faceCurrentText(n){return integerEffectText(rawFaceCurrentText(n))}
-function rawFaceCurrentText(n){const r=faceRules[n],u=faceBonus(n),v=displayedFaceValue(n,u);return v===null?r[3]+" +"+u+r[2]+" / "+faceCap(n)+r[2]:r[3]+" "+v+"% · "+(u===faceCap(n)?"최대 강화":"강화 "+S.up[n]+"회")}
+function rawFaceCurrentText(n){const r=faceRules[n],u=faceBonus(n),v=displayedFaceValue(n,u);return v===null?r[3]+" +"+u+r[2]+" / "+faceCap(n)+r[2]:r[3]+" "+v+"% · "+(u===faceCap(n)?"최대 강화":"현재 효과")}
 
 function sample(a,n){let b=a.slice(),r=[];while(r.length<n)r.push(b.splice(Math.floor(gameRandom()*b.length),1)[0]);return r}
 const rewardRarities=[
@@ -962,7 +962,7 @@ function cardGemSummary(g,n){switch(g.name){case "탐랑석":return n?"최대 �
 const rewardGemLabels={"탐랑석":"최대 체력 강화","거문석":"피해 감소율 강화","녹존석":"혼백 획득 증가","문곡석":"부적 효과 강화","염정석":"상태이상 증가","무곡석":"공격력 강화","파군석":"방어력 무시"};
 function rewardCardHTML(c,i){
  const color=gemColors[gemPool.indexOf(c.g)],rarity=c.rarity||rewardRarities[0],counts=cardCounts(c);
- const engravings=c.faces.length?c.faces.map(n=>'<span class="reward-engraving"><b>'+esc(n)+' +'+Math.min(counts.face,Math.ceil(faceCap(n)/faceRules[n][0])-S.up[n])+'</b></span>').join(""):'<span class="reward-engraving no-engraving"><b>강화 없음</b></span>';
+ const engravings=c.faces.length?c.faces.map(n=>'<span class="reward-engraving"><b>'+esc(n)+'</b></span>').join(""):'<span class="reward-engraving no-engraving"><b>강화 없음</b></span>';
  return '<button type="button" class="reward reward-card rarity-'+rarity.id+'" aria-haspopup="dialog" style="--gem-color:'+color+';--rarity-color:'+rarity.color+'" data-card="'+i+'"><span class="reward-rarity">'+rarity.name+'</span><strong>'+esc(c.g.name)+' +'+counts.gem+'</strong><span class="reward-gem-mark" aria-hidden="true">'+gemImage(c.g.name,"reward-gem-art")+'</span><span class="reward-gem-effect">'+esc(cardGemSummary(c.g,counts.gem))+'</span><span class="reward-engravings"><span class="reward-engraving-label">주령구 각인</span>'+engravings+'</span><span class="reward-special">'+(c.special?esc(c.special.name):'')+'</span></button>'
 }
 function rewardGemPreview(g,count=1){
@@ -983,7 +983,7 @@ function rewardFacePreview(n,count=1){
 }
 function rewardPreviewHTML(c){
  const counts=cardCounts(c),level=S.gems.filter(n=>n===c.g.name).length,rarity=c.rarity||rewardRarities[0];
- return '<div class="reward-preview-rarity" style="color:'+rarity.color+'">'+rarity.name+'</div><h2 id="rewardPreviewTitle" tabindex="-1" autofocus style="color:'+gemColors[gemPool.indexOf(c.g)]+'">'+esc(c.g.name)+'</h2><div class="reward-preview-gem">'+gemImage(c.g.name,"reward-preview-art")+'<div><span class="sub">강화 +'+level+' → +'+(level+counts.gem)+'</span><p class="good">'+esc(rewardGemPreview(c.g,counts.gem))+'</p></div></div><div class="reward-preview-heading">주령구 각인</div>'+ (c.faces.length?c.faces.map(n=>{const p=rewardFacePreview(n,counts.face);return '<div class="reward-preview-face"><b>'+esc(n)+' +'+S.up[n]+' → +'+Math.min(Math.ceil(faceCap(n)/faceRules[n][0]),S.up[n]+counts.face)+'</b><p class="good">'+esc(p.change)+'</p><p class="sub">'+esc(p.effect)+'</p></div>'}).join(""):'<p class="sub">'+(availableFaces().length?'이번 보상에는 각인 강화 없음':'모든 각인 최대 강화')+'</p>')+(c.special?'<div class="reward-preview-special"><b>천명 · '+esc(c.special.name)+'</b><p>'+esc(c.special.desc)+'</p><p class="sub">이번 도전 동안 유지 · 중복 획득 불가</p></div>':'')+(counts.mult===2?'<p class="sub">복제경 · 보석 및 각인 강화 횟수 2배 (천명 효과 제외)</p>':'')+'<div class="reward-preview-buttons"><button type="button" class="action" data-preview-cancel>취소</button><button type="button" class="action primary" data-preview-confirm>선택</button></div>';
+ return '<div class="reward-preview-rarity" style="color:'+rarity.color+'">'+rarity.name+'</div><h2 id="rewardPreviewTitle" tabindex="-1" autofocus style="color:'+gemColors[gemPool.indexOf(c.g)]+'">'+esc(c.g.name)+'</h2><div class="reward-preview-gem">'+gemImage(c.g.name,"reward-preview-art")+'<div><span class="sub">강화 +'+level+' → +'+(level+counts.gem)+'</span><p class="good">'+esc(rewardGemPreview(c.g,counts.gem))+'</p></div></div><div class="reward-preview-heading">주령구 각인</div>'+ (c.faces.length?c.faces.map(n=>{const p=rewardFacePreview(n,counts.face);return '<div class="reward-preview-face"><b>'+esc(n)+'</b><p class="sub">기본 효과: '+esc(faceEffectDescription(n,0))+'</p><p>현재 효과: '+esc(faceEffectDescription(n,faceBonus(n)))+'</p><p class="good">강화 후 효과: '+esc(p.effect)+'</p></div>'}).join(""):'<p class="sub">'+(availableFaces().length?'이번 보상에는 각인 강화 없음':'모든 각인 최대 강화')+'</p>')+(c.special?'<div class="reward-preview-special"><b>천명 · '+esc(c.special.name)+'</b><p>'+esc(c.special.desc)+'</p><p class="sub">이번 도전 동안 유지 · 중복 획득 불가</p></div>':'')+(counts.mult===2?'<p class="sub">복제경 · 보석 및 각인 강화 횟수 2배 (천명 효과 제외)</p>':'')+'<div class="reward-preview-buttons"><button type="button" class="action" data-preview-cancel>취소</button><button type="button" class="action primary" data-preview-confirm>선택</button></div>';
 }
 function openRewardPreview(c,button,buttons){
  if(locked||$("rewardPreview"))return;
@@ -1062,9 +1062,9 @@ function faceEffectDescription(n,u=0){return "공격: "+attackFaceDescription(n,
 function growthFacePopup(n,trigger){
  if(!faceNames.includes(n))return;
  const old=$("growthFaceDialog");if(old)old.remove();
- const r=faceRules[n],u=faceBonus(n),level=S.up[n];
+ const u=faceBonus(n);
  const dialog=document.createElement("div");dialog.id="growthFaceDialog";dialog.className="growth-face-dialog";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-labelledby","growthFaceTitle");
- dialog.innerHTML='<div class="growth-dialog-panel"><h2 id="growthFaceTitle">'+faceIcon(n)+esc(n)+' <small>+'+level+'</small></h2><div class="growth-dialog-row"><span>기본 효과</span><p>'+esc(faceEffectDescription(n,0))+'</p></div><div class="growth-dialog-row"><span>현재 효과</span><p class="good">'+esc(faceEffectDescription(n,u))+'</p></div><div class="growth-dialog-row"><span>누적 강화</span><p>'+esc(faceGrowthText(n,u))+' · '+level+'회</p></div><div class="growth-dialog-row"><span>다음 강화</span><p>'+esc(faceUpgradeText(n))+'</p></div><p class="sub growth-dialog-note">상태이상 및 기타 보정은 별도 적용됩니다.</p><button type="button" class="action primary" id="closeGrowthFace">닫기</button></div>';
+ dialog.innerHTML='<div class="growth-dialog-panel"><h2 id="growthFaceTitle">'+faceIcon(n)+esc(n)+'</h2><div class="growth-dialog-row"><span>기본 효과</span><p>'+esc(faceEffectDescription(n,0))+'</p></div><div class="growth-dialog-row"><span>현재 효과</span><p class="good">'+esc(faceEffectDescription(n,u))+'</p></div><div class="growth-dialog-row"><span>강화 후 효과</span><p>'+esc(faceAvailable(n)?faceEffectDescription(n,faceBonus(n,S.up[n]+1)):"최대 강화")+'</p></div><p class="sub growth-dialog-note">상태이상 및 기타 보정은 별도 적용됩니다.</p><button type="button" class="action primary" id="closeGrowthFace">닫기</button></div>';
  app.appendChild(dialog);sound("paper");
  const close=()=>{dialog.remove();trigger?.focus()};
  dialog.querySelector("#closeGrowthFace").onclick=close;
@@ -1073,7 +1073,7 @@ function growthFacePopup(n,trigger){
  dialog.querySelector("#closeGrowthFace").focus();
 }
 function cumulativeFaceHTML(){
- return faceNames.map(n=>{const level=S.up[n],bonus=faceBonus(n),unit=faceRules[n][2];return '<button type="button" class="growth-face '+(bonus>0?'grown':'ungrown')+'" data-growth-face="'+esc(n)+'" aria-haspopup="dialog" aria-label="'+esc(integerEffectText(n+" 강화 "+level+"회 · "+(displayedFaceValue(n,bonus)===null?faceRules[n][3]+" +"+bonus+unit:faceRules[n][3]+" "+displayedFaceValue(n,bonus)+"%")+" · 효과 보기"))+'"><span>'+faceIcon(n)+esc(n)+' <b>+'+level+'</b></span></button>'}).join("")
+ return faceNames.map(n=>{const bonus=faceBonus(n),unit=faceRules[n][2];return '<button type="button" class="growth-face '+(bonus>0?'grown':'ungrown')+'" data-growth-face="'+esc(n)+'" aria-haspopup="dialog" aria-label="'+esc(integerEffectText(n+" · "+(displayedFaceValue(n,bonus)===null?faceRules[n][3]+" +"+bonus+unit:faceRules[n][3]+" "+displayedFaceValue(n,bonus)+"%")+" · 효과 보기"))+'"><span>'+faceIcon(n)+esc(n)+'</span></button>'}).join("")
 }
 function showChosen(c,times=1){
  locked=false;checkpoint("chosen",{card:cardToSave(c),times});
@@ -1181,9 +1181,8 @@ function villageTileIcon(c){
 }
 function engravingDialogHTML(n,c){
  const level=S.up[n],before=faceBonus(n),after=faceBonus(n,level+1),maxed=!faceAvailable(n),price=villageFacePrice();
- const nextLevel=maxed?level:Math.min(level+1,Math.ceil(faceCap(n)/faceRules[n][0]));
  const effect=(label,u,cls="")=>'<div class="engraving-effect '+cls+'"><span class="engraving-effect-label">'+label+'</span><p><b>공격</b><span>'+esc(attackFaceDescription(n,u))+'</span></p><p><b>방어</b><span>'+esc(defensePlan(n,u).detail)+'</span></p></div>';
- return '<div class="engraving-dialog-header"><div class="engraving-dialog-art">'+faceIcon(n)+'</div><h2 id="villageActionTitle" tabindex="-1">'+esc(n)+' <small>+'+level+'</small></h2></div><div class="engraving-effect-list">'+effect("기본 효과",0)+effect("현재 효과",before)+effect("강화 후 효과",after,"next-effect")+'</div><div class="engraving-cost"><div><span>강화 단계</span><strong>+'+level+' → +'+nextLevel+'</strong></div><div><span>필요 혼백</span><strong>'+statIcon("혼백")+price+'</strong></div></div>'+(maxed?'<p class="engraving-unavailable">최대 강화에 도달했습니다.</p>':S.souls<price?'<p class="engraving-unavailable">혼백이 부족합니다.</p>':"")+'<div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>강화</button></div>';
+ return '<div class="engraving-dialog-header"><div class="engraving-dialog-art">'+faceIcon(n)+'</div><h2 id="villageActionTitle" tabindex="-1">'+esc(n)+'</h2></div><div class="engraving-effect-list">'+effect("기본 효과",0)+effect("현재 효과",before)+effect("강화 후 효과",after,"next-effect")+'</div><div class="engraving-cost"><div><span>필요 혼백</span><strong>'+statIcon("혼백")+price+'</strong></div></div>'+(maxed?'<p class="engraving-unavailable">최대 강화에 도달했습니다.</p>':S.souls<price?'<p class="engraving-unavailable">혼백이 부족합니다.</p>':"")+'<div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>강화</button></div>';
 }
 function villageActionDialog(c,merchantMode=false){
  if(locked||$("villageActionDialog"))return;
@@ -1559,4 +1558,4 @@ async function battleEnded(token){
 
 
 document.addEventListener("DOMContentLoaded",boot,{once:true});
-</script><script src="assets/magul/graphics.js?v=magul_audio"></script></body></html>
+</script><script src="assets/magul/graphics.js?v=20261213-engraving"></script></body></html>
