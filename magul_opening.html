@@ -637,6 +637,7 @@ body{position:fixed;inset:0}
  transform:translate(var(--face-x,-50%),var(--face-y,-35%));
  transform-origin:center;pointer-events:none;
 }
+.battle-screen .enemy-intent[data-intent="evade"]>span:first-child{color:#a6d3bb}
 </style>
 </head>
 <body><main id="app"></main>
@@ -1049,13 +1050,13 @@ let faces=fateRollFaces(mode);
  const u=faceBonus(face),plan=type==="defend"?defensePlan(face,u):null;
 result.innerHTML=faceIcon(face)+esc(face)+'<div class="roll-action-effect">'+esc(plan?plan.detail:attackFaceDescription(face,u))+'</div>';
 await wait(800);if(token!==epoch)return;overlay.hidden=true;
-let dmg=S.atk,ignore=S.armorIgnore,extra=0,detail="",recovery=0,cleanse=false,restore=false,miss=false;
+let dmg=S.atk,ignore=S.armorIgnore,strikes=1,detail="",recovery=0,cleanse=false,restore=false,miss=false;
 if(plan){if(plan.reduction>0&&!plan.evade&&!plan.ward&&!plan.guard)sound("protect",0.72);defend=plan.reduction;ward=plan.ward;evade=plan.evade;counter=plan.counter;defenseRecovery=plan.recoveryRate;defenseCounter=plan.retaliation;cleanse=plan.cleanse;restore=plan.restore;recovery=plan.recovery;vulnerability=plan.vulnerability;S.guard+=plan.guard;blockSource=ward?"천운":"호신부";detail=plan.detail;S.lastFace=face;S.lastDetail=detail;add("주령구 · "+face+" — "+detail,"gold","방어력")}
 else {
 switch(face){
 case "천운":dmg*=2+u/100;detail="피해 "+(200+u)+"% · 필중";break;
 case "강격":dmg+=10+u;detail="추가 피해 "+(10+u);break;
-case "연격":extra=S.atk*(.5+u/100);detail="추가 공격 피해 "+(50+u)+"%";break;
+case "연격":{strikes=gameRandom()<.5?2:3;const rate=multiStrikeRate(strikes,u);dmg=S.atk*rate;detail="공격력의 "+Math.round(rate*100)+"%로 "+strikes+"회 공격";break}
 case "파갑":ignore=100;dmg+=u;detail="방어력 100% 무시 · 추가 피해 "+u;break;
 case "수호":S.guard+=Math.round(15+u);detail="보호막 +"+Math.round(15+u);break;
 case "회피":evade=true;counter=u;detail="다음 공격 회피 · 반격 "+counter;break;
@@ -1067,22 +1068,22 @@ case "실기":dmg*=1-(50-u)/100;detail="공격 피해 "+(50-u)+"% 감소";break;
 case "액운":vulnerability=(50-u)/100;detail="다음에 받는 피해 "+(50-u)+"% 증가";break;
 case "흉조":dmg*=u/100;miss=u===0;detail=miss?"공격 실패":"기본 공격 피해 "+u+"%";break;
 }
-if(statusCount(S,"혼란")&&gameRandom()<Math.min(.75,statusCount(S,"혼란")*.05)){miss=true;extra=0;detail+=" · 혼란으로 공격 실패"}
+if(statusCount(S,"혼란")&&gameRandom()<Math.min(.75,statusCount(S,"혼란")*.05)){miss=true;detail+=" · 혼란으로 공격 실패"}
 const thirdStrike=++S.heavenlyAttackCount%3===0&&hasHeavenly("무곡석");
  detail=integerEffectText(detail);S.lastFace=face;S.lastDetail=detail;add("주령구 · "+face+" — "+detail,"gold",resultIcons[face]?.[0]);
-if(miss)add("사인검 공격에 실패했습니다.","bad");else {
- const dealt=hit(attackDamage(dmg,ignore));
- if(face==="회생")recovery=Math.round(dealt*(50+u)/100);
- if(dealt>0){
-  const heavy=["천운","강격","파갑"].includes(face);
-  queueBattleEffect(face==="연격"&&S.enemy.hp>0?"double_slash":heavy?"heavy_slash":"slash","enemy",face==="천운"?"critical":undefined);
-  if(heavy)queueImpact("enemy",true);
+let landed=false;
+ if(miss)add("사인검 공격에 실패했습니다.","bad");else{
+  for(let j=0;j<strikes&&S.enemy.hp>0;j++){
+   if(face!=="천운"&&enemyDodgesSword()){add(S.enemy.name+" · "+(strikes>1?"연격 "+(j+1)+"/"+strikes+" 회피":"사인검 공격 회피"),"bad","회피");queueBattleEffect("evade","enemy");continue}
+   landed=true;
+   const dealt=hit(attackDamage(dmg,ignore));
+   if(face==="회생")recovery=Math.round(dealt*(50+u)/100);
+   if(dealt>0){const heavy=["천운","강격","파갑"].includes(face);queueBattleEffect(heavy?"heavy_slash":"slash","enemy",face==="천운"?"critical":undefined);if(heavy)queueImpact("enemy",true)}
+   add(strikes>1?"연격 "+(j+1)+"/"+strikes+" · "+dealt+" 피해":"사인검으로 "+dealt+" 피해를 입혔습니다.","good");
+   if(thirdStrike&&j===0&&dealt>0&&S.enemy.hp>0){const bonus=hit(Math.round(dealt*.3));if(bonus>0){queueBattleEffect("heavy_slash");add("파군일격 · "+bonus+" 추가 피해","gold","공격력")}}
+  }
  }
- add("사인검으로 "+dealt+" 피해를 입혔습니다.","good");
- if(thirdStrike&&dealt>0&&S.enemy.hp>0){const bonus=hit(Math.round(dealt*.3));if(bonus>0){queueBattleEffect("heavy_slash");add("파군일격 · "+bonus+" 추가 피해","gold","공격력")}}
-}
-if(extra>0&&S.enemy.hp>0)add("연격 · "+hit(attackDamage(extra))+" 추가 피해","good");
-if(S.enemy.hp>0){applyFaceAilments(face,!miss);if(!miss)applyHeavenlyOnHit()}
+ if(S.enemy.hp>0){applyFaceAilments(face,landed);if(landed)applyHeavenlyOnHit()}
 }
 if(cleanse&&S.statuses.length){queueBattleEffect("cleanse","player");add("정화 · "+S.statuses.shift().name+" 해제","good","정화")}
 if(face==="수호")queueBattleEffect("ward","player");
@@ -1112,7 +1113,7 @@ const gemPool=[
 ];
 
 const faceRules={
- "천운":[20,200,"%p","공격 피해"],"강격":[3,10,"","추가 피해"],"연격":[10,50,"%p","추가 공격 피해"],"파갑":[5,40,"","추가 피해"],"수호":[5,15,"","보호막"],"회피":[5,40,"","반격 피해"],"회생":[10,50,"%p","피해 비례 회복"],"정화":[5,40,"","체력 회복"],"영응":[10,100,"%p","부적 추가 회복 확률"],"평운":[3,20,"","추가 피해"],"무운":[3,20,"","추가 피해"],"실기":[5,50,"%p","공격 피해 감소"],"액운":[5,50,"%p","받는 피해 증가"],"흉조":[10,100,"%p","기본 공격 피해"]
+ "천운":[20,200,"%p","공격 피해"],"강격":[3,10,"","추가 피해"],"연격":[10,50,"%p","2연격 타격당 피해"],"파갑":[5,40,"","추가 피해"],"수호":[5,15,"","보호막"],"회피":[5,40,"","반격 피해"],"회생":[10,50,"%p","피해 비례 회복"],"정화":[5,40,"","체력 회복"],"영응":[10,100,"%p","부적 추가 회복 확률"],"평운":[3,20,"","추가 피해"],"무운":[3,20,"","추가 피해"],"실기":[5,50,"%p","공격 피해 감소"],"액운":[5,50,"%p","받는 피해 증가"],"흉조":[10,100,"%p","기본 공격 피해"]
 };
 function limitRate(){return S.difficulty==="veryHard"?.5:.75}
 function faceCap(n){return n==="회생"?50:faceRules[n][1]*limitRate()}
@@ -1120,7 +1121,7 @@ function faceBonus(n,level=S.up[n]){return Math.min(faceCap(n),faceRules[n][0]*l
 function faceAvailable(n){return faceNames.includes(n)&&faceBonus(n)<faceCap(n)}
 function availableFaces(){return faceNames.filter(faceAvailable)}
 function upgradeFace(n,count=1){if(!faceAvailable(n))return 0;const before=faceBonus(n);S.up[n]=Math.min(Math.ceil(faceCap(n)/faceRules[n][0]),S.up[n]+count);return faceBonus(n)-before}
-function displayedFaceValue(n,u){switch(n){case "천운":return 200+u;case "연격":return 50+u;case "회생":return 50+u;case "영응":case "흉조":return u;case "실기":case "액운":return 50-u;default:return null}}
+function displayedFaceValue(n,u){switch(n){case "천운":return 200+u;case "연격":return 60+u;case "회생":return 50+u;case "영응":case "흉조":return u;case "실기":case "액운":return 50-u;default:return null}}
 function gemUpgradeCount(g,count=1){const room=g.name==="탐랑석"?Math.ceil((300-S.max)/10):g.name==="파군석"?Math.ceil((75-S.armorIgnore)/10):g.name==="거문석"?Math.ceil((50-S.damageReducePct)/2):g.name==="녹존석"?15-S.gems.filter(n=>n==="녹존석").length:g.name==="문곡석"?Math.ceil((200-S.talismanBonus)/10):g.name==="염정석"?5-S.statusStackBonus:count;return Math.max(0,Math.min(count,room))}
 function gemAvailable(g){return gemPool.includes(g)&&gemUpgradeCount(g)>0}
 function gemUpgradeText(g,count=1){if(g.name==="거문석"){const after=Math.min(50,S.damageReducePct+2*count);return after===S.damageReducePct?"피해 감소 50% · 최대 강화":"피해 감소 "+S.damageReducePct+"% → "+after+"%"}if(g.name==="탐랑석"){const after=S.max+Math.max(0,Math.min(300-S.max,10*count));return after===S.max?"최대 체력 강화 한계 도달":"최대 체력 "+S.max+" → "+after}if(g.name==="문곡석"){const after=Math.min(200,S.talismanBonus+10*count);return after===S.talismanBonus?"부적 효과 300% · 최대 강화":"부적 효과 "+(100+S.talismanBonus)+"% → "+(100+after)+"%"}if(g.name==="염정석"){const after=Math.min(5,S.statusStackBonus+count);return after===S.statusStackBonus?"상태이상 +5스택 · 최대 강화":"상태이상 +"+S.statusStackBonus+" → +"+after+"스택"}if(g.name==="녹존석"){const before=2*S.gems.filter(n=>n==="녹존석").length,after=Math.min(30,before+2*count);return before===after?"추가 혼백 +30 · 최대 강화":"적 처치 시 추가 혼백 "+before+" → "+after}if(g.name==="무곡석")return "사인검 공격력 "+S.atk+" → "+(S.atk+3*count);if(g.name==="파군석"){const before=S.armorIgnore,after=Math.min(75,before+10*count);return before===after?"방어력 무시 75% · 최대 강화":"방어력 무시 "+before+"% → "+after+"%"}return g.desc}
@@ -1206,7 +1207,7 @@ function compactFaceData(n,u){
  switch(n){
  case "천운":return {base:"공격 필중 · 방어 시 피해 완전 차단",rows:[r("공격","공격 피해",200+u,"%")]};
  case "강격":return {base:"공격 명중 시 출혈 2스택",rows:[r("공격","추가 피해",10+u),r("방어","받은 피해 비례 반격",100+u,"%")]};
- case "연격":return {base:"추가 공격 1회 · 출혈 1스택 / 방어 시 2회 반격",rows:[r("공격","추가 공격 피해",50+u,"%"),r("방어","반격당 피해 비율",50+u,"%")]};
+ case "연격":return {base:"약한 공격 2~3회 · 명중 시 출혈 1스택 / 방어 시 2회 반격",rows:[r("공격","2회 타격당 피해",60+u,"%"),r("공격","3회 타격당 피해",Math.round(multiStrikeRate(3,u)*100),"%"),r("방어","반격당 피해 비율",50+u,"%")]};
  case "파갑":return {base:"공격·반격 시 방어력 무시 · 공격 명중 시 출혈 3스택",rows:[r("공격","추가 피해",u),r("방어","반격 추가 피해",u)]};
  case "수호":return {base:"공격 또는 방어 후 보호막 획득",rows:[r("공통","보호막",Math.round(15+u))]};
  case "회피":return {base:"적 공격 1회 회피 후 반격",rows:[r("공통","반격 피해",u)]};
@@ -1303,7 +1304,7 @@ function rawAttackFaceDescription(n,u=0){
  switch(n){
  case "천운":return "기본 공격 피해 "+(200+u)+"% · 필중 효과";
  case "강격":return "기본 공격에 추가 피해 "+(10+u)+" · 명중 시 기본 출혈 2스택 (염정석 보너스 별도)";
- case "연격":return "기본 공격 후 공격력의 "+(50+u)+"%로 추가 공격 · 명중 시 기본 출혈 1스택 (염정석 보너스 별도)";
+ case "연격":return "공격력의 "+(60+u)+"%로 2회 또는 "+Math.round(multiStrikeRate(3,u)*100)+"%로 3회 공격 · 명중 시 기본 출혈 1스택 (염정석 보너스 별도)";
  case "파갑":return "적 방어력 100% 무시 · 추가 피해 "+u+" · 명중 시 기본 출혈 3스택 (염정석 보너스 별도)";
  case "수호":return "기본 공격 및 보호막 "+Math.round(15+u)+" 획득";
  case "회피":return "기본 공격 · 다음 적 공격 1회 회피 · 반격 피해 "+u;
@@ -1855,17 +1856,20 @@ const enemyActionProfiles={
  "길달":[30,20,20,20,10],"지귀":[30,25,10,30,5],"귀왕":[25,25,15,30,5],"백골장군":[25,30,15,15,15],
  "라후":[25,35,15,20,5],"아수라":[25,30,30,10,5],"이무기":[25,35,15,20,5],"토생원":[35,25,25,10,5]
 };
-const enemyActionTypes=["normal","heavy","multi","ability","defend"];
-const enemyActionLabels={normal:"일반 공격",heavy:"강공",multi:"연공",ability:"능력",defend:"방어"};
+function multiStrikeRate(hits,bonus=0){return (1.2+bonus/50)/hits}
+function enemyDodgesSword(rng=gameRandom){return S.enemy?.intent?.type==="evade"&&rng()<.5}
+const enemyEvasionWeights={"서생원":20,"성성이":15,"인면조":20,"불여우":25,"구미호":25,"어둑시니":20,"처녀귀신":15,"타락한 화랑":15,"나찰":10,"길달":15,"토생원":20};
+const enemyActionTypes=["normal","heavy","multi","ability","defend","evade"];
+const enemyActionLabels={normal:"일반 공격",heavy:"강공",multi:"연공",ability:"능력",defend:"방어",evade:"회피"};
 function enemyAttackPower(e){return Math.round(e.atk*(1+(e.growth||0)*(S.turn-1))*(e.rage&&e.hp<=e.max*.5?1.3:1))}
 function planEnemyIntent(e,rng=gameRandom){
- const weights=(enemyActionProfiles[e.name]||[60,20,20,0,0]).slice();
+ const weights=(enemyActionProfiles[e.name]||[60,20,20,0,0]).slice();const dodge=enemyEvasionWeights[e.name]??5;weights[0]=Math.max(0,weights[0]-dodge);weights.push(dodge);if(e.lastAction==="evade"){weights[0]+=weights[5];weights[5]=0}
  if(e.lastAction==="heavy"||e.lastAction==="ability")weights[enemyActionTypes.indexOf(e.lastAction)]=0;
  let r=rng()*weights.reduce((a,b)=>a+b,0),type="normal";
  for(let j=0;j<weights.length;j++){r-=weights[j];if(r<0){type=enemyActionTypes[j];break}}
- const atk=enemyAttackPower(e),list=e.ailment||[];
- const intent={type,attack:type==="heavy"?Math.max(1,Math.round(atk*1.6)):type==="multi"?Math.max(1,Math.round(atk*.6)):type==="defend"?0:atk,hits:type==="multi"?2:type==="defend"?0:1,ailments:[],drain:e.drain||0,guard:0,label:enemyActionLabels[type]};
- if(type==="defend")return intent;
+ const atk=enemyAttackPower(e),list=e.ailment||[],hits=type==="multi"?(rng()<.5?2:3):["defend","evade"].includes(type)?0:1;
+ const intent={type,attack:type==="heavy"?Math.max(1,Math.round(atk*1.6)):type==="multi"?Math.max(1,Math.round(atk*multiStrikeRate(hits))):["defend","evade"].includes(type)?0:atk,hits,ailments:[],drain:e.drain||0,guard:0,label:enemyActionLabels[type]};
+ if(type==="defend"||type==="evade")return intent;
  if(type==="ability"){
   if(e.name==="불가사리"){intent.attack=0;intent.hits=0;intent.guard=Math.max(10,Math.round(atk*.75));intent.label="능력 · 철갑";return intent}
   if(e.drain){intent.drain=e.drain*2;intent.label="능력 · 체력 흡수"}
@@ -1881,13 +1885,14 @@ function recordEnemyIntent(){
 }
 function enemyIntentHTML(i,turn){
  if(!i)return "";
- const icon=i.type==="defend"||i.guard?"방어력":i.type==="ability"?"강화":"공격력";
- const detail=i.type==="defend"?" · 사인검 피해 50% 감소":i.guard?" · 보호막 "+i.guard:" "+i.attack+(i.hits>1?" ×"+i.hits:"");
+ const icon=i.type==="evade"?"회피":i.type==="defend"||i.guard?"방어력":i.type==="ability"?"강화":"공격력";
+ const detail=i.type==="evade"?" · 사인검 타격당 50% 회피":i.type==="defend"?" · 사인검 피해 50% 감소":i.guard?" · 보호막 "+i.guard:" "+i.attack+(i.hits>1?" ×"+i.hits:"");
  return '<div class="enemy-intent" data-intent="'+i.type+'" aria-label="다음 적 행동"><span>'+statIcon(icon)+esc("턴 "+turn+" · 다음 행동 · "+i.label+detail)+'</span>'+i.ailments.map(a=>'<span class="intent-ailment">'+statIcon(a.name)+esc(a.name)+' '+a.stacks+'</span>').join("")+(i.drain&&i.hits?'<span class="intent-ailment">흡수 '+Math.round(i.drain*100)+'%</span>':"")+'</div>'
 }
 function enemyInflict(rng=gameRandom,damage=1){const list=S.enemy.intent?.ailments??S.enemy.ailment.filter(a=>rng()<a.chance);for(const a of list)if(damage>0||(S.enemy.name==="도깨비불"&&a.name==="화상"))applyStatus(S,a.name,a.stacks)}
 function resolveEnemyAction({evade=false,ward=false,defend=false,vulnerability=0,counter=0,defenseRecovery=0,defenseCounter=null,blockSource="호신부"}={}){
  const e=S.enemy,i=e.intent||planEnemyIntent(e);e.lastAction=i.type;
+ if(i.type==="evade"){add(e.name+" · 회피에 집중했습니다.","gold","회피");return}
  if(i.type==="defend"){queueBattleEffect("ward");add(e.name+" · 방어 자세를 취했습니다.","gold","방어력");return}
  if(i.guard){e.guard=Math.max(e.guard||0,i.guard);queueBattleEffect("ward");add(e.name+" · 철갑 보호막 "+e.guard,"bad","보호막");return}
  let totalDamage=0;
