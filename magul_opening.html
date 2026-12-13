@@ -668,7 +668,8 @@ body{position:fixed;inset:0}
 }
 /* Reduce these two portraits after responsive size clamping. */
 #app>.battle-screen .monster-art-slot[data-monster="madman"],
-#app>.battle-screen .monster-art-slot[data-monster="white_eared_ape"]{--individual-portrait-scale:.65}
+#app>.battle-screen .monster-art-slot[data-monster="white_eared_ape"],
+#app>.battle-screen .monster-art-slot[data-monster="rat_scholar"]{--individual-portrait-scale:.65}
 #app>.battle-screen .monster-art-slot::before{content:"";position:absolute;z-index:2;left:var(--portrait-left-inset);right:var(--portrait-right-inset);top:calc(var(--portrait-header) - 4px);height:1px;background:linear-gradient(90deg,#aa8b5d60,#aa8b5d22 70%,transparent);pointer-events:none}
 #app>.battle-screen:not(.rabbit-encounter) .combatlog>div{padding-block:4px;border-bottom:1px solid #b49b7330}
 #app>.battle-screen:not(.rabbit-encounter) .combatlog>div:last-child{border-bottom:0}
