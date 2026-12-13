@@ -574,10 +574,13 @@ body{position:fixed;inset:0}
 #opening,#app>.screen{width:100%;max-width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
 #app>.screen>*{min-width:0;max-width:100%}
 #app>.battle-screen{--battle-inset:clamp(8px,3vw,16px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.3fr) minmax(70px,1fr) auto auto;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(var(--battle-inset),env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(var(--battle-inset),env(safe-area-inset-left));align-content:stretch}
-#app>.battle-screen .monster-art-slot{margin-inline:0;width:100%;max-width:100%;min-height:0}
-.battle-screen .monster-art-slot .monster-name{left:8px}
-.battle-screen .monster-art-slot .battle-room{left:8px}
-.battle-screen .monster-art-slot .enemy-hp,.battle-screen .monster-art-slot .battle-enemy-info{left:4px;right:4px}
+#app>.battle-screen{--portrait-left-inset:max(var(--battle-inset),env(safe-area-inset-left));--portrait-right-inset:max(var(--battle-inset),env(safe-area-inset-right))}
+#app>.battle-screen .monster-art-slot{margin-left:calc(0px - var(--portrait-left-inset));margin-right:calc(0px - var(--portrait-right-inset));width:calc(100% + var(--portrait-left-inset) + var(--portrait-right-inset));max-width:none;min-height:0}
+.battle-screen .monster-art-slot .monster-name{left:calc(8px + var(--portrait-left-inset))}
+.battle-screen .monster-art-slot .battle-room{left:calc(8px + var(--portrait-left-inset))}
+.battle-screen .monster-art-slot .enemy-hp,.battle-screen .monster-art-slot .battle-enemy-info{left:calc(4px + var(--portrait-left-inset));right:calc(4px + var(--portrait-right-inset))}
+.battle-screen .monster-art-slot>.game-settings-button{right:calc(20px + var(--portrait-right-inset))}
+.battle-screen .monster-art-slot .battle-turn{right:calc(58px + var(--portrait-right-inset))}
 .battle-screen .battle-player-info{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;min-width:0}
 .battle-screen .battle-health,.battle-screen .hero-hp{min-width:0;max-width:100%}
 .battle-screen .combat-actions{grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:100%;min-width:0;gap:4px}
@@ -627,8 +630,8 @@ body{position:fixed;inset:0}
 #app>.battle-screen .monster-art-slot{container-type:size}
 #app>.battle-screen .monster-art-slot .monster-art{
  left:50%;top:46%;bottom:auto;
- width:calc(80% * var(--face-zoom,1.3));
- width:clamp(96cqh,calc(80cqw * var(--face-zoom,1.3)),168cqh);
+ width:calc((100% - var(--portrait-left-inset) - var(--portrait-right-inset)) * .8 * var(--face-zoom,1.3));
+ width:clamp(96cqh,calc((100cqw - var(--portrait-left-inset) - var(--portrait-right-inset)) * .8 * var(--face-zoom,1.3)),168cqh);
  height:auto;max-width:none;max-height:none;aspect-ratio:1/1;
  object-fit:contain;object-position:center center;
  transform:translate(var(--face-x,-50%),var(--face-y,-35%));
