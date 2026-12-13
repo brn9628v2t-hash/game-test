@@ -146,7 +146,7 @@ function mountDiePanel(root, editor) {
     selected = i;
     const name = draft[i];
     const adjacent = neighbors[i].map(j => `${j+1}번 ${draft[j]}`).join(" · ");
-    detail.textContent = `${name} · 기본 효과: ${faceEffectDescription(name,0)} · 현재 효과: ${faceEffectDescription(name,faceBonus(name))} · 강화 후 효과: ${faceAvailable(name)?faceEffectDescription(name,faceBonus(name,S.up[name]+1)):"최대 강화"}${editor?" · 위치 "+(i+1)+"번 · 인접: "+adjacent:""}`;
+    detail.textContent = `${name} · ${compactEffectText(name)}${editor?" · 위치 "+(i+1)+"번 · 인접: "+adjacent:""}`;
     draw();
   }
   [...views,net].forEach(svg => svg.addEventListener("click",e => {
