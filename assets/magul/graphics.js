@@ -64,8 +64,7 @@ function dieFace(svg,layout,i,matrix,light,selected) {
       <polygon points="${path}" fill="#272019"/>
       <image href="${texture}" x="-1.6" y="-1.6" width="3.2" height="3.2" preserveAspectRatio="none"/>
       <polygon points="${path}" fill="#090705" opacity="${.58*(1-light)}"/>
-      <text y=".30" class="face-name">${esc(name)}</text>
-      <text y=".65" class="face-level">${i+1} · +${S.up[name]}</text>
+      <text y=".18" class="face-name">${esc(name)}</text>
     </g><polygon points="${path}" fill="none" stroke="${edge}" stroke-width=".035"/>
   </g>`;
 }
@@ -134,7 +133,7 @@ function mountDiePanel(root, editor) {
       b.setAttribute("aria-pressed",String(i === selected));
       const name = draft[i];
       b.innerHTML = artwork("faces/"+faceIds[faceNames.indexOf(name)],"item-art")
-        + `<span>${i+1} · ${esc(name)} +${S.up[name]}</span>`
+        + `<span>${esc(name)}</span>`
         + (editor ? '<span class="face-drag-handle" aria-hidden="true">⠿</span>' : "");
     });
     if (save) save.disabled = !pair;
@@ -147,7 +146,7 @@ function mountDiePanel(root, editor) {
     selected = i;
     const name = draft[i];
     const adjacent = neighbors[i].map(j => `${j+1}번 ${draft[j]}`).join(" · ");
-    detail.textContent = `${i+1}번 ${name} +${S.up[name]} · ${faceEffects[faceNames.indexOf(name)]} · ${faceCurrentText(name)} · 인접: ${adjacent}`;
+    detail.textContent = `${name} · ${compactEffectText(name)}${editor?" · 위치 "+(i+1)+"번 · 인접: "+adjacent:""}`;
     draw();
   }
   [...views,net].forEach(svg => svg.addEventListener("click",e => {
@@ -386,15 +385,30 @@ function prepareBattleEffects() {
   for (const id of battleEffectFiles) new Image().src = artRoot+"effects/"+id+".webp";
 }
 
-function queueBattleEffect(id, side = "enemy") {
-  if (id) pendingBattleEffects.set(side+":"+id,{id,side});
+const battleSounds = {
+  slash: "sword", double_slash: "sword", heavy_slash: "impact", counter: "sword",
+  ward: "protect", evade: "evade", heal: "restore", cleanse: "restore",
+  soul_absorb: "spirit", talisman_seal: "talisman"
+};
+
+function queueBattleEffect(id, side = "enemy", cue = battleSounds[id]) {
+  if (!id) return;
+  const key = side+":"+id;
+  if (pendingBattleEffects.get(key)?.cue !== "critical") pendingBattleEffects.set(key,{id,side,cue});
 }
 
 function renderBattleEffects() {
   const layer = app.querySelector(".battle-effects");
   if (!layer) return;
   let step = 0;
-  for (const {id,side} of pendingBattleEffects.values()) {
+  for (const {id,side,cue} of pendingBattleEffects.values()) {
+    if (cue && !(id === "slash" && side === "player")) {
+      sound(cue, id === "heavy_slash" ? 1 : 0.83);
+      if (id === "double_slash") {
+        const turn = epoch;
+        setTimeout(() => { if (turn === epoch) sound("sword", 0.62, 1.06); }, 125);
+      }
+    }
     const effect = new Image();
     effect.alt = "";
     effect.className = "battle-fx fx-"+side+" fx-"+id;
@@ -457,6 +471,7 @@ function showBattleStatus(button) {
     ?"몬스터에게 적용된 스택입니다. 이 상태의 공격·피격 보정은 플레이어에게 적용되며, 몬스터의 스택은 턴 진행에 따라 줄어듭니다."
     :battleStatusDetails[name];
   dialog.showModal();
+  sound("paper");
 }
 
 const pendingImpact = new Map();
@@ -467,6 +482,7 @@ function showBattleImpact(battle) {
   for(const [side,heavy] of pendingImpact){
     const node=side==="player"?battle:battle.querySelector(".monster-art");
     if(!node)continue;
+    if (side === "player") sound("impact", heavy ? 1 : 0.76, heavy ? 0.93 : 1);
     const impact=side==="player"?"hit-player":"hit-monster";
     node.classList.add(impact);
     if(heavy)node.classList.add("heavy-hit");
