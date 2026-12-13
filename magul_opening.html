@@ -612,6 +612,18 @@ body{position:fixed;inset:0}
 .test-menu .action{min-height:38px;padding:6px}
 .test-menu label{margin-top:0}
 @media(max-height:600px){#app>.battle-screen{grid-template-rows:minmax(0,1fr) minmax(72px,1fr) auto auto;gap:4px}.battle-screen .combat-actions .action{aspect-ratio:auto;height:clamp(36px,10dvh,58px)}.battle-screen .battle-health{height:20px}.battle-screen .fate-mode{min-height:27px}.battle-log-pages .action{height:24px;min-height:24px}.battle-screen .battle-status-row{min-height:22px}.battle-screen .battle-status-row .battle-status-badge{min-width:28px;height:22px;font-size:10px}.battle-screen .battle-status-row .battle-status-badge .stat-icon{width:14px;height:14px}#app>.test-menu{gap:3px}.test-menu .sub{font-size:11px;line-height:1.2}.test-menu label{font-size:11px}.test-menu select,.test-menu input,.test-menu .action{min-height:30px;padding:3px 5px;font-size:12px}}
+/* Compact settings tabs keep progression and permanent growth readable without scrolling. */
+.game-settings-dialog[open]{overflow:hidden;gap:9px;padding:12px;max-width:calc(100% - 20px)}
+.game-settings-dialog[open] [hidden]{display:none!important}
+.settings-page-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:4px}
+.settings-page-tabs .action{min-height:30px;padding:3px;font-size:11px;line-height:1.25;white-space:normal}
+.settings-page-tabs .action[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.game-settings-dialog .game-audio-settings{gap:6px}
+.game-settings-dialog .game-audio-settings fieldset{min-width:0;padding:4px 7px}
+.game-settings-dialog .game-audio-settings label{min-height:28px;font-size:12px}
+.game-settings-dialog .legacy-record-rows{margin-top:0}
+.game-settings-dialog .legacy-record-rows>div{font-size:12px}
+@media(max-height:520px){.game-settings-dialog[open]{gap:5px;padding:8px;font-size:12px}.game-settings-dialog h2{font-size:17px}.game-settings-dialog .game-audio-settings label{min-height:22px}.game-settings-dialog .game-audio-settings .audio-credit{font-size:10px}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -833,6 +845,17 @@ function grantSouls(){if(hasHeavenly("녹존석")){const n=heal(Math.round(S.max
 function settingsButton(){
  return '<button type="button" class="game-settings-button" data-game-settings aria-label="설정" title="설정" aria-haspopup="dialog"'+(locked?' disabled':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l1.6 2.3 2.7.7 2.6-1 1.6 2.8-2.1 1.9v3l2.1 1.9-1.6 2.8-2.7-1-2.6.8L12 20l-1.6-2.3-2.7-.8-2.6 1-1.6-2.8 2.1-1.9v-3L3.5 8.3l1.6-2.8 2.6 1 2.7-.7z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3.1"/></svg></button>';
 }
+function paginateSettings(dialog){
+ const audio=dialog.querySelector(".game-audio-settings"),legacy=dialog.querySelector(".legacy-record"),description=dialog.querySelector("p"),actions=dialog.querySelector(".game-settings-actions"),test=dialog.querySelector("[data-settings-test]");
+ const title=dialog.querySelector("h2"),tabs=document.createElement("div");tabs.className="settings-page-tabs";
+ const parts=[{name:"진행",nodes:[description,actions,test].filter(Boolean)}];
+ if(audio)parts.push({name:"소리",nodes:[audio]});
+ if(legacy){const rows=Array.from(legacy.querySelectorAll(".legacy-record-rows>div"));const legacyTitle=document.createElement("p");legacyTitle.className="sub";legacyTitle.textContent="화랑패 · 영구 성장";const per=viewportHeight()<520?2:3;const chunks=[];for(let i=0;i<rows.length;i+=per){const block=document.createElement("div");block.className="legacy-record-rows";block.append(...rows.slice(i,i+per));dialog.append(block);chunks.push(block)}
+ legacy.remove();dialog.append(legacyTitle);chunks.forEach((block,i)=>parts.push({name:"성장 "+(i+1),nodes:[legacyTitle,block]}))}
+ title.after(tabs);const all=[...new Set(parts.flatMap(p=>p.nodes))];
+ function draw(i){for(const node of all)node.hidden=!parts[i].nodes.includes(node);tabs.innerHTML=parts.map((p,j)=>'<button type="button" class="action" aria-pressed="'+(i===j)+'" data-settings-page="'+j+'">'+esc(p.name)+'</button>').join("");tabs.querySelectorAll("[data-settings-page]").forEach(b=>b.onclick=()=>draw(Number(b.dataset.settingsPage)))}
+ draw(0)
+}
 function openGameSettings(trigger){
  if(locked||$("gameSettingsDialog"))return;
  const dialog=document.createElement("dialog");dialog.id="gameSettingsDialog";dialog.className="game-settings-dialog";dialog.setAttribute("aria-labelledby","gameSettingsTitle");
@@ -850,7 +873,7 @@ function openGameSettings(trigger){
   if(leaving||locked)return;
   leaving=true;dialog.close();opening();
  };
- dialog.showModal();sound("paper");
+ dialog.showModal();paginateSettings(dialog);sound("paper");
 }
 app.addEventListener("click",e=>{const b=e.target.closest?.("[data-game-settings]");if(b&&!b.disabled)openGameSettings(b)});
 function playerHeader(label,right=""){if(TEST_MODE)label="TEST · "+label;return '<header class="head player-head"><div class="head-line"><span>'+esc(label)+'</span>'+(right?'<span>'+esc(right)+'</span>':"")+settingsButton()+'</div><div class="player-resources"><div class="player-health"><div class="meter player-hp"><i style="width:'+meter(S.hp,S.max)+'%"></i><span><b class="health-label">'+statIcon("체력")+'체력 '+S.hp+' / '+S.max+'</b></span></div></div><span class="player-souls">'+artwork("items/soul","item-art soul-art")+'혼백 '+S.souls+'</span></div>'+(S.guard&&S.enemy?.hp>0?'<div class="status">'+statIcon("보호막")+'수호 · 보호막 '+S.guard+'</div>':"")+'</header>'}
