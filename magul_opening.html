@@ -450,6 +450,24 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .engraving-action-dialog .engraving-unavailable{color:var(--red);font-size:12px;text-align:center}
 .engraving-action-dialog .reward-preview-buttons .action{min-height:44px;font-size:15px}
 @media(max-height:550px){.engraving-action-dialog[open]{gap:6px}.engraving-dialog-art{width:60px}.engraving-effect-list{gap:5px}.engraving-effect{padding-top:5px}.engraving-effect p{font-size:12px}.engraving-cost{padding:5px 0}}
+
+/* Settings: a compact top-right button and a deliberate return-to-title action. */
+.game-settings-button{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;min-width:0;min-height:0;padding:4px;border:0;border-radius:4px;background:transparent;color:var(--gold);cursor:pointer}
+.game-settings-button svg{width:100%;height:100%;filter:drop-shadow(0 1px 2px #000)}
+.game-settings-button:active{background:#3a2b1d}
+.player-head .head-line{min-width:0;gap:6px}
+.player-head .head-line>span:first-child{flex:1;min-width:0}
+.player-head .head-line>.game-settings-button{margin-left:auto}
+.battle-screen .monster-art-slot>.game-settings-button{position:absolute;top:0;right:20px;z-index:8;color:#e8ddca;background:#15100d66}
+.battle-screen .battle-turn{right:58px}
+.difficulty-screen .difficulty-title>.game-settings-button,.intro-equipment>.game-settings-button{position:absolute;top:max(8px,env(safe-area-inset-top));right:16px;z-index:8}
+.game-settings-dialog{position:fixed;inset:0;margin:auto;width:min(calc(100% - 32px),330px);max-height:calc(100dvh - 24px);padding:18px;border:1px solid #8f7950;border-radius:6px;background:#1b1712;color:var(--ink);box-shadow:0 8px 30px #0009;font-size:14px;line-height:1.55}
+.game-settings-dialog[open]{display:grid;gap:14px}
+.game-settings-dialog::backdrop{background:#080605bd}
+.game-settings-dialog h2{text-align:center;color:var(--gold);font-size:21px;margin:0}
+.game-settings-dialog p{margin:0}
+.game-settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.game-settings-actions .action{min-height:40px;padding:6px}
 </style>
 </head>
 <body><main id="app"></main>
@@ -564,7 +582,7 @@ function chooseDifficulty(){
  locked=false;
  if(!DIFFICULTY_OPTIONS.some(d=>d.id===S.difficulty))S.difficulty="hard";
  checkpoint("difficulty");
- app.innerHTML='<section class="screen intro difficulty-screen"><header class="difficulty-title"><h1>마　굴</h1><span aria-hidden="true"></span></header><div class="difficulty-story" aria-label="도입 이야기" tabindex="0"><div class="difficulty-story-copy">'+OPENING_STORY.map(p=>'<p>'+esc(p)+'</p>').join("")+'</div></div><footer class="difficulty-controls"><div class="difficulty-label" id="difficultyLabel">난 이 도</div><div class="difficulty-picker" role="group" aria-labelledby="difficultyLabel"><button type="button" class="action difficulty-arrow" id="difficultyPrev" aria-label="이전 난이도">‹</button><div id="difficultyValue" class="difficulty-value" aria-live="polite"></div><button type="button" class="action difficulty-arrow" id="difficultyNext" aria-label="다음 난이도">›</button></div><div class="difficulty-dots" aria-hidden="true">'+DIFFICULTY_OPTIONS.map((_,i)=>'<i data-difficulty-dot="'+i+'"></i>').join("")+'</div><button type="button" class="action primary difficulty-start" id="difficultyContinue">나 아 간 다</button></footer></section>';
+ app.innerHTML='<section class="screen intro difficulty-screen"><header class="difficulty-title"><h1>마　굴</h1><span aria-hidden="true"></span>'+settingsButton()+'</header><div class="difficulty-story" aria-label="도입 이야기" tabindex="0"><div class="difficulty-story-copy">'+OPENING_STORY.map(p=>'<p>'+esc(p)+'</p>').join("")+'</div></div><footer class="difficulty-controls"><div class="difficulty-label" id="difficultyLabel">난 이 도</div><div class="difficulty-picker" role="group" aria-labelledby="difficultyLabel"><button type="button" class="action difficulty-arrow" id="difficultyPrev" aria-label="이전 난이도">‹</button><div id="difficultyValue" class="difficulty-value" aria-live="polite"></div><button type="button" class="action difficulty-arrow" id="difficultyNext" aria-label="다음 난이도">›</button></div><div class="difficulty-dots" aria-hidden="true">'+DIFFICULTY_OPTIONS.map((_,i)=>'<i data-difficulty-dot="'+i+'"></i>').join("")+'</div><button type="button" class="action primary difficulty-start" id="difficultyContinue">나 아 간 다</button></footer></section>';
  function updateDifficulty(){
   const index=DIFFICULTY_OPTIONS.findIndex(d=>d.id===S.difficulty);
   $("difficultyValue").textContent=DIFFICULTY_OPTIONS[index].label;
@@ -581,7 +599,7 @@ function chooseDifficulty(){
  $("difficultyContinue").onclick=()=>{if(locked)return;locked=true;intro()};
  updateDifficulty();
 }
-function intro(){if(S.stage===0)Object.assign(S,STARTING_TALISMANS);locked=false;checkpoint("intro");app.innerHTML='<section class="screen intro"><p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부 ×'+S.shield+'</span><span>'+labelArt("발화부")+'발화부 ×'+S.fire+'</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
+function intro(){if(S.stage===0)Object.assign(S,STARTING_TALISMANS);locked=false;checkpoint("intro");app.innerHTML='<section class="screen intro intro-equipment">'+settingsButton()+'<p>당신은 짐을 챙겨 마굴 속으로 발을 들입니다</p><div class="loot"><span>'+artwork("items/sword","item-art")+'사인검</span><span>'+dieSVG("주령구","introDieIcon")+'주령구</span><span>'+artwork("items/hwarang","item-art")+'화랑패</span><span>'+labelArt("호신부")+'호신부 ×'+S.shield+'</span><span>'+labelArt("발화부")+'발화부 ×'+S.fire+'</span></div><button class="action primary" id="continue">'+statIcon("이동")+'나아간다</button></section>';renderDie($("introDieIcon"),S.layout,previewCamera);$("continue").onclick=()=>enterFloor()}
 function startBattle(e){if(S.floorEnemies.includes(e.name))throw Error("Duplicate monster in current floor: "+e.name);S.floorEnemies.push(e.name);prepareBattleEffects();epoch++;locked=false;S.stage++;S.turn=1;S.enemy={...e,background:chooseBattleBackground(e,S.route[S.slot]),max:e.hp,guard:0,statuses:[],ailment:enemyAilment(e)};S.guard=0;S.heavenlyAttackCount=0;S.heavenlyTalismanUsed=false;S.lastFace="—";S.lastDetail="공격하면 주령구를 굴립니다.";S.logs=[{t:S.enemy.intro,c:""}];S.enemy.intent=planEnemyIntent(S.enemy);if(hasHeavenly("거문석")){S.guard+=20;queueBattleEffect("ward","player");add("철벽 · 보호막 +20","gold","보호막")}recordEnemyIntent();renderBattle()}
 function add(t,c="",icon=""){S.logs.push({t:integerEffectText(t),c,icon});}
 function meter(cur,max){return Math.max(0,Math.min(100,100*cur/max))}
@@ -591,7 +609,25 @@ function statusCount(t,n){return t.statuses.find(v=>v.name===n)?.stacks||0}
 function attackDamage(n,ignore=S.armorIgnore){n*=1-Math.min(.75,statusCount(S,"쇠약")*.05);const armor=Math.max(0,S.enemy.armor||0);return Math.max(0,Math.round((n*(1+setValue("attack")/100)-armor*(1-Math.min(100,ignore)/100))*(S.enemy.intent?.type==="defend"?.5:1)))}
 function restoreTalisman(){const available=Object.keys(talismanNames).filter(k=>S[usedKey(k)]>0);if(!available.length)return false;const k=pick(available);S[k]++;S[usedKey(k)]--;add(talismanNames[k]+" +1","good","부적 회복");return true}
 function grantSouls(){if(hasHeavenly("녹존석")){const n=heal(Math.round(S.max*.05));if(n){queueBattleEffect("heal","player");add("흡혼 · 체력 +"+n,"good","회복")}}if(S.enemy.merchant){prepareMerchantReward();return}const base=S.enemy.souls??(8+Math.floor(gameRandom()*5));const n=bonusSouls(base+2*S.gems.filter(x=>x==="녹존석").length);S.souls+=n;queueBattleEffect("soul_absorb");add("화랑패에 혼백이 깃듭니다. · 혼백 +"+n,"good")}
-function playerHeader(label,right=""){return '<header class="head player-head"><div class="head-line"><span>'+esc(label)+'</span>'+(right?'<span>'+esc(right)+'</span>':"")+'</div><div class="player-resources"><div class="player-health"><div class="meter player-hp"><i style="width:'+meter(S.hp,S.max)+'%"></i><span><b class="health-label">'+statIcon("체력")+'체력 '+S.hp+' / '+S.max+'</b></span></div></div><span class="player-souls">'+artwork("items/soul","item-art soul-art")+'혼백 '+S.souls+'</span></div>'+(S.guard&&S.enemy?.hp>0?'<div class="status">'+statIcon("보호막")+'수호 · 보호막 '+S.guard+'</div>':"")+'</header>'}
+function settingsButton(){
+ return '<button type="button" class="game-settings-button" data-game-settings aria-label="설정" title="설정" aria-haspopup="dialog"'+(locked?' disabled':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l1.6 2.3 2.7.7 2.6-1 1.6 2.8-2.1 1.9v3l2.1 1.9-1.6 2.8-2.7-1-2.6.8L12 20l-1.6-2.3-2.7-.8-2.6 1-1.6-2.8 2.1-1.9v-3L3.5 8.3l1.6-2.8 2.6 1 2.7-.7z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3.1"/></svg></button>';
+}
+function openGameSettings(trigger){
+ if(locked||$("gameSettingsDialog"))return;
+ const dialog=document.createElement("dialog");dialog.id="gameSettingsDialog";dialog.className="game-settings-dialog";dialog.setAttribute("aria-labelledby","gameSettingsTitle");
+ dialog.innerHTML='<h2 id="gameSettingsTitle">설정</h2><p>첫 화면으로 돌아가면 현재 탐험과 저장된 진행 정보가 초기화됩니다.</p><div class="game-settings-actions"><button type="button" class="action" data-settings-close autofocus>계속하기</button><button type="button" class="action primary" data-settings-home>첫 화면으로</button></div>';
+ app.appendChild(dialog);
+ let leaving=false;
+ dialog.addEventListener("close",()=>{dialog.remove();if(!leaving)trigger?.focus()},{once:true});
+ dialog.querySelector("[data-settings-close]").onclick=()=>dialog.close();
+ dialog.querySelector("[data-settings-home]").onclick=()=>{
+  if(leaving||locked)return;
+  leaving=true;dialog.close();opening();
+ };
+ dialog.showModal();
+}
+app.addEventListener("click",e=>{const b=e.target.closest?.("[data-game-settings]");if(b&&!b.disabled)openGameSettings(b)});
+function playerHeader(label,right=""){return '<header class="head player-head"><div class="head-line"><span>'+esc(label)+'</span>'+(right?'<span>'+esc(right)+'</span>':"")+settingsButton()+'</div><div class="player-resources"><div class="player-health"><div class="meter player-hp"><i style="width:'+meter(S.hp,S.max)+'%"></i><span><b class="health-label">'+statIcon("체력")+'체력 '+S.hp+' / '+S.max+'</b></span></div></div><span class="player-souls">'+artwork("items/soul","item-art soul-art")+'혼백 '+S.souls+'</span></div>'+(S.guard&&S.enemy?.hp>0?'<div class="status">'+statIcon("보호막")+'수호 · 보호막 '+S.guard+'</div>':"")+'</header>'}
 function combatTalismanCount(k){return "("+S[k]+"/"+(S[k]+S[usedKey(k)])+")"}
 function battleHealth(hp,max,kind){
  return `<div class="meter battle-health ${kind}"><i style="width:${meter(hp,max)}%"></i>
@@ -611,6 +647,7 @@ function renderBattle(showEffects=true){
    <span class="battle-room">${S.floor}층 · ${S.slot+1}번째 방</span>
    <h1 class="monster-name">${esc(enemy.name)}${enemy.elite?' <small>강화 개체</small>':""}</h1>
    <span class="battle-turn">TURN ${S.turn}</span>
+   ${settingsButton()}
    <div class="battle-enemy-info"><div class="combat-stats enemy-combat-stats"><span>${statIcon("공격력")}공격력 ${enemyAttackPower(enemy)}</span><span>${statIcon("방어력")}방어력 ${enemy.armor||0}</span></div>${enemy.statuses.length||enemy.guard>0?battleStatuses(enemy,"enemy"):""}</div>
    ${battleHealth(enemy.hp,enemy.max,"enemy-hp")}
   </div>
