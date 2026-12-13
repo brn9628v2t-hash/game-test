@@ -669,6 +669,22 @@ body{position:fixed;inset:0}
 #app>.battle-screen:not(.rabbit-encounter) .combatlog>div{padding-block:4px;border-bottom:1px solid #b49b7330}
 #app>.battle-screen:not(.rabbit-encounter) .combatlog>div:last-child{border-bottom:0}
 @media(max-height:600px){#app>.battle-screen .monster-art-slot{--portrait-header:46px}}
+/* Compact charge buttons share the player's health row; normal rolls are implicit. */
+.battle-screen .battle-resource-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;min-width:0;width:100%}
+.battle-screen .battle-resource-line>.hero-hp{height:clamp(30px,5.4dvh,44px);width:100%}
+.battle-screen .fate-charge-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:auto;min-width:0}
+.battle-screen .fate-charge{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:auto auto;place-content:center;gap:1px;width:clamp(49px,15vw,70px);height:clamp(30px,5.4dvh,44px);min-height:0;padding:2px 4px;background:#201b15;border:1px solid #69543d;color:#c5b79e;line-height:1.1;font-size:12px}
+.battle-screen .fate-charge:disabled{opacity:1;cursor:default}
+.battle-screen .fate-charge-fill{position:absolute;z-index:-1;inset:auto 0 0;height:var(--charge,0%);background:linear-gradient(0deg,#76592f,#b79a5e);opacity:.5;transition:height .3s ease}
+.battle-screen .fate-charge[data-fate-mode="3"] .fate-charge-fill{background:linear-gradient(0deg,#784138,#b57954)}
+.battle-screen .fate-charge-label{position:relative;font-weight:700}
+.battle-screen .fate-charge small{font-size:10px;font-variant-numeric:tabular-nums;color:inherit}
+.battle-screen .fate-charge.charged{border-color:#b99b64;color:#f6e6c3}
+.battle-screen .fate-charge.charged .fate-charge-fill{opacity:.85}
+.battle-screen .fate-charge[aria-pressed="true"]{border-color:#ffe4a5;box-shadow:inset 0 0 0 1px #ffe4a5;color:#fff4d7;background:#44321e}
+.battle-screen .fate-charge[aria-pressed="true"]::after{content:"";position:absolute;inset:2px;border:1px solid #f5d28d80;pointer-events:none}
+@media(max-height:600px){.battle-screen .battle-resource-line>.hero-hp,.battle-screen .fate-charge{height:30px}.battle-screen .fate-charge{font-size:11px;gap:0}.battle-screen .fate-charge small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.battle-screen .fate-charge-fill{transition:none}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -933,9 +949,12 @@ function fateEnergyGain(face){return face==="천운"?0:face==="흉조"?3:["실�
 function availableFateMode(mode,energy=S.dieEnergy){return [1,2,3].includes(mode)&&normalizeDieEnergy(energy)>=FATE_MODES[mode].cost}
 function fateModeHTML(){
  const energy=normalizeDieEnergy(S.dieEnergy);
- return '<div class="fate-controls"><div class="fate-energy" aria-label="주령구 기운 '+energy+' / 10"><span>기운 <b>'+energy+'/10</b></span><div class="fate-meter" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i class="'+(i<energy?"filled":"")+'"></i>').join("")+'</div></div><div class="fate-modes" role="group" aria-label="주령구 판정 방식">'+[1,2,3].map(n=>'<button type="button" class="action fate-mode" data-fate-mode="'+n+'" aria-pressed="'+(selectedFateMode===n)+'" '+(locked||!availableFateMode(n)?"disabled":"")+'>'+FATE_MODES[n].name+(n===1?"":" "+FATE_MODES[n].cost)+'</button>').join("")+'</div></div>'
+ return '<div class="fate-modes fate-charge-modes" role="group" aria-label="주령구 기운 '+energy+' / 10">'+[2,3].map(n=>{
+  const {name,cost}=FATE_MODES[n],charge=Math.min(energy,cost),ready=availableFateMode(n);
+  return '<button type="button" class="action fate-mode fate-charge'+(ready?' charged':'')+'" data-fate-mode="'+n+'" style="--charge:'+charge/cost*100+'%" aria-label="'+name+' 기운 '+charge+' / '+cost+'" aria-pressed="'+(selectedFateMode===n)+'" '+(locked||!ready?"disabled":"")+'><i class="fate-charge-fill" aria-hidden="true"></i><span class="fate-charge-label">'+name+'</span><small>'+charge+'/'+cost+'</small></button>'
+ }).join("")+'</div>'
 }
-function bindFateModes(){app.querySelectorAll("[data-fate-mode]").forEach(b=>b.onclick=()=>{const n=Number(b.dataset.fateMode);if(locked||!availableFateMode(n))return;selectedFateMode=n;app.querySelectorAll("[data-fate-mode]").forEach(x=>x.setAttribute("aria-pressed",String(Number(x.dataset.fateMode)===n)))})}
+function bindFateModes(){app.querySelectorAll("[data-fate-mode]").forEach(b=>b.onclick=()=>{const n=Number(b.dataset.fateMode);if(locked||!availableFateMode(n))return;selectedFateMode=selectedFateMode===n?1:n;app.querySelectorAll("[data-fate-mode]").forEach(x=>x.setAttribute("aria-pressed",String(Number(x.dataset.fateMode)===selectedFateMode)))})}
 function fateRollFaces(n){return Array.from({length:n},()=>pick(faceNames))}
 function fateFaceDetail(face,type){return type==="defend"?defensePlan(face,faceBonus(face)).detail:attackFaceDescription(face,faceBonus(face))}
 function mountFateDice(faces,type,camera=null){
@@ -993,8 +1012,7 @@ function renderBattle(showEffects=true){
   </div>
   <div class="battle-player-info">
    ${battleStatuses(S,"player")}
-   ${battleHealth(S.hp,S.max,"hero-hp")}
-    ${fateModeHTML()}
+   <div class="battle-resource-line">${battleHealth(S.hp,S.max,"hero-hp")}${fateModeHTML()}</div>
   </div>
   <div class="buttons combat-actions">
    ${actions.map(([id,label])=>`<button type="button" class="action${id==="attack"?" primary":""}" data-act="${id}" aria-label="${esc(label)}${id==="attack"?" "+S.atk:id==="defend"?" 기본 방어력 "+S.damageReduce+" · 피해 감소 "+S.damageReducePct+"%":id in talismanNames?" "+combatTalismanCount(id):""}" title="${esc(label)}"${locked || (id in talismanNames&&!S[id])?" disabled":""}>
