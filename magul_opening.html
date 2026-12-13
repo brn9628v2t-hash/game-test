@@ -623,6 +623,17 @@ body{position:fixed;inset:0}
 /* Enlarge only the rabbit merchant portrait; preserve its original asset and the fixed viewport. */
 #app>.merchant-screen.rabbit-merchant-focus .village-hero{overflow:hidden}
 #app>.merchant-screen.rabbit-merchant-focus .village-hero .scene-art{object-fit:contain;object-position:center top;transform:scale(1.65);transform-origin:center 5%;pointer-events:none}
+/* Face-centered monster framing; the original art is neither cropped nor overwritten on disk. */
+#app>.battle-screen .monster-art-slot{container-type:size}
+#app>.battle-screen .monster-art-slot .monster-art{
+ left:50%;top:46%;bottom:auto;
+ width:calc(100% * var(--face-zoom,1.3));
+ width:clamp(120cqh,calc(100cqw * var(--face-zoom,1.3)),210cqh);
+ height:auto;max-width:none;max-height:none;aspect-ratio:1/1;
+ object-fit:contain;object-position:center center;
+ transform:translate(var(--face-x,-50%),var(--face-y,-35%));
+ transform-origin:center;pointer-events:none;
+}
 </style>
 </head>
 <body><main id="app"></main>
@@ -936,6 +947,13 @@ function paginateBattleLog(){
  if(typeof ResizeObserver!=="undefined"){let w=log.parentElement.clientWidth,h=log.parentElement.clientHeight;const observer=new ResizeObserver(()=>{if(!log.isConnected){observer.disconnect();return}const nw=log.parentElement.clientWidth,nh=log.parentElement.clientHeight;if(nw!==w||nh!==h){w=nw;h=nh;measure(page===pages.length-1?-1:page)}});observer.observe(log.parentElement);if(typeof MutationObserver!=="undefined"){const cleanup=new MutationObserver(()=>{if(!log.isConnected){observer.disconnect();cleanup.disconnect()}});cleanup.observe(app,{childList:true})}}
  if(document.fonts?.ready)document.fonts.ready.then(()=>{if(log.isConnected)measure(page===pages.length-1?-1:page)})
 }
+// Coordinates are measured from each original square monster asset.
+// [face or visual focal point X%, Y%, zoom relative to portrait width].
+const MONSTER_FACE_FOCUS={"madman":[63,21,1.55],"wisp":[51,55,1.13],"gwitae":[38,26,1.2],"hungry_ghost":[52,22,1.35],"rat_scholar":[69,29,1.38],"white_eared_ape":[62,32,1.48],"egg_ghost":[41,15,1.4],"six_fingers":[51,40,1.2],"apostate":[57,19,1.52],"white_ghost":[54,20,1.75],"centipede":[55,20,1.4],"vengeful_faces":[49,43,1.12],"fallen_shaman":[59,20,1.55],"twisted_tree":[57,43,1.35],"corpse_worm":[29,27,1.35],"root_spirit":[50,31,1.1],"human_bird":[58,28,1.58],"plague_wraith":[74,22,1.72],"shadow":[52,35,1.25],"fire_fox":[83,54,1.5],"one_horn":[62,23,1.45],"iron_eater":[74,58,1.25],"fallen_hwarang":[57,20,1.72],"nine_tails":[25,43,1.4],"gangcheori":[57,19,1.35],"tiger_serpent":[56,21,1.36],"rakshasa":[55,29,1.56],"dueoksini":[56,19,1.45],"kumbhanda":[48,13,1.65],"yaksha":[55,24,1.58],"putana":[29,29,1.53],"poison_dragon":[65,24,1.48],"gildal":[52,30,1.54],"jigwi":[37,41,1.48],"ghost_king":[52,31,1.7],"bone_general":[62,27,1.54],"rahu":[50,51,1.03],"asura":[50,25,1.36],"imugi":[67,19,1.48],"rabbit_merchant":[41,33,1.6],"cave_yokai":[74,57,1.4]};
+function monsterFaceFocus(art){
+ const [x,y,zoom]=MONSTER_FACE_FOCUS[art.split("/").at(-1)]||[50,35,1.3];
+ return "--face-x:"+(-x)+"%;--face-y:"+(-y)+"%;--face-zoom:"+zoom
+}
 function renderBattle(showEffects=true){
  if(!locked)checkpoint("battle");
  const enemy=S.enemy;
@@ -943,7 +961,7 @@ function renderBattle(showEffects=true){
  const visual=monsterVisual(art);
  const actions=[["attack","공격"],["defend","방어"],...Object.entries(talismanNames)];
  app.innerHTML=`<section class="screen battle-screen" style="--battle-art:url('${artRoot}backgrounds/battle/bg_${enemy.background}.webp')">
-  <div class="monster-art-slot${enemy.elite?" elite-stage":""}" data-monster="${esc(art.split("/").at(-1))}" style="--monster-scale:${visual.scale / 100};--monster-x:${visual.x}%;--monster-y:${visual.y}%">
+  <div class="monster-art-slot${enemy.elite?" elite-stage":""}" data-monster="${esc(art.split("/").at(-1))}" style="--monster-scale:${visual.scale / 100};--monster-x:${visual.x}%;--monster-y:${visual.y}%;${monsterFaceFocus(art)}">
    ${artwork(art,"monster-art",true)}
    ${enemy.elite?artwork("effects/elite_aura","fx-aura",true):""}
    <div class="battle-effects" aria-hidden="true"></div>
