@@ -530,6 +530,10 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .reward-preview-face>b{font-size:15px;color:var(--gold)}
 .engraving-effect-list .compact-effect{padding-top:6px;border-top:1px solid var(--line)}
 @media(max-width:360px){.compact-effect-row,.compact-gem-row{gap:3px;font-size:12px}.compact-side{width:15px}.compact-side .stat-icon{width:15px;height:15px}}
+
+.floor-transition{position:absolute;inset:0;z-index:30;background:#000;display:grid;place-items:center;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);touch-action:none;user-select:none}
+.floor-transition-title{font-family:inherit;font-size:clamp(30px,9vw,46px);font-weight:400;letter-spacing:.12em;color:#f1e8d9;text-align:center;animation:floor-title-reveal 1.8s ease-in-out both}
+@keyframes floor-title-reveal{0%,10%{opacity:0}30%,73%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -675,6 +679,7 @@ function restoreSavedGame(record){
  switch(record.screen){
  case "difficulty":chooseDifficulty();break;
  case "intro":intro();break;
+ case "floorTransition":showFloorTransition();break;
  case "battle":
   if(!S.enemy||S.hp<=0||S.enemy.hp<=0)throw Error("Invalid saved battle");
   if(d.action){if(!["attack","defend","shield","fire","poison"].includes(d.action))throw Error("Invalid saved action");act(d.action,d).catch(()=>storageWarning())}
@@ -1161,9 +1166,20 @@ function floorRoute(f,rng=gameRandom,allowMerchant=true){
 }
 const labels={battle:"일반 전투",elite:"강화 개체 전투",event:"랜덤 사건",treasure:"보물 발견",shrine:"사당",village:"마을",merchant:"토생원 상인",heal:"치유",guardian:"수문장",boss:"액트 보스"};
 function floorLabel(){const total=S.route.length||floorStepCount(S.floor);return "제"+Math.ceil(S.floor/7)+"막 · "+S.floor+"층 · "+(S.slot<randomCount(S.floor)?"탐험":labels[S.route[S.slot]]||"탐험")+" "+(S.slot+1)+"/"+total}
-function enterFloor(){S.slot=0;S.floorEnemies=[];S.route=floorRoute(S.floor,gameRandom,!S.merchantDefeated&&S.purchased.length<rareGoods.length);beginEncounter()}
+function enterFloor(){
+ S.slot=0;S.floorEnemies=[];S.route=floorRoute(S.floor,gameRandom,!S.merchantDefeated&&S.purchased.length<rareGoods.length);
+ showFloorTransition()
+}
+async function showFloorTransition(){
+ locked=true;const token=++epoch;
+ checkpoint("floorTransition");
+ app.innerHTML='<section class="floor-transition" role="status" aria-label="마굴 '+S.floor+'층 진입"><div class="floor-transition-title">'+S.floor+'층</div></section>';
+ await wait(1800);
+ if(token!==epoch)return;
+ beginEncounter()
+}
 function advanceLabel(){return S.slot+1<S.route.length?"나아간다":S.floor===49?"마굴 탐험을 마친다":"더 깊은 곳으로"}
-function advance(){if(S.slot+1<S.route.length){S.slot++;beginEncounter()}else if(S.floor===49)finish(true);else{S.floor++;enterFloor()}}
+function advance(){if(app.querySelector(".floor-transition"))return;if(S.slot+1<S.route.length){S.slot++;beginEncounter()}else if(S.floor===49)finish(true);else{S.floor++;enterFloor()}}
 function needsEarlyRecovery(){return S.floor>=1&&S.floor<=2&&S.hp>0&&S.hp*5<S.max}
 function ensureEarlyRecovery(){
  if(!needsEarlyRecovery()||S.slot<0||S.slot>=randomCount(S.floor)||S.slot>=S.route.length)return false;
