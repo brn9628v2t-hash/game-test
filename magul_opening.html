@@ -476,6 +476,16 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .game-audio-settings .audio-credit{margin:0;color:var(--muted)}
 .game-audio-settings output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
 .game-settings-dialog{overflow:auto;overscroll-behavior:contain}
+
+/* Merchant uses the same fixed viewport, hero title and action tiles as the village. */
+#app>.merchant-screen .village-hero .scene-art{object-fit:contain;object-position:center center;background:radial-gradient(ellipse at center,#382b24,#171310 76%)}
+#app>.merchant-screen .village-hero{border:0;background:radial-gradient(ellipse at center,#382b24,#171310 76%)}
+#app>.merchant-screen .village-story{max-height:clamp(55px,24dvh,185px);scrollbar-width:thin}
+#app>.merchant-screen .village-grid:empty{display:none}
+#app>.merchant-screen .village-grid{--tile-max:clamp(32px,calc(30dvh / var(--tile-rows)),94px)}
+#app>.merchant-screen .village-tile>span{font-size:clamp(10px,3.1vw,13px)}
+#app>.merchant-screen .village-hero-title{top:8px;left:10px}
+@media(max-height:550px){#app>.merchant-screen .village-story{max-height:clamp(32px,18dvh,82px)}#app>.merchant-screen .village-grid{--tile-max:clamp(26px,calc(28dvh / var(--tile-rows)),65px)}#app>.merchant-screen .village-tile>span{font-size:10px}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -1073,6 +1083,16 @@ function viewportHeight(){return Math.max(300,window.visualViewport?.height||win
 function pageNav(id,i,n){return n>1?'<div class="page-nav"><button class="action" data-page="'+id+'-prev" '+(!i?'disabled':'')+'>이전</button><span>'+(i+1)+' / '+n+'</span><button class="action" data-page="'+id+'-next" '+(i===n-1?'disabled':'')+'>다음</button></div>':""}
 function bindPageNav(root,id,change){root.querySelectorAll('[data-page^="'+id+'-"]').forEach(b=>b.onclick=()=>change(b.dataset.page.endsWith("-next")?1:-1))}
 const VILLAGE_SCREENS=new Set(["잊혀진 마을","객잔","부적방","대장간","각인방"]);
+const MERCHANT_SCREENS=new Set(["뜻밖의 상인","토생원","토생원의 보따리"]);
+function isMerchantScreen(title){return MERCHANT_SCREENS.has(title)||rareGoods.some(g=>g.choice&&g.name===title)}
+const merchantChoiceNames={"보따리를 살펴본다":"보따리","정신을 지배당한다는 것이 무슨 뜻인지 묻는다":"질문한다","사인검을 거두지 않는다":"경계한다","검을 거두고 거래한다":"거래한다","공격한다":"공격한다"};
+function merchantTileName(c){return merchantChoiceNames[c.label]||villageTileName(c)}
+function merchantTileIcon(c){
+ if(c.label==="정신을 지배당한다는 것이 무슨 뜻인지 묻는다")return statIcon("탐험");
+ if(c.label==="사인검을 거두지 않는다")return statIcon("사인검");
+ if(c.label==="검을 거두고 거래한다")return statIcon("장비 정보");
+ return villageTileIcon(c)
+}
 function villageTileName(c){return c.label.split(/ · |\n/)[0].replace(/ \+\d+.*$/,"")}
 function villageTileIcon(c){
  const name=villageTileName(c);
@@ -1089,13 +1109,13 @@ function engravingDialogHTML(n,c){
  const effect=(label,u,cls="")=>'<div class="engraving-effect '+cls+'"><span class="engraving-effect-label">'+label+'</span><p><b>공격</b><span>'+esc(attackFaceDescription(n,u))+'</span></p><p><b>방어</b><span>'+esc(defensePlan(n,u).detail)+'</span></p></div>';
  return '<div class="engraving-dialog-header"><div class="engraving-dialog-art">'+faceIcon(n)+'</div><h2 id="villageActionTitle" tabindex="-1">'+esc(n)+' <small>+'+level+'</small></h2></div><div class="engraving-effect-list">'+effect("기본 효과",0)+effect("현재 효과",before)+effect("강화 후 효과",after,"next-effect")+'</div><div class="engraving-cost"><div><span>강화 단계</span><strong>+'+level+' → +'+nextLevel+'</strong></div><div><span>필요 혼백</span><strong>'+statIcon("혼백")+price+'</strong></div></div>'+(maxed?'<p class="engraving-unavailable">최대 강화에 도달했습니다.</p>':S.souls<price?'<p class="engraving-unavailable">혼백이 부족합니다.</p>':"")+'<div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>강화</button></div>';
 }
-function villageActionDialog(c){
+function villageActionDialog(c,merchantMode=false){
  if(locked||$("villageActionDialog"))return;
  const dialog=document.createElement("dialog");dialog.id="villageActionDialog";dialog.className="reward-preview-dialog village-action-dialog";
  dialog.setAttribute("aria-labelledby","villageActionTitle");
- const name=villageTileName(c),isEngraving=faceNames.includes(name)&&c.label.startsWith(name+" ·");
+ const name=villageTileName(c),isEngraving=!merchantMode&&faceNames.includes(name)&&c.label.startsWith(name+" ·");
  if(isEngraving)dialog.className+=" engraving-action-dialog";
- dialog.innerHTML=isEngraving?engravingDialogHTML(name,c):'<h2 id="villageActionTitle" tabindex="-1">'+villageTileIcon(c)+esc(name)+'</h2><p>'+esc(c.label)+'</p><p class="sub">'+(c.disabled?"현재 이용할 수 없습니다.":"혼백 및 강화 효과를 확인해 주세요.")+'</p><div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>확인</button></div>';
+ dialog.innerHTML=isEngraving?engravingDialogHTML(name,c):'<h2 id="villageActionTitle" tabindex="-1">'+villageTileIcon(c)+esc(name)+'</h2><p>'+esc(c.label)+'</p><p class="sub">'+(c.disabled?"현재 이용할 수 없습니다.":merchantMode?(c.label==="공격한다"?"토생원과 전투를 시작합니다.":"선택 내용을 확인해 주세요."):"혼백 및 강화 효과를 확인해 주세요.")+'</p><div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>확인</button></div>';
  app.appendChild(dialog);
  let committed=false,closed=false,armed=false,pointer=null;const opened=Date.now();
  const close=()=>{if(closed)return;closed=true;if(dialog.open)dialog.close();dialog.remove()};
@@ -1114,28 +1134,30 @@ function villageActionDialog(c){
  dialog.showModal();sound("paper");dialog.querySelector("#villageActionTitle").focus({preventScroll:true});
 }
 function renderVillageScreen(title,body,choices,saved){
+ const merchantMode=isMerchantScreen(title),merchantTalk=title==="뜻밖의 상인"||title==="토생원",merchantTarget=merchantMode&&!MERCHANT_SCREENS.has(title);
  const indexed=choices.map((c,index)=>({...c,index}));
- const navigation=indexed.filter(c=>/^마을(?:을 떠난다|로 돌아간다)$/.test(c.label));
+ const navigation=indexed.filter(c=>/^마을(?:을 떠난다|로 돌아간다)$/.test(c.label)||(merchantMode&&/^(지나친다|떠난다|거래를 마친다|취소|강화 카드 선택)$/.test(c.label)));
  const help=indexed.filter(c=>c.label.startsWith("주민의 도움을 받는다"));
  const tiles=indexed.filter(c=>!navigation.includes(c)&&!help.includes(c));
- const cols=title==="각인방"?5:title==="부적방"?3:4;
+ const cols=merchantTalk?3:merchantTarget&&tiles.length>8?5:merchantMode?4:title==="각인방"?5:title==="부적방"?3:4;
  const rows=Math.max(1,Math.ceil(tiles.length/cols));
  const art=artwork(sceneArt(title),"scene-art",true);
- const tileHTML=c=>'<button type="button" class="action village-tile'+(c.disabled?' unavailable':'')+'" data-choice="'+c.index+'" aria-label="'+esc(c.label+(c.disabled?" · 현재 이용 불가":""))+'" title="'+esc(c.label)+'">'+villageTileIcon(c)+'<span>'+esc(villageTileName(c))+'</span></button>';
+ const hero=title==="잊혀진 마을"||merchantMode;
+ const tileHTML=c=>'<button type="button" class="action village-tile'+(c.disabled?' unavailable':'')+'" data-choice="'+c.index+'" aria-label="'+esc(c.label+(c.disabled?" · 현재 이용 불가":""))+'" title="'+esc(c.label)+'">'+(merchantMode?merchantTileIcon(c):villageTileIcon(c))+'<span>'+esc(merchantMode?merchantTileName(c):villageTileName(c))+'</span></button>';
  const normalHTML=c=>'<button type="button" class="action village-navigation" data-choice="'+c.index+'" '+(c.disabled?"disabled":"")+'>'+ (labelArt(c.label)||statIcon("이동"))+esc(c.label)+'</button>';
  checkpoint("event",{title,body,firstChoice:choices[0]?.label||"",storyPage:0,choicePage:0,resume:null});
- app.innerHTML='<section class="screen event-screen village-screen '+(title==="잊혀진 마을"?"village-main":"village-interior")+'" style="--tile-cols:'+cols+';--tile-rows:'+rows+'">'+playerHeader(floorLabel())+(title==="잊혀진 마을"&&art?'<div class="event-art village-hero">'+art+'<h1 class="village-hero-title">'+esc(title)+'</h1></div>':'<h1>'+esc(title)+'</h1>'+(art?'<div class="event-art">'+art+'</div>':""))+'<div class="village-story" tabindex="0"><p>'+esc(body)+'</p></div><div class="village-choice-area"><div class="village-grid">'+tiles.map(tileHTML).join("")+'</div>'+help.map(normalHTML).join("")+navigation.map(normalHTML).join("")+'</div><button type="button" class="action equipment-link" id="eventEquipment">'+statIcon("장비 정보")+'장비 정보</button></section>';
+ app.innerHTML='<section class="screen event-screen village-screen '+(hero?"village-main":"village-interior")+(merchantMode?" merchant-screen"+(merchantTarget?" merchant-target":""):"")+'" style="--tile-cols:'+cols+';--tile-rows:'+rows+'">'+playerHeader(floorLabel())+(hero&&art?'<div class="event-art village-hero">'+art+'<h1 class="village-hero-title">'+esc(title)+'</h1></div>':'<h1>'+esc(title)+'</h1>'+(art?'<div class="event-art">'+art+'</div>':""))+'<div class="village-story" tabindex="0"><p>'+esc(body)+'</p></div><div class="village-choice-area"><div class="village-grid">'+tiles.map(tileHTML).join("")+'</div>'+help.map(normalHTML).join("")+navigation.map(normalHTML).join("")+'</div><button type="button" class="action equipment-link" id="eventEquipment">'+statIcon("장비 정보")+'장비 정보</button></section>';
  app.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{
   if(locked||$("villageActionDialog"))return;
   const c=choices[Number(b.dataset.choice)];if(!c)return;
-  if(title==="잊혀진 마을"||/^마을로 돌아간다$/.test(c.label)||c.label.startsWith("주령구 각인 위치 교환")){if(c.disabled)return;locked=true;c.run()}
-  else villageActionDialog(c)
+  if(title==="잊혀진 마을"||/^마을로 돌아간다$/.test(c.label)||c.label.startsWith("주령구 각인 위치 교환")||(merchantMode&&(navigation.some(n=>n.index===Number(b.dataset.choice))||(merchantTalk&&c.label!=="공격한다")))){if(c.disabled)return;locked=true;c.run()}
+  else villageActionDialog(c,merchantMode)
  });
  $("eventEquipment").onclick=showEquipment;
 }
 function eventScreen(title,body,choices,opts={}){
  locked=false;const saved=resumingEvent?.title===title?resumingEvent:null;if(saved){resumingEvent=null;body=saved.body}
- if(VILLAGE_SCREENS.has(title)){renderVillageScreen(title,body,choices,saved);return}
+ if(VILLAGE_SCREENS.has(title)||isMerchantScreen(title)){renderVillageScreen(title,body,choices,saved);return}
  const h=viewportHeight(),tiny=h<560;const narrative=pageChunks(body,tiny?78:h<680?115:150);
  const groups=choicePages(choices,tiny?2:h<730?3:4);let storyPage=Math.max(0,Math.min(narrative.length-1,saved?.storyPage||0)),choicePage=Math.max(0,Math.min(groups.length-1,saved?.choicePage||0));
  function render(){
