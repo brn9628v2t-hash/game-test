@@ -1,8 +1,8 @@
 # 마굴 에셋 목록
 
-WebP 146개, 총 **11,244,834바이트**. 몬스터 삽화 41장은 총 **7,358,160바이트**다. 실제 조우 40종은 일반 몬스터 27종, 수문장 5종, 보스 7종, 토생원 1종이다. 정예는 일반 몬스터 삽화를 공유한다. 코드에 남아 있는 임시 적 「마굴의 요괴」는 전용 그림을 매핑했으며 현재 진행 경로에서 선택되지 않는다. 시라 제국의 몬스터 및 인카운터 데이터는 마굴 범위에서 제외한다.
+WebP 146개, 총 **12,024,100바이트**. 몬스터 삽화 41장은 총 **8,137,426바이트**다. 실제 조우 40종은 일반 몬스터 27종, 수문장 5종, 보스 7종, 토생원 1종이다. 정예는 일반 몬스터 삽화를 공유한다. 코드에 남아 있는 임시 적 「마굴의 요괴」는 전용 그림을 매핑했으며 현재 진행 경로에서 선택되지 않는다. 시라 제국의 몬스터 및 인카운터 데이터는 마굴 범위에서 제외한다.
 
-몬스터 41종은 승인된 F안의 한국 수묵담채화 기법을 적용해 외형과 구도를 새로 구성했다. 모두 768×768 투명 WebP다. 기존 파일 경로 40개를 유지했고 미등장 임시 적에만 새 파일을 추가했다. 마굴 입구, 사인검, 배경 및 기타 그래픽은 이번 몬스터 제작 범위에서 제외했다. 오프닝의 정지 버전은 동작 줄이기 설정에 사용한다. 이전 에셋은 Git 이력에서 찾을 수 있다.
+구반다와 야차를 기준으로 삼아 나머지 몬스터 39종의 먹선, 안료색과 표정을 다시 그렸다. 41종 모두 기존 경로의 768×768 투명 WebP를 사용한다. 이전 삽화는 Git 이력에서 확인할 수 있다. 오프닝의 정지 버전은 동작 줄이기 설정에 사용한다.
 
 
 | 에셋 ID | 게임 내 표시 이름 | 용도 | 경로 | px | 바이트 | 제작 | 게임 연동 |
@@ -11,47 +11,47 @@ WebP 146개, 총 **11,244,834바이트**. 몬스터 삽화 41장은 총 **7,358,
 | entrance_still | 마굴 입구 | 오프닝 · 동작 줄이기 | `assets/magul/entrance_still.webp` | 720×1560 | 305,256 | F안 재작화 | 연동 |
 | items/sword | 사인검 | 보석 장착 본체 | `assets/magul/items/sword.webp` | 512×1024 | 53,322 | F안 재작화 | 연동 |
 | items/soul | 혼백 | 보유량, 사건 및 전투 보상 | `assets/magul/items/soul.webp` | 256×256 | 19,870 | 신규 | 연동 |
-| monsters/madman | 광인 | 일반 및 정예 전투 | `assets/magul/monsters/madman.webp` | 768×768 | 169,452 | 전면 재작화 | 연동 |
-| monsters/wisp | 도깨비불 | 일반 및 정예 전투 | `assets/magul/monsters/wisp.webp` | 768×768 | 120,070 | 전면 재작화 | 연동 |
-| monsters/gwitae | 귀태 | 일반 및 정예 전투 | `assets/magul/monsters/gwitae.webp` | 768×768 | 170,376 | 전면 재작화 | 연동 |
-| monsters/hungry_ghost | 아귀 | 일반 및 정예 전투 | `assets/magul/monsters/hungry_ghost.webp` | 768×768 | 168,638 | 전면 재작화 | 연동 |
-| monsters/rat_scholar | 서생원 | 일반 및 정예 전투 | `assets/magul/monsters/rat_scholar.webp` | 768×768 | 162,364 | 전면 재작화 | 연동 |
-| monsters/white_eared_ape | 성성이 | 일반 및 정예 전투 | `assets/magul/monsters/white_eared_ape.webp` | 768×768 | 168,502 | 전면 재작화 | 연동 |
-| monsters/egg_ghost | 달걀귀신 | 일반 및 정예 전투 | `assets/magul/monsters/egg_ghost.webp` | 768×768 | 137,714 | 전면 재작화 | 연동 |
-| monsters/six_fingers | 육손이 | 일반 및 정예 전투 | `assets/magul/monsters/six_fingers.webp` | 768×768 | 147,534 | 전면 재작화 | 연동 |
-| monsters/apostate | 파계승 | 일반 및 정예 전투 | `assets/magul/monsters/apostate.webp` | 768×768 | 173,568 | 전면 재작화 | 연동 |
-| monsters/white_ghost | 처녀귀신 | 일반 및 정예 전투 | `assets/magul/monsters/white_ghost.webp` | 768×768 | 164,086 | 전면 재작화 | 연동 |
-| monsters/centipede | 지네 요괴 | 일반 및 정예 전투 | `assets/magul/monsters/centipede.webp` | 768×768 | 224,152 | 전면 재작화 | 연동 |
-| monsters/vengeful_faces | 원귀 | 일반 및 정예 전투 | `assets/magul/monsters/vengeful_faces.webp` | 768×768 | 148,248 | 전면 재작화 | 연동 |
-| monsters/fallen_shaman | 타락한 무당 | 일반 및 정예 전투 | `assets/magul/monsters/fallen_shaman.webp` | 768×768 | 214,378 | 전면 재작화 | 연동 |
-| monsters/twisted_tree | 괴목 | 일반 및 정예 전투 | `assets/magul/monsters/twisted_tree.webp` | 768×768 | 168,866 | 전면 재작화 | 연동 |
-| monsters/corpse_worm | 삼시충 | 일반 및 정예 전투 | `assets/magul/monsters/corpse_worm.webp` | 768×768 | 199,490 | 전면 재작화 | 연동 |
-| monsters/root_spirit | 목매 | 일반 및 정예 전투 | `assets/magul/monsters/root_spirit.webp` | 768×768 | 192,848 | 전면 재작화 | 연동 |
-| monsters/human_bird | 인면조 | 일반 및 정예 전투 | `assets/magul/monsters/human_bird.webp` | 768×768 | 216,652 | 전면 재작화 | 연동 |
-| monsters/plague_wraith | 역귀 | 일반 및 정예 전투 | `assets/magul/monsters/plague_wraith.webp` | 768×768 | 174,868 | 전면 재작화 | 연동 |
-| monsters/shadow | 어둑시니 | 일반 및 정예 전투 | `assets/magul/monsters/shadow.webp` | 768×768 | 139,476 | 전면 재작화 | 연동 |
-| monsters/fire_fox | 불여우 | 일반 및 정예 전투 | `assets/magul/monsters/fire_fox.webp` | 768×768 | 181,642 | 전면 재작화 | 연동 |
-| monsters/one_horn | 독각귀 | 일반 및 정예 전투 | `assets/magul/monsters/one_horn.webp` | 768×768 | 184,484 | 전면 재작화 | 연동 |
-| monsters/iron_eater | 불가사리 | 일반 및 정예 전투 | `assets/magul/monsters/iron_eater.webp` | 768×768 | 151,106 | 전면 재작화 | 연동 |
-| monsters/fallen_hwarang | 타락한 화랑 | 일반 및 정예 전투 | `assets/magul/monsters/fallen_hwarang.webp` | 768×768 | 114,094 | 전면 재작화 | 연동 |
-| monsters/nine_tails | 구미호 | 일반 및 정예 전투 | `assets/magul/monsters/nine_tails.webp` | 768×768 | 159,218 | 전면 재작화 | 연동 |
-| monsters/gangcheori | 강철이 | 일반 및 정예 전투 | `assets/magul/monsters/gangcheori.webp` | 768×768 | 226,170 | 전면 재작화 | 연동 |
-| monsters/tiger_serpent | 묘두사 | 일반 및 정예 전투 | `assets/magul/monsters/tiger_serpent.webp` | 768×768 | 184,430 | 전면 재작화 | 연동 |
-| monsters/rakshasa | 나찰 | 일반 및 정예 전투 | `assets/magul/monsters/rakshasa.webp` | 768×768 | 212,220 | 전면 재작화 | 연동 |
-| monsters/dueoksini | 두억시니 | 수문장 전투 | `assets/magul/monsters/dueoksini.webp` | 768×768 | 201,310 | 전면 재작화 | 연동 |
-| monsters/kumbhanda | 구반다 | 수문장 전투 | `assets/magul/monsters/kumbhanda.webp` | 768×768 | 186,560 | 전면 재작화 | 연동 |
-| monsters/yaksha | 야차 | 수문장 전투 | `assets/magul/monsters/yaksha.webp` | 768×768 | 195,922 | 전면 재작화 | 연동 |
-| monsters/putana | 부단나 | 수문장 전투 | `assets/magul/monsters/putana.webp` | 768×768 | 170,476 | 전면 재작화 | 연동 |
-| monsters/poison_dragon | 독룡 | 수문장 전투 | `assets/magul/monsters/poison_dragon.webp` | 768×768 | 224,092 | 전면 재작화 | 연동 |
-| monsters/gildal | 길달 | 보스 전투 | `assets/magul/monsters/gildal.webp` | 768×768 | 187,598 | 전면 재작화 | 연동 |
-| monsters/jigwi | 지귀 | 보스 전투 | `assets/magul/monsters/jigwi.webp` | 768×768 | 185,904 | 전면 재작화 | 연동 |
-| monsters/ghost_king | 귀왕 | 보스 전투 | `assets/magul/monsters/ghost_king.webp` | 768×768 | 160,676 | 전면 재작화 | 연동 |
-| monsters/bone_general | 백골장군 | 보스 전투 | `assets/magul/monsters/bone_general.webp` | 768×768 | 229,264 | 전면 재작화 | 연동 |
-| monsters/rahu | 라후 | 보스 전투 | `assets/magul/monsters/rahu.webp` | 768×768 | 173,500 | 전면 재작화 | 연동 |
-| monsters/asura | 아수라 | 보스 전투 | `assets/magul/monsters/asura.webp` | 768×768 | 238,550 | 전면 재작화 | 연동 |
-| monsters/imugi | 이무기 | 보스 전투 | `assets/magul/monsters/imugi.webp` | 768×768 | 244,930 | 전면 재작화 | 연동 |
-| monsters/rabbit_merchant | 토생원 | 공격 시 전투 · 상인 사건 및 거래 | `assets/magul/monsters/rabbit_merchant.webp` | 768×768 | 166,690 | 전면 재작화 | 연동 |
-| monsters/cave_yokai | 마굴의 요괴 | 임시 두 번째 적 · 현 진행 경로에서 미등장 | `assets/magul/monsters/cave_yokai.webp` | 768×768 | 118,042 | 신규 작화 | 이름 매핑 · 미등장 |
+| monsters/madman | 광인 | 일반 및 정예 전투 | `assets/magul/monsters/madman.webp` | 768×768 | 182,362 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/wisp | 도깨비불 | 일반 및 정예 전투 | `assets/magul/monsters/wisp.webp` | 768×768 | 106,298 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/gwitae | 귀태 | 일반 및 정예 전투 | `assets/magul/monsters/gwitae.webp` | 768×768 | 179,834 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/hungry_ghost | 아귀 | 일반 및 정예 전투 | `assets/magul/monsters/hungry_ghost.webp` | 768×768 | 191,620 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/rat_scholar | 서생원 | 일반 및 정예 전투 | `assets/magul/monsters/rat_scholar.webp` | 768×768 | 187,996 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/white_eared_ape | 성성이 | 일반 및 정예 전투 | `assets/magul/monsters/white_eared_ape.webp` | 768×768 | 193,492 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/egg_ghost | 달걀귀신 | 일반 및 정예 전투 | `assets/magul/monsters/egg_ghost.webp` | 768×768 | 148,240 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/six_fingers | 육손이 | 일반 및 정예 전투 | `assets/magul/monsters/six_fingers.webp` | 768×768 | 158,634 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/apostate | 파계승 | 일반 및 정예 전투 | `assets/magul/monsters/apostate.webp` | 768×768 | 192,138 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/white_ghost | 처녀귀신 | 일반 및 정예 전투 | `assets/magul/monsters/white_ghost.webp` | 768×768 | 170,436 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/centipede | 지네 요괴 | 일반 및 정예 전투 | `assets/magul/monsters/centipede.webp` | 768×768 | 223,722 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/vengeful_faces | 원귀 | 일반 및 정예 전투 | `assets/magul/monsters/vengeful_faces.webp` | 768×768 | 174,942 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/fallen_shaman | 타락한 무당 | 일반 및 정예 전투 | `assets/magul/monsters/fallen_shaman.webp` | 768×768 | 240,520 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/twisted_tree | 괴목 | 일반 및 정예 전투 | `assets/magul/monsters/twisted_tree.webp` | 768×768 | 186,986 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/corpse_worm | 삼시충 | 일반 및 정예 전투 | `assets/magul/monsters/corpse_worm.webp` | 768×768 | 198,160 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/root_spirit | 목매 | 일반 및 정예 전투 | `assets/magul/monsters/root_spirit.webp` | 768×768 | 231,458 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/human_bird | 인면조 | 일반 및 정예 전투 | `assets/magul/monsters/human_bird.webp` | 768×768 | 247,006 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/plague_wraith | 역귀 | 일반 및 정예 전투 | `assets/magul/monsters/plague_wraith.webp` | 768×768 | 218,900 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/shadow | 어둑시니 | 일반 및 정예 전투 | `assets/magul/monsters/shadow.webp` | 768×768 | 150,700 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/fire_fox | 불여우 | 일반 및 정예 전투 | `assets/magul/monsters/fire_fox.webp` | 768×768 | 160,708 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/one_horn | 독각귀 | 일반 및 정예 전투 | `assets/magul/monsters/one_horn.webp` | 768×768 | 200,734 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/iron_eater | 불가사리 | 일반 및 정예 전투 | `assets/magul/monsters/iron_eater.webp` | 768×768 | 178,622 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/fallen_hwarang | 타락한 화랑 | 일반 및 정예 전투 | `assets/magul/monsters/fallen_hwarang.webp` | 768×768 | 162,352 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/nine_tails | 구미호 | 일반 및 정예 전투 | `assets/magul/monsters/nine_tails.webp` | 768×768 | 214,316 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/gangcheori | 강철이 | 일반 및 정예 전투 | `assets/magul/monsters/gangcheori.webp` | 768×768 | 273,046 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/tiger_serpent | 묘두사 | 일반 및 정예 전투 | `assets/magul/monsters/tiger_serpent.webp` | 768×768 | 204,646 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/rakshasa | 나찰 | 일반 및 정예 전투 | `assets/magul/monsters/rakshasa.webp` | 768×768 | 216,126 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/dueoksini | 두억시니 | 수문장 전투 | `assets/magul/monsters/dueoksini.webp` | 768×768 | 209,094 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/kumbhanda | 구반다 | 수문장 전투 | `assets/magul/monsters/kumbhanda.webp` | 768×768 | 186,560 | 기준 삽화 유지 | 연동 |
+| monsters/yaksha | 야차 | 수문장 전투 | `assets/magul/monsters/yaksha.webp` | 768×768 | 195,922 | 기준 삽화 유지 | 연동 |
+| monsters/putana | 부단나 | 수문장 전투 | `assets/magul/monsters/putana.webp` | 768×768 | 221,720 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/poison_dragon | 독룡 | 수문장 전투 | `assets/magul/monsters/poison_dragon.webp` | 768×768 | 225,972 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/gildal | 길달 | 보스 전투 | `assets/magul/monsters/gildal.webp` | 768×768 | 177,360 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/jigwi | 지귀 | 보스 전투 | `assets/magul/monsters/jigwi.webp` | 768×768 | 207,902 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/ghost_king | 귀왕 | 보스 전투 | `assets/magul/monsters/ghost_king.webp` | 768×768 | 187,284 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/bone_general | 백골장군 | 보스 전투 | `assets/magul/monsters/bone_general.webp` | 768×768 | 240,962 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/rahu | 라후 | 보스 전투 | `assets/magul/monsters/rahu.webp` | 768×768 | 194,860 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/asura | 아수라 | 보스 전투 | `assets/magul/monsters/asura.webp` | 768×768 | 270,758 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/imugi | 이무기 | 보스 전투 | `assets/magul/monsters/imugi.webp` | 768×768 | 237,178 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/rabbit_merchant | 토생원 | 공격 시 전투 · 상인 사건 및 거래 | `assets/magul/monsters/rabbit_merchant.webp` | 768×768 | 227,184 | 구반다·야차 화풍 재작화 | 연동 |
+| monsters/cave_yokai | 마굴의 요괴 | 임시 두 번째 적 · 현 진행 경로에서 미등장 | `assets/magul/monsters/cave_yokai.webp` | 768×768 | 160,676 | 구반다·야차 화풍 재작화 | 이름 매핑 · 미등장 |
 | scenes/descent | 마굴 | 지역 및 사건 | `assets/magul/scenes/descent.webp` | 768×432 | 39,992 | 신규 | 연동 |
 | scenes/village | 잊혀진 마을 | 지역 및 사건 | `assets/magul/scenes/village.webp` | 768×432 | 55,766 | 신규 | 연동 |
 | scenes/shrine | 사당 | 지역 및 사건 | `assets/magul/scenes/shrine.webp` | 768×432 | 51,218 | 신규 | 연동 |

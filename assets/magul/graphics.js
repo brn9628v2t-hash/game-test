@@ -8,7 +8,7 @@ const gemColors = ["#91a978","#8ba0bc","#c8ac61","#739dc3","#c77d72","#c4c7cb","
 const swordSocketRows = [203, 263, 323, 383, 447, 505, 568];
 
 function artwork(file, className = "", eager = false) {
-  const revision = file?.startsWith("monsters/") ? "?v=monster_bestiary" : file === "items/sword" ? "?v=korean_ink" : "";
+  const revision = file?.startsWith("monsters/") ? "?v=guardian_ink" : file === "items/sword" ? "?v=korean_ink" : "";
   return file ? `<img class="${className}" src="${artRoot}${file}.webp${revision}" alt="" decoding="async"${eager ? "" : ' loading="lazy"'}>` : "";
 }
 
