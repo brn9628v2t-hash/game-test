@@ -495,6 +495,15 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #app>.merchant-talk .village-tile>img,#app>.merchant-talk .village-tile>svg{width:48%;height:48%;max-width:48px;max-height:48px}
 #app>.merchant-talk .village-navigation{width:100%;margin-inline:0}
 @media(max-height:550px){#app>.merchant-talk .village-grid{gap:3px}#app>.merchant-talk .village-tile{height:clamp(42px,12dvh,70px)}}
+
+/* Match status badges and enemy stat badges: icon and number only. */
+.battle-screen{--combat-badge-size:32px;--combat-badge-icon:22px;--combat-badge-font:clamp(13px,3.8vw,17px)}
+.battle-screen .monster-art-slot .enemy-combat-stats{gap:5px;font-size:var(--combat-badge-font)}
+.battle-screen .monster-art-slot .enemy-combat-stats span,.battle-screen .battle-status-row .battle-status-badge{height:var(--combat-badge-size);min-width:44px;width:auto;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:2px 4px;box-sizing:border-box;background:#100d0de8;border:1px solid #8d7658;border-radius:3px;color:#fff1d9;font-size:var(--combat-badge-font);font-weight:700;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.battle-screen .monster-art-slot .enemy-combat-stats .stat-icon,.battle-screen .battle-status-row .battle-status-badge .stat-icon{width:var(--combat-badge-icon);height:var(--combat-badge-icon);max-width:none;margin:0;flex:none;object-fit:contain}
+.battle-screen .battle-status-row .battle-status-badge b{position:static;background:none;padding:0;font:inherit;color:inherit}
+.battle-screen .battle-player-info .battle-status-row{height:auto;min-height:var(--combat-badge-size);flex-wrap:wrap;gap:3px}
+@media(max-height:550px){.battle-screen{--combat-badge-size:28px;--combat-badge-icon:18px;--combat-badge-font:12px}.battle-screen .monster-art-slot .enemy-combat-stats span,.battle-screen .battle-status-row .battle-status-badge{min-width:38px}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -696,7 +705,7 @@ function renderBattle(showEffects=true){
    <h1 class="monster-name">${esc(enemy.name)}${enemy.elite?' <small>강화 개체</small>':""}</h1>
    <span class="battle-turn">TURN ${S.turn}</span>
    ${settingsButton()}
-   <div class="battle-enemy-info"><div class="combat-stats enemy-combat-stats"><span>${statIcon("공격력")}공격력 ${enemyAttackPower(enemy)}</span><span>${statIcon("방어력")}방어력 ${enemy.armor||0}</span></div>${enemy.statuses.length||enemy.guard>0?battleStatuses(enemy,"enemy"):""}</div>
+   <div class="battle-enemy-info"><div class="combat-stats enemy-combat-stats"><span aria-label="공격력 ${enemyAttackPower(enemy)}" title="공격력">${statIcon("공격력")}${enemyAttackPower(enemy)}</span><span aria-label="방어력 ${enemy.armor||0}" title="방어력">${statIcon("방어력")}${enemy.armor||0}</span></div>${enemy.statuses.length||enemy.guard>0?battleStatuses(enemy,"enemy"):""}</div>
    ${battleHealth(enemy.hp,enemy.max,"enemy-hp")}
   </div>
   <div class="battle-log-frame">
