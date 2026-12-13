@@ -638,6 +638,22 @@ body{position:fixed;inset:0}
  transform-origin:center;pointer-events:none;
 }
 .battle-screen .enemy-intent[data-intent="evade"]>span:first-child{color:#a6d3bb}
+/* Rabbit merchant: same full-bleed portrait and face framing as combat. */
+#app>.rabbit-encounter .rabbit-dialogue-copy p{margin:0;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;font-size:clamp(12px,3.5vw,15px);line-height:1.55}
+#app>.rabbit-encounter .rabbit-dialogue{min-height:0}
+#app>.rabbit-encounter .rabbit-dialogue>.page-nav{position:relative;z-index:2;margin:0}
+.rabbit-resources{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
+.rabbit-resources .player-souls{font-size:clamp(11px,3.5vw,14px);line-height:1.2}
+.rabbit-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0}
+.rabbit-choices{display:grid;grid-template-columns:repeat(var(--rabbit-cols),minmax(0,1fr));gap:4px;min-width:0}
+.rabbit-choices:empty{display:none}
+.rabbit-choices .rabbit-choice{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:2px;min-width:0;min-height:0;height:clamp(46px,10dvh,76px);padding:4px 2px;font-size:clamp(10px,3vw,13px);line-height:1.2;overflow:hidden}
+.rabbit-choice>img,.rabbit-choice>svg{display:block;width:100%;height:100%;max-height:36px;max-width:36px;object-fit:contain;margin:0}
+.rabbit-choice>span{width:100%;word-break:keep-all;overflow-wrap:anywhere;text-align:center}
+.rabbit-choice.unavailable{opacity:.48}
+.rabbit-nav{min-height:32px;padding:4px 8px;font-size:12px}
+.rabbit-actions .page-nav{margin:0}
+@media(max-height:600px){.rabbit-choices .rabbit-choice{height:clamp(36px,9dvh,52px);font-size:10px;padding:2px}.rabbit-choice>img,.rabbit-choice>svg{max-height:24px;max-width:24px}.rabbit-nav{min-height:27px;padding:3px}.rabbit-actions .page-nav .action,.rabbit-dialogue .page-nav .action{min-height:24px;padding:2px}.rabbit-resources{gap:4px}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -1565,7 +1581,31 @@ function villageActionDialog(c,merchantMode=false){
  };
  dialog.showModal();sound("paper");dialog.querySelector("#villageActionTitle").focus({preventScroll:true});
 }
+function renderRabbitMerchant(title,body,choices,saved){
+ const talk=title==="뜻밖의 상인"||title==="토생원",art=monsterArt("토생원"),bg=chooseBattleBackground(merchantEnemy(),"merchant");
+ const indexed=choices.map((c,index)=>({...c,index}));
+ const navigation=indexed.filter(c=>/^(지나친다|떠난다|거래를 마친다|취소|강화 카드 선택)$/.test(c.label));
+ const tiles=indexed.filter(c=>!navigation.includes(c));
+ const h=viewportHeight(),compact=h<600,per=talk?3:compact?4:6;
+ const story=pageChunks(body,h<500?65:h<650?100:155),pages=[];
+ for(let i=0;i<tiles.length;i+=per)pages.push(tiles.slice(i,i+per));if(!pages.length)pages.push([]);
+ let storyPage=Math.max(0,Math.min(story.length-1,saved?.storyPage||0)),choicePage=Math.max(0,Math.min(pages.length-1,saved?.choicePage||0));
+ function draw(){
+  checkpoint("event",{title,body,firstChoice:choices[0]?.label||"",storyPage,choicePage,resume:null});
+  const tile=c=>'<button type="button" class="action rabbit-choice'+(c.disabled?' unavailable':'')+'" data-rabbit-choice="'+c.index+'" aria-label="'+esc(c.label)+'">'+merchantTileIcon(c)+'<span>'+esc(merchantTileName(c))+'</span></button>';
+  const nav=c=>'<button type="button" class="action rabbit-nav" data-rabbit-choice="'+c.index+'" '+(c.disabled?'disabled':'')+'>'+esc(c.label)+'</button>';
+  app.innerHTML='<section class="screen battle-screen rabbit-encounter" style="--battle-art:url('+artRoot+'backgrounds/battle/bg_'+bg+'.webp)"><div class="monster-art-slot" data-monster="rabbit_merchant" style="'+monsterFaceFocus(art)+'">'+artwork(art,"monster-art",true)+'<span class="battle-room">'+esc((TEST_MODE?"TEST · ":"")+S.floor+"층 · "+(S.slot+1)+"번째 방")+'</span><h1 class="monster-name">토생원'+(title==="토생원"?"":" <small>"+esc(title)+"</small>")+'</h1><span class="battle-turn">상인</span>'+settingsButton()+'</div><div class="battle-log-frame rabbit-dialogue"><div class="combatlog rabbit-dialogue-copy" aria-label="토생원 대화"><p>'+esc(story[storyPage])+'</p></div>'+pageNav("rabbit-story",storyPage,story.length)+'</div><div class="battle-player-info">'+battleStatuses(S,"player")+'<div class="rabbit-resources">'+battleHealth(S.hp,S.max,"hero-hp")+'<span class="player-souls">'+artwork("items/soul","item-art soul-art")+'혼백 '+S.souls+'</span></div></div><div class="rabbit-actions"><div class="rabbit-choices" style="--rabbit-cols:'+(talk?3:compact?4:3)+'">'+pages[choicePage].map(tile).join("")+'</div>'+pageNav("rabbit-choices",choicePage,pages.length)+navigation.map(nav).join("")+'</div><dialog class="battle-status-dialog" aria-labelledby="battleStatusTitle"><form method="dialog"><h2 id="battleStatusTitle"></h2><p></p><button class="action" autofocus>닫기</button></form></dialog></section>';
+  bindPageNav(app,"rabbit-story",d=>{storyPage+=d;draw()});bindPageNav(app,"rabbit-choices",d=>{choicePage+=d;draw()});
+  app.querySelectorAll("[data-battle-status]").forEach(b=>b.onclick=()=>showBattleStatus(b));
+  app.querySelectorAll("[data-rabbit-choice]").forEach(b=>b.onclick=()=>{
+   if(locked||$("villageActionDialog"))return;const c=choices[Number(b.dataset.rabbitChoice)];if(!c)return;
+   if(navigation.some(x=>x.index===Number(b.dataset.rabbitChoice))||(talk&&c.label!=="공격한다")){if(c.disabled)return;locked=true;c.run()}
+   else villageActionDialog(c,true)
+  })
+ }draw()
+}
 function renderVillageScreen(title,body,choices,saved){
+ if(["뜻밖의 상인","토생원","토생원의 보따리"].includes(title)){renderRabbitMerchant(title,body,choices,saved);return}
  const merchantMode=isMerchantScreen(title),merchantTalk=title==="뜻밖의 상인"||title==="토생원",merchantTarget=merchantMode&&!MERCHANT_SCREENS.has(title);
  const indexed=choices.map((c,index)=>({...c,index}));
  const navigation=indexed.filter(c=>/^마을(?:을 떠난다|로 돌아간다)$/.test(c.label)||(merchantMode&&/^(지나친다|떠난다|거래를 마친다|취소|강화 카드 선택)$/.test(c.label)));
