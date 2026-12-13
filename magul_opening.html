@@ -662,9 +662,13 @@ body{position:fixed;inset:0}
 #app>.battle-screen .monster-art-slot .portrait-window{position:absolute;inset:var(--portrait-header) 0 0;overflow:hidden;pointer-events:none}
 #app>.battle-screen .monster-art-slot .portrait-window .monster-art{
  --portrait-size:clamp(96cqh,calc((100cqw - var(--portrait-left-inset) - var(--portrait-right-inset)) * .8 * var(--face-zoom,1.3)),168cqh);
- width:var(--portrait-size);top:max(0px,calc(46cqh - var(--portrait-header) - var(--face-y-ratio,.35) * var(--portrait-size)));
+ --portrait-final-size:calc(var(--portrait-size) * var(--individual-portrait-scale,1));
+ width:var(--portrait-final-size);top:max(0px,calc(46cqh - var(--portrait-header) - var(--face-y-ratio,.35) * var(--portrait-final-size)));
  transform:translateX(var(--face-x,-50%));
 }
+/* Reduce these two portraits after responsive size clamping. */
+#app>.battle-screen .monster-art-slot[data-monster="madman"],
+#app>.battle-screen .monster-art-slot[data-monster="white_eared_ape"]{--individual-portrait-scale:.65}
 #app>.battle-screen .monster-art-slot::before{content:"";position:absolute;z-index:2;left:var(--portrait-left-inset);right:var(--portrait-right-inset);top:calc(var(--portrait-header) - 4px);height:1px;background:linear-gradient(90deg,#aa8b5d60,#aa8b5d22 70%,transparent);pointer-events:none}
 #app>.battle-screen:not(.rabbit-encounter) .combatlog>div{padding-block:4px;border-bottom:1px solid #b49b7330}
 #app>.battle-screen:not(.rabbit-encounter) .combatlog>div:last-child{border-bottom:0}
