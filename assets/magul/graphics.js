@@ -64,8 +64,7 @@ function dieFace(svg,layout,i,matrix,light,selected) {
       <polygon points="${path}" fill="#272019"/>
       <image href="${texture}" x="-1.6" y="-1.6" width="3.2" height="3.2" preserveAspectRatio="none"/>
       <polygon points="${path}" fill="#090705" opacity="${.58*(1-light)}"/>
-      <text y=".30" class="face-name">${esc(name)}</text>
-      <text y=".65" class="face-level">${i+1} · +${S.up[name]}</text>
+      <text y=".18" class="face-name">${esc(name)}</text>
     </g><polygon points="${path}" fill="none" stroke="${edge}" stroke-width=".035"/>
   </g>`;
 }
@@ -134,7 +133,7 @@ function mountDiePanel(root, editor) {
       b.setAttribute("aria-pressed",String(i === selected));
       const name = draft[i];
       b.innerHTML = artwork("faces/"+faceIds[faceNames.indexOf(name)],"item-art")
-        + `<span>${i+1} · ${esc(name)} +${S.up[name]}</span>`
+        + `<span>${esc(name)}</span>`
         + (editor ? '<span class="face-drag-handle" aria-hidden="true">⠿</span>' : "");
     });
     if (save) save.disabled = !pair;
@@ -147,7 +146,7 @@ function mountDiePanel(root, editor) {
     selected = i;
     const name = draft[i];
     const adjacent = neighbors[i].map(j => `${j+1}번 ${draft[j]}`).join(" · ");
-    detail.textContent = `${i+1}번 ${name} +${S.up[name]} · ${faceEffects[faceNames.indexOf(name)]} · ${faceCurrentText(name)} · 인접: ${adjacent}`;
+    detail.textContent = `${name} · 기본 효과: ${faceEffectDescription(name,0)} · 현재 효과: ${faceEffectDescription(name,faceBonus(name))} · 강화 후 효과: ${faceAvailable(name)?faceEffectDescription(name,faceBonus(name,S.up[name]+1)):"최대 강화"}${editor?" · 위치 "+(i+1)+"번 · 인접: "+adjacent:""}`;
     draw();
   }
   [...views,net].forEach(svg => svg.addEventListener("click",e => {
