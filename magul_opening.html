@@ -514,6 +514,22 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .legacy-record-rows strong{color:var(--gold);font-variant-numeric:tabular-nums}
 .legacy-record-rows small{grid-column:1/-1;color:var(--muted)}
 .legacy-record p{margin-top:6px}
+
+.compact-effect{display:grid;gap:5px;min-width:0;margin-top:4px}
+.compact-effect-base{font-size:11px;color:#b9ad9a;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.compact-effect-row,.compact-gem-row{display:flex;align-items:center;gap:5px;min-width:0;line-height:1.35}
+.compact-side{flex:none;width:18px;display:inline-flex;justify-content:center;align-items:center}
+.compact-side .stat-icon{width:17px;height:17px;margin:0;object-fit:contain}
+.compact-side.common{font-size:10px;width:24px;color:var(--muted)}
+.compact-effect-label{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.compact-effect-values{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+.compact-effect-values strong.good{color:var(--green);font-weight:600}
+.compact-arrow{color:var(--muted)}
+.compact-gem-details{flex:1;min-width:0;display:grid;gap:4px}
+.compact-gem-row{gap:8px}
+.reward-preview-face>b{font-size:15px;color:var(--gold)}
+.engraving-effect-list .compact-effect{padding-top:6px;border-top:1px solid var(--line)}
+@media(max-width:360px){.compact-effect-row,.compact-gem-row{gap:3px;font-size:12px}.compact-side{width:15px}.compact-side .stat-icon{width:15px;height:15px}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -964,7 +980,7 @@ const rewardGemLabels={"탐랑석":"최대 체력 강화","거문석":"피해 �
 function rewardCardHTML(c,i){
  const color=gemColors[gemPool.indexOf(c.g)],rarity=c.rarity||rewardRarities[0],counts=cardCounts(c);
  const engravings=c.faces.length?c.faces.map(n=>'<span class="reward-engraving"><b>'+esc(n)+'</b></span>').join(""):'<span class="reward-engraving no-engraving"><b>강화 없음</b></span>';
- return '<button type="button" class="reward reward-card rarity-'+rarity.id+'" aria-haspopup="dialog" style="--gem-color:'+color+';--rarity-color:'+rarity.color+'" data-card="'+i+'"><span class="reward-rarity">'+rarity.name+'</span><strong>'+esc(c.g.name)+' +'+counts.gem+'</strong><span class="reward-gem-mark" aria-hidden="true">'+gemImage(c.g.name,"reward-gem-art")+'</span><span class="reward-gem-effect">'+esc(cardGemSummary(c.g,counts.gem))+'</span><span class="reward-engravings"><span class="reward-engraving-label">주령구 각인</span>'+engravings+'</span><span class="reward-special">'+(c.special?esc(c.special.name):'')+'</span></button>'
+ return '<button type="button" class="reward reward-card rarity-'+rarity.id+'" aria-haspopup="dialog" style="--gem-color:'+color+';--rarity-color:'+rarity.color+'" data-card="'+i+'"><span class="reward-rarity">'+rarity.name+'</span><strong>'+esc(c.g.name)+'</strong><span class="reward-gem-mark" aria-hidden="true">'+gemImage(c.g.name,"reward-gem-art")+'</span><span class="reward-gem-effect">'+esc(cardGemSummary(c.g,counts.gem))+'</span><span class="reward-engravings"><span class="reward-engraving-label">주령구 각인</span>'+engravings+'</span><span class="reward-special">'+(c.special?esc(c.special.name):'')+'</span></button>'
 }
 function rewardGemPreview(g,count=1){
  const arrow=(label,a,b)=>label+" "+a+" → "+b;
@@ -982,9 +998,50 @@ function rewardFacePreview(n,count=1){
  const v=a!==null?r[3]+" "+a+"% → "+b+"%":r[3]+" "+actual(before)+" → "+actual(after);
  return {change:integerEffectText(v)+(after===faceCap(n)?" · 최대 강화":""),effect:faceEffectDescription(n,after)}
 }
+
+/* One description plus actual before/after effect values, shared by all engraving previews. */
+function compactFaceData(n,u){
+ const r=(side,label,value,unit="")=>({side,label,value,unit});
+ switch(n){
+ case "천운":return {base:"공격 필중 · 방어 시 피해 완전 차단",rows:[r("공격","공격 피해",200+u,"%")]};
+ case "강격":return {base:"공격 명중 시 출혈 2스택",rows:[r("공격","추가 피해",10+u),r("방어","받은 피해 비례 반격",100+u,"%")]};
+ case "연격":return {base:"추가 공격 1회 · 출혈 1스택 / 방어 시 2회 반격",rows:[r("공격","추가 공격 피해",50+u,"%"),r("방어","반격당 피해 비율",50+u,"%")]};
+ case "파갑":return {base:"공격·반격 시 방어력 무시 · 공격 명중 시 출혈 3스택",rows:[r("공격","추가 피해",u),r("방어","반격 추가 피해",u)]};
+ case "수호":return {base:"공격 또는 방어 후 보호막 획득",rows:[r("공통","보호막",Math.round(15+u))]};
+ case "회피":return {base:"적 공격 1회 회피 후 반격",rows:[r("공통","반격 피해",u)]};
+ case "회생":return {base:"공격 시 입힌 피해, 방어 시 받은 피해에 비례해 회복",rows:[r("공통","피해 비례 회복",50+u,"%")]};
+ case "정화":return {base:"상태이상 1종 제거",rows:[r("공통","체력 회복",u)]};
+ case "영응":return {base:"소모한 부적 1개 회복",rows:[r("공통","추가 부적 회복 확률",u,"%")]};
+ case "평운":case "무운":return {base:"기본 공격 또는 방어",rows:[r("공격","추가 피해",u),r("방어","피해 감소",50+u,"%")]};
+ case "실기":return {base:"공격·방어 효과 약화",rows:[r("공격","공격 피해 감소",50-u,"%"),r("방어","피해 감소",defensePlan(n,u).reduction*100,"%")]};
+ case "액운":return {base:"공격 시 다음 적 공격, 방어 시 받는 피해 증가",rows:[r("공통","받는 피해 증가",50-u,"%")]};
+ case "흉조":return {base:"공격·방어 실패를 완화",rows:[r("공격","기본 공격 피해",u,"%"),r("방어","피해 감소",defensePlan(n,u).reduction*100,"%")]};
+ default:return {base:"",rows:[]};
+ }
+}
+function compactValue(v,unit){return String(displayInteger(v))+unit}
+function compactEffectHTML(n,count=1){
+ const before=faceBonus(n),after=faceBonus(n,S.up[n]+count),a=compactFaceData(n,before),b=compactFaceData(n,after);
+ return '<div class="compact-effect"><p class="compact-effect-base">'+esc(a.base)+'</p>'+a.rows.map((r,i)=>{
+  const v=compactValue(r.value,r.unit),next=compactValue(b.rows[i].value,r.unit);
+  const side=r.side==="공통"?'<span class="compact-side common" title="공격·방어 공통">공통</span>':'<span class="compact-side" aria-label="'+r.side+'" title="'+r.side+'">'+statIcon(r.side==="공격"?"공격력":"방어력")+'</span>';
+  return '<div class="compact-effect-row">'+side+'<span class="compact-effect-label">'+esc(r.label)+'</span><span class="compact-effect-values">'+esc(v)+(after>before?' <span class="compact-arrow">→</span> <strong class="good">'+esc(next)+'</strong>':'')+'</span></div>'
+ }).join("")+(after===before?'<p class="sub">최대 강화</p>':'')+'</div>';
+}
+function compactEffectText(n,count=1){
+ const before=faceBonus(n),after=faceBonus(n,S.up[n]+count),a=compactFaceData(n,before),b=compactFaceData(n,after);
+ return a.base+" · "+a.rows.map((r,i)=>r.side+" "+r.label+" "+compactValue(r.value,r.unit)+(after>before?" → "+compactValue(b.rows[i].value,r.unit):"")).join(" · ")+(after===before?" · 최대 강화":"");
+}
+function compactGemHTML(g,count){
+ return rewardGemPreview(g,count).split(" · ").map(line=>{
+  const m=line.match(/^(.*?)\s+([+−-]?[\d.]+%?)\s*→\s*([+−-]?[\d.]+%?)(.*)$/);
+  return m?'<div class="compact-gem-row"><span class="compact-effect-label">'+esc(m[1]+m[4])+'</span><span class="compact-effect-values">'+esc(m[2])+' <span class="compact-arrow">→</span> <strong class="good">'+esc(m[3])+'</strong></span></div>':'<p>'+esc(line)+'</p>'
+ }).join("");
+}
+const compactHeavenlyDescriptions={"불굴":"체력 30% 이하일 때 받는 피해 20% 감소","철벽":"전투 시작 시 보호막 20 획득","흡혼":"적 처치 시 최대 체력의 5% 회복","영부":"전투마다 첫 부적 사용 시 50% 확률로 소모하지 않음","화인":"사인검 명중 시 화상 2스택 부여","파군일격":"매 전투 3번째 사인검 명중마다 기본 피해의 30% 추가","분쇄":"사인검 명중 시 적 방어력 1 감소 (최소 0)"};
 function rewardPreviewHTML(c){
- const counts=cardCounts(c),level=S.gems.filter(n=>n===c.g.name).length,rarity=c.rarity||rewardRarities[0];
- return '<div class="reward-preview-rarity" style="color:'+rarity.color+'">'+rarity.name+'</div><h2 id="rewardPreviewTitle" tabindex="-1" autofocus style="color:'+gemColors[gemPool.indexOf(c.g)]+'">'+esc(c.g.name)+'</h2><div class="reward-preview-gem">'+gemImage(c.g.name,"reward-preview-art")+'<div><span class="sub">강화 +'+level+' → +'+(level+counts.gem)+'</span><p class="good">'+esc(rewardGemPreview(c.g,counts.gem))+'</p></div></div><div class="reward-preview-heading">주령구 각인</div>'+ (c.faces.length?c.faces.map(n=>{const p=rewardFacePreview(n,counts.face);return '<div class="reward-preview-face"><b>'+esc(n)+'</b><p class="sub">기본 효과: '+esc(faceEffectDescription(n,0))+'</p><p>현재 효과: '+esc(faceEffectDescription(n,faceBonus(n)))+'</p><p class="good">강화 후 효과: '+esc(p.effect)+'</p></div>'}).join(""):'<p class="sub">'+(availableFaces().length?'이번 보상에는 각인 강화 없음':'모든 각인 최대 강화')+'</p>')+(c.special?'<div class="reward-preview-special"><b>천명 · '+esc(c.special.name)+'</b><p>'+esc(c.special.desc)+'</p><p class="sub">이번 도전 동안 유지 · 중복 획득 불가</p></div>':'')+(counts.mult===2?'<p class="sub">복제경 · 보석 및 각인 강화 횟수 2배 (천명 효과 제외)</p>':'')+'<div class="reward-preview-buttons"><button type="button" class="action" data-preview-cancel>취소</button><button type="button" class="action primary" data-preview-confirm>선택</button></div>';
+ const counts=cardCounts(c),rarity=c.rarity||rewardRarities[0];
+ return '<div class="reward-preview-rarity" style="color:'+rarity.color+'">'+rarity.name+'</div><h2 id="rewardPreviewTitle" tabindex="-1" autofocus style="color:'+gemColors[gemPool.indexOf(c.g)]+'">'+esc(c.g.name)+'</h2><div class="reward-preview-gem">'+gemImage(c.g.name,"reward-preview-art")+'<div class="compact-gem-details">'+compactGemHTML(c.g,counts.gem)+'</div></div><div class="reward-preview-heading">주령구 각인</div>'+ (c.faces.length?c.faces.map(n=>'<div class="reward-preview-face"><b>'+esc(n)+'</b>'+compactEffectHTML(n,counts.face)+'</div>').join(""):'<p class="sub">'+(availableFaces().length?'이번 보상에는 각인 강화 없음':'모든 각인 최대 강화')+'</p>')+(c.special?'<div class="reward-preview-special"><b>천명 · '+esc(c.special.name)+'</b><p>'+esc(compactHeavenlyDescriptions[c.special.name]||c.special.desc)+'</p><p class="sub">이번 도전 동안 유지 · 중복 획득 불가</p></div>':'')+(counts.mult===2?'<p class="sub">복제경 · 보석 및 각인 강화 횟수 2배 (천명 효과 제외)</p>':'')+'<div class="reward-preview-buttons"><button type="button" class="action" data-preview-cancel>취소</button><button type="button" class="action primary" data-preview-confirm>선택</button></div>';
 }
 function openRewardPreview(c,button,buttons){
  if(locked||$("rewardPreview"))return;
@@ -1063,9 +1120,8 @@ function faceEffectDescription(n,u=0){return "공격: "+attackFaceDescription(n,
 function growthFacePopup(n,trigger){
  if(!faceNames.includes(n))return;
  const old=$("growthFaceDialog");if(old)old.remove();
- const u=faceBonus(n);
  const dialog=document.createElement("div");dialog.id="growthFaceDialog";dialog.className="growth-face-dialog";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-labelledby","growthFaceTitle");
- dialog.innerHTML='<div class="growth-dialog-panel"><h2 id="growthFaceTitle">'+faceIcon(n)+esc(n)+'</h2><div class="growth-dialog-row"><span>기본 효과</span><p>'+esc(faceEffectDescription(n,0))+'</p></div><div class="growth-dialog-row"><span>현재 효과</span><p class="good">'+esc(faceEffectDescription(n,u))+'</p></div><div class="growth-dialog-row"><span>강화 후 효과</span><p>'+esc(faceAvailable(n)?faceEffectDescription(n,faceBonus(n,S.up[n]+1)):"최대 강화")+'</p></div><p class="sub growth-dialog-note">상태이상 및 기타 보정은 별도 적용됩니다.</p><button type="button" class="action primary" id="closeGrowthFace">닫기</button></div>';
+ dialog.innerHTML='<div class="growth-dialog-panel"><h2 id="growthFaceTitle">'+faceIcon(n)+esc(n)+'</h2>'+compactEffectHTML(n)+'<p class="sub growth-dialog-note">상태이상 및 기타 보정은 별도 적용됩니다.</p><button type="button" class="action primary" id="closeGrowthFace">닫기</button></div>';
  app.appendChild(dialog);sound("paper");
  const close=()=>{dialog.remove();trigger?.focus()};
  dialog.querySelector("#closeGrowthFace").onclick=close;
@@ -1181,9 +1237,8 @@ function villageTileIcon(c){
  return labelArt(c.label)||statIcon("강화");
 }
 function engravingDialogHTML(n,c){
- const level=S.up[n],before=faceBonus(n),after=faceBonus(n,level+1),maxed=!faceAvailable(n),price=villageFacePrice();
- const effect=(label,u,cls="")=>'<div class="engraving-effect '+cls+'"><span class="engraving-effect-label">'+label+'</span><p><b>공격</b><span>'+esc(attackFaceDescription(n,u))+'</span></p><p><b>방어</b><span>'+esc(defensePlan(n,u).detail)+'</span></p></div>';
- return '<div class="engraving-dialog-header"><div class="engraving-dialog-art">'+faceIcon(n)+'</div><h2 id="villageActionTitle" tabindex="-1">'+esc(n)+'</h2></div><div class="engraving-effect-list">'+effect("기본 효과",0)+effect("현재 효과",before)+effect("강화 후 효과",after,"next-effect")+'</div><div class="engraving-cost"><div><span>필요 혼백</span><strong>'+statIcon("혼백")+price+'</strong></div></div>'+(maxed?'<p class="engraving-unavailable">최대 강화에 도달했습니다.</p>':S.souls<price?'<p class="engraving-unavailable">혼백이 부족합니다.</p>':"")+'<div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>강화</button></div>';
+ const maxed=!faceAvailable(n),price=villageFacePrice();
+ return '<div class="engraving-dialog-header"><div class="engraving-dialog-art">'+faceIcon(n)+'</div><h2 id="villageActionTitle" tabindex="-1">'+esc(n)+'</h2></div><div class="engraving-effect-list">'+compactEffectHTML(n)+'</div><div class="engraving-cost"><div><span>필요 혼백</span><strong>'+statIcon("혼백")+price+'</strong></div></div>'+(maxed?'<p class="engraving-unavailable">최대 강화에 도달했습니다.</p>':S.souls<price?'<p class="engraving-unavailable">혼백이 부족합니다.</p>':"")+'<div class="reward-preview-buttons"><button type="button" class="action" data-village-cancel>취소</button><button type="button" class="action primary" data-village-confirm '+(c.disabled?"disabled":"")+'>강화</button></div>';
 }
 function villageActionDialog(c,merchantMode=false){
  if(locked||$("villageActionDialog"))return;
